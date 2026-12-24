@@ -1,0 +1,38 @@
+.home-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    padding: clamp(44px, 5vw, 88px) 20px;
+    background: var(--forest-950);
+    text-align: center;
+    text-wrap: balance;
+    color: var(--white-warm);
+}
+.home-hero img, .home-hero::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.home-hero img { z-index: -2; object-fit: cover; object-position: center 52%; }
+.home-hero::before { content: ''; z-index: -1; background: linear-gradient(#092b2252, #0b281fa6); }
+.home-hero p { color: inherit; margin: 0; }
+.hero-eyebrow { font-size: 0.8125rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+.home-hero h1 { margin: 12px 0 16px; font-size: clamp(2.85rem, 6vw, 5.7rem); line-height: 1.04; }
+.hero-intro { max-width: 57ch; font-size: calc(clamp(1.05rem, 1.55vw, 1.3rem) - 0.125rem); line-height: 1.55; }
+.home-services { display: grid; grid-template-columns: 53fr 47fr; background: var(--cream-50); color: var(--forest-950); border-bottom: 1px solid var(--border-soft); }
+.home-services section { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(26px, 2.6vw, 50px) clamp(24px, 5vw, 84px); min-width: 0; }
+.home-services section:first-child { padding-left: clamp(24px, 50vw - 600px, 200px); }
+.home-services section + section { background: var(--sage-100); padding-right: clamp(24px, 50vw - 600px, 200px); }
+.home-services h2 { font-size: clamp(2.1rem, 3.25vw, 3.25rem); margin: 10px 0; line-height: 1.05; }
+.home-services p { max-width: 50ch; font-size: 0.9375rem; margin-bottom: 20px; }
+.home-services a { margin-top: auto; }
+.property-link { min-height: 46px; display: inline-flex; align-items: center; gap: 16px; font-size: 0.9375rem; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+@media (max-width: 760px) {
+    .hero-eyebrow { font-size: .75rem; letter-spacing: .15em; }
+    .home-services { grid-template-columns: 1fr; }
+    .home-services section { padding: 28px 24px; }
+    .home-services section > svg { width: 36px; height: 36px; }
+}

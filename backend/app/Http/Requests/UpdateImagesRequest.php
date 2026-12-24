@@ -13,75 +13,13 @@ final class UpdateImagesRequest extends FormRequest
         return true;
     }
 
+    /** @return array<string, list<string>> */
     public function rules(): array
     {
         return [
-            'images' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-
-            'images.*.imageId' => [
-                'required',
-                'integer',
-                'exists:images,id',
-            ],
-
-            'images.*.position' => [
-                'sometimes',
-                'integer',
-                'min:0',
-            ],
-
-            'images.*.isPrimary' => [
-                'sometimes',
-                'boolean',
-            ],
-
-            'images.*.details' => [
-                'sometimes',
-                'array',
-            ],
-
-            'images.*.details.caption' => [
-                'sometimes',
-                'string',
-            ],
-
-            'images.*.details.altText' => [
-                'sometimes',
-                'string',
-            ],
-
-            'images.*.adjustments' => [
-                'sometimes',
-                'array',
-            ],
-
-            'images.*.adjustments.brightness' => [
-                'sometimes',
-                'numeric',
-                'between:0,5',
-            ],
-
-            'images.*.adjustments.saturation' => [
-                'sometimes',
-                'numeric',
-                'between:0,5',
-            ],
-
-            'images.*.adjustments.contrast' => [
-                'sometimes',
-                'numeric',
-                'between:0,5',
-            ],
-
-            'images.*.adjustments.gamma' => [
-                'sometimes',
-                'numeric',
-                'between:0,5',
-            ],
+            'images' => ['required', 'array', 'min:1'],
+            'images.*.imageId' => ['required', 'integer', 'exists:images,id'],
+            ...ImageValidation::metadataRules(partial: true),
         ];
     }
 }

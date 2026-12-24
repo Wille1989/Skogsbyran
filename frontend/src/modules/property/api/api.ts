@@ -27,7 +27,7 @@ export function getAll(): Promise<ResponseGetProperties> {
     );
 }
 
-export function create(input: CreatePropertyInput): Promise<ResponseGetProperty> {
+export function create(input: Pick<CreatePropertyInput, "details" | "areas" | "location">): Promise<ResponseGetProperty> {
     const formData = new FormData();
 
     formData.append(
@@ -41,33 +41,6 @@ export function create(input: CreatePropertyInput): Promise<ResponseGetProperty>
     );
 
     if (input.location) formData.append("location", JSON.stringify(input.location));
-
-    input.images.forEach((image, index) => {
-        formData.append(
-            `images[${index}][file]`,
-            image.file
-        );
-
-        formData.append(
-            `images[${index}][position]`,
-            String(image.position)
-        );
-
-        formData.append(
-            `images[${index}][isPrimary]`,
-            image.isPrimary ? "1" : "0"
-        );
-
-        formData.append(
-            `images[${index}][details]`,
-            JSON.stringify(image.details)
-        );
-
-        formData.append(
-            `images[${index}][adjustments]`,
-            JSON.stringify(image.adjustments)
-        );
-    });
 
     return apiFetch<ResponseGetProperty>(`${baseURL}/property`,
         {

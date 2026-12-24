@@ -78,13 +78,6 @@
    MESSAGES
 ================================================= */
 
-.form-message {
-  margin-bottom: 24px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-size: 1.15rem;
-}
-
 .form-error {
   color: #7f1d1d;
 }

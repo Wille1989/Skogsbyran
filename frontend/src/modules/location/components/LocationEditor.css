@@ -34,19 +34,6 @@
   align-items: end;
 }
 
-.location-map-shell {
-  min-height: 360px;
-}
-
-.location-map {
-  min-height: 360px;
-  width: 100%;
-  border: 1.5px solid #8faa66;
-  border-radius: 28px;
-  background: rgba(255, 255, 250, 0.62);
-  overflow: hidden;
-}
-
 .poi-card {
   display: flex;
   flex-direction: column;

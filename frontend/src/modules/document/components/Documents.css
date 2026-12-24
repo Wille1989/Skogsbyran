@@ -1,3 +1,10 @@
+.document-form {
+  padding: clamp(22px, 4vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 .documents {
     margin-top: 48px;
     color: var(--text-primary);
@@ -18,7 +25,7 @@
 }
 .document-icon { color: var(--forest-900); }
 .documents .document-name { margin: 0; font: 600 1.25rem/1.4 var(--body-font); overflow-wrap: anywhere; }
-.documents .document-copy p { margin: 6px 0 0; font-size: 1rem; }
+.documents .document-copy p { margin: 6px 0 0; font-size: 0.875rem; }
 .document-item-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .documents .document-item-actions :is(a, button) {
     display: inline-flex;
@@ -31,7 +38,7 @@
     border-radius: 999px;
     color: var(--forest-950);
     background: transparent;
-    font: 600 1.125rem/1.4 var(--body-font);
+    font: 600 1rem/1.4 var(--body-font);
     cursor: pointer;
 }
 .documents .document-item-actions a { background: var(--sage-100); }

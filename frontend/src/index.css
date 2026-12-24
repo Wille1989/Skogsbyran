@@ -75,7 +75,7 @@ a:hover {
   color: var(--accent);
 }
 
-:where(.form, .document-form, .area-form-card) {
+:where(.form, .document-form) {
   width: 100%;
   border: 1px solid rgba(137, 163, 96, 0.42);
   border-radius: 4px;
@@ -83,20 +83,20 @@ a:hover {
   box-shadow: 0 18px 42px rgba(20, 34, 24, 0.16);
 }
 
-:where(.form, .document-form, .area-form-card) :where(.form-field, .form-field-image) {
+:where(.form, .document-form) :where(.form-field, .form-field-image) {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-:where(.form, .document-form, .area-form-card) :where(label, .form-field > span, .form-field-image > label) {
+:where(.form, .document-form) :where(label, .form-field > span, .form-field-image > label) {
   color: #143d32;
   font-size: 1.23rem;
   font-weight: 700;
   line-height: 1.2;
 }
 
-:where(.form, .document-form, .area-form-card) :where(input, select, textarea) {
+:where(.form, .document-form) :where(input, select, textarea) {
   width: 100%;
   min-height: 52px;
   border: 1.5px solid #8faa66;
@@ -109,14 +109,14 @@ a:hover {
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
-:where(.form, .document-form, .area-form-card) textarea {
+:where(.form, .document-form) textarea {
   min-height: 140px;
   border-radius: 28px;
   padding-top: 18px;
   resize: vertical;
 }
 
-:where(.form, .document-form, .area-form-card) select {
+:where(.form, .document-form) select {
   appearance: none;
   background-image:
     linear-gradient(45deg, transparent 50%, #8faa66 50%),
@@ -134,23 +134,23 @@ a:hover {
   padding-right: 72px;
 }
 
-:where(.form, .document-form, .area-form-card) :where(input, select, textarea)::placeholder {
+:where(.form, .document-form) :where(input, select, textarea)::placeholder {
   color: rgba(20, 61, 50, 0.55);
 }
 
-:where(.form, .document-form, .area-form-card) :where(input, select, textarea):focus {
+:where(.form, .document-form) :where(input, select, textarea):focus {
   outline: none;
   border-color: #78935a;
   background: rgba(255, 255, 250, 0.94);
   box-shadow: 0 0 0 4px rgba(143, 170, 102, 0.18);
 }
 
-:where(.form, .document-form, .area-form-card) input[type="file"] {
+:where(.form, .document-form) input[type="file"] {
   padding: 13px 20px;
   cursor: pointer;
 }
 
-:where(.form, .document-form, .area-form-card) input[type="range"] {
+:where(.form, .document-form) input[type="range"] {
   min-height: 32px;
   padding: 0;
   border: 0;
@@ -159,14 +159,13 @@ a:hover {
   accent-color: #8faa66;
 }
 
-:where(.form, .document-form, .area-form-card) input[type="checkbox"] {
+:where(.form, .document-form) input[type="checkbox"] {
   width: 18px;
   min-height: 18px;
   accent-color: #8faa66;
 }
 
-:where(.form-actions, .document-form) :where(.form-submit, .button),
-.area-toolbar .property-link-button {
+:where(.form-actions, .document-form) :where(.form-submit, .button) {
   border: 0;
   border-radius: 999px;
   background: #4b3f2d;
@@ -180,8 +179,7 @@ a:hover {
   transition: background-color 0.16s ease, transform 0.16s ease;
 }
 
-:where(.form-actions, .document-form) :where(.form-submit, .button):hover,
-.area-toolbar .property-link-button:hover {
+:where(.form-actions, .document-form) :where(.form-submit, .button):hover {
   background: #3d3325;
   color: #fffaf1;
   transform: translateY(-1px);
@@ -193,8 +191,7 @@ a:hover {
   transform: none;
 }
 
-:where(.form-actions, .document-form) :where(.form-submit, .button):focus-visible,
-.area-toolbar .property-link-button:focus-visible {
+:where(.form-actions, .document-form) :where(.form-submit, .button):focus-visible {
   outline: 3px solid rgba(143, 170, 102, 0.36);
   outline-offset: 4px;
 }

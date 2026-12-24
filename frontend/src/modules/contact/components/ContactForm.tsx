@@ -43,7 +43,7 @@ export function ContactForm() {
                 ? 'Du har gjort för många försök. Vänta en stund och försök igen.'
                 : error instanceof ApiError && error.status === 422
                     ? 'Kontrollera uppgifterna i formuläret och försök igen.'
-                    : 'Vi kunde inte bekräfta att meddelandet skickades. Försök igen senare eller kontakta oss via telefon eller e-post.';
+                    : 'Det gick inte att bekräfta att meddelandet skickades. Försök igen senare eller kontakta mig via telefon eller e-post.';
             setFeedback({ message, failed: true });
         } finally {
             sending.current = false;
@@ -100,7 +100,7 @@ export function ContactForm() {
             <dialog ref={confirmation} className="contact-confirmation" aria-labelledby="contact-confirmation-title" aria-describedby="contact-confirmation-description" onClose={event => event.stopPropagation()}>
                 <span className="contact-confirmation-icon" aria-hidden="true">✓</span>
                 <h2 id="contact-confirmation-title">Tack för ditt meddelande!</h2>
-                <p id="contact-confirmation-description">Ditt meddelande har skickats. Vi återkommer så snart vi kan.</p>
+                <p id="contact-confirmation-description">Ditt meddelande har skickats. Jag återkommer så snart jag kan.</p>
                 <button type="button" className="contact-close" autoFocus onClick={() => confirmation.current?.close()}>Stäng</button>
             </dialog>
         </form>

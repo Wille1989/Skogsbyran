@@ -1,8 +1,3 @@
-export type PatchDetails = {
-      propertyId: string,
-      patch: Partial<FormDetails>
-}
-
 export type ListingStatus = "upcoming" | "available" | "bidding" | "reserved" | "sold";
 
 export type FormDetails = {

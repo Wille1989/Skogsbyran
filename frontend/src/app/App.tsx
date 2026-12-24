@@ -17,6 +17,7 @@ import { adminLoginPath } from "@/modules/auth/config/adminAccess";
 import { AdminRoute } from "@/modules/auth/components/AdminRoute.tsx";
 import { IndexPage }  from "@/modules/property/pages/IndexPage.tsx";
 import { ShowPage }   from "@/modules/property/pages/ShowPage.tsx";
+import { AccountingPage } from '@/modules/content/pages/AccountingPage';
 import { AboutPage } from "@/modules/about/pages/AboutPage.tsx";
 import { Seo } from '@/shared/components/Seo';
 
@@ -25,6 +26,8 @@ const CreatePage = lazy(() => import("@/modules/property/pages/CreatePage.tsx").
 const EditPage = lazy(() => import("@/modules/property/pages/EditPage.tsx").then((module) => ({ default: module.EditPage })));
 
 const AdminLayout = lazy(() => import("@/modules/admin/components/AdminLayout").then(module => ({ default: module.AdminLayout })));
+const SiteTextsPage = lazy(() => import('@/modules/admin/pages/SiteTextsPage'));
+
 const OverviewPage = lazy(() => import("@/modules/admin/pages/OverviewPage").then(module => ({ default: module.OverviewPage })));
 
 const clientQuery = new QueryClient();
@@ -38,12 +41,14 @@ function App({ queryClient = clientQuery }: { queryClient?: QueryClient }) {
             <Routes>
               <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
                 <Route index element={<OverviewPage />} />
+                <Route path="sidtexter" element={<SiteTextsPage />} />
                 <Route path="properties" element={<Navigate to="/admin" replace />} />
                 <Route path="properties/create" element={<CreatePage />} />
                 <Route path="properties/:propertyId/edit" element={<EditPage />} />
               </Route>
               <Route element={<Layout><Outlet /></Layout>}>
               <Route path="/" element={<IndexPage/>}/>
+              <Route path="/redovisning" element={<AccountingPage />}/>
               <Route path="/om-oss" element={<AboutPage/>}/>
               <Route path="/property/:propertyId" element={<ShowPage/>}/>
               {adminLoginPath && <Route caseSensitive path={adminLoginPath} element={<AuthPage />} />}

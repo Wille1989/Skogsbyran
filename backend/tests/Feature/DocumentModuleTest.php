@@ -12,7 +12,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 final class DocumentModuleTest extends TestCase
@@ -25,7 +24,7 @@ final class DocumentModuleTest extends TestCase
         Storage::disk(ObjectStorage::DOCUMENTS_DISK)->buildTemporaryUrlsUsing(
             fn (string $path): string => 'https://temporary-documents.test/'.$path
         );
-        Sanctum::actingAs(User::factory()->create(['admin' => true]), ['admin']);
+        $this->actingAs(User::factory()->create(['admin' => true]), 'web');
 
         $property = Property::query()->create([
             'title' => 'Named document property',
@@ -80,7 +79,7 @@ final class DocumentModuleTest extends TestCase
         Storage::disk(ObjectStorage::DOCUMENTS_DISK)->buildTemporaryUrlsUsing(
             fn (string $path): string => 'https://temporary-documents.test/'.$path
         );
-        Sanctum::actingAs(User::factory()->create(['admin' => true]), ['admin']);
+        $this->actingAs(User::factory()->create(['admin' => true]), 'web');
 
         $property = Property::query()->create([
             'title' => 'Document rename property',
@@ -131,7 +130,7 @@ final class DocumentModuleTest extends TestCase
         Storage::disk(ObjectStorage::DOCUMENTS_DISK)->buildTemporaryUrlsUsing(
             fn (string $path): string => 'https://temporary-documents.test/'.$path
         );
-        Sanctum::actingAs(User::factory()->create(['admin' => true]), ['admin']);
+        $this->actingAs(User::factory()->create(['admin' => true]), 'web');
 
         $property = Property::query()->create([
             'title' => 'Document module property',

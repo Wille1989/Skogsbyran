@@ -51,7 +51,7 @@
 
     .property-gallery-counter {
         color: var(--text-secondary);
-        font-size: 1.15rem;
+        font-size: 1rem;
         font-variant-numeric: tabular-nums;
     }
 
@@ -158,7 +158,7 @@
         object-fit: contain;
     }
 
-    .property-gallery-nav, .property-gallery-edit {
+    .property-gallery-nav {
         position: absolute;
         display: grid;
         place-items: center;
@@ -193,11 +193,6 @@
         right: 16px;
     }
 
-    .property-gallery-edit {
-        right: 16px;
-        bottom: 16px;
-    }
-
     .property-gallery-caption {
         flex-shrink: 0;
         margin: 0;
@@ -208,7 +203,7 @@
         white-space: pre-wrap;
         overflow-wrap: anywhere;
         color: var(--text-primary);
-        font-size: 1.175rem;
+        font-size: 1.0625rem;
         line-height: 1.6;
     }
 }

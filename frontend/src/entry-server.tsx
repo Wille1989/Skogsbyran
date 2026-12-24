@@ -4,13 +4,17 @@ import { QueryClient, QueryClientProvider, dehydrate } from '@tanstack/react-que
 import Layout from './shared/components/Layout';
 import { IndexPage } from './modules/property/pages/IndexPage';
 import { AboutPage } from './modules/about/pages/AboutPage';
+import { AccountingPage } from './modules/content/pages/AccountingPage';
+import { siteTextsKey } from './modules/content/hooks/useSiteTexts';
+import { baseURL } from './shared/config/baseURL';
 import { ShowPage } from './modules/property/pages/ShowPage';
 import { propertyQueryKeys } from './modules/property/api/queryKeys';
 import type { ResponseGetProperties, ResponseGetProperty } from './modules/property/types/types';
 import { business, escapeHtml, metadataHtml, pageMetadata, siteUrl } from './shared/seo';
 
 async function publicData(path: string) {
-  const response = await fetch(`https://skogsbyran.onrender.com${path}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+  const origin = baseURL.startsWith('http') ? baseURL : 'https://skogsbyran.onrender.com';
+  const response = await fetch(origin + path, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Public API returned ${response.status}`);
   return response.json();
@@ -25,16 +29,21 @@ export async function renderPage(path: string, template: string) {
     if (path === '/robots.txt') return { status, type: 'text/plain', body: `User-agent: *\nAllow: /\nDisallow: /backend/\nDisallow: /api/\nSitemap: ${siteUrl}/sitemap.xml\n` };
     if (path === '/sitemap.xml') {
       const data = await publicData('/properties') as ResponseGetProperties;
-      const paths = ['/', '/om-oss', ...data.properties.filter(p => p.details.isVisible).map(p => `/property/${encodeURIComponent(p.propertyId)}`)];
+      const paths = ['/', '/redovisning', '/om-oss', ...data.properties.filter(p => p.details.isVisible).map(p => `/property/${encodeURIComponent(p.propertyId)}`)];
       return { status, type: 'application/xml', body: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p => `<url><loc>${escapeHtml(siteUrl + p)}</loc></url>`).join('')}</urlset>` };
     }
+    const propertyPath = /^\/property\/[^/]+$/.test(path);
+    const texts = (propertyPath || ['/', '/redovisning', '/om-oss'].includes(path))
+      ? publicData('/site-texts').catch(() => null) : null;
     if (path === '/') {
-      const data = await publicData('/properties');
-      if (!data) throw new Error('Missing property listing');
-      client.setQueryData(propertyQueryKeys.all, data);
+      // The accounting section remains available if listings are temporarily offline.
+      const data = await publicData('/properties').catch(() => null);
+      if (data) client.setQueryData(propertyQueryKeys.all, data);
       page = <IndexPage />;
+    } else if (path === '/redovisning') {
+      page = <AccountingPage />;
     } else if (path === '/om-oss') page = <AboutPage />;
-    else if (/^\/property\/[^/]+$/.test(path)) {
+    else if (propertyPath) {
       const id = decodeURIComponent(path.split('/')[2]);
       const data = await publicData(`/property/${encodeURIComponent(id)}`) as ResponseGetProperty | null;
       if (data?.property.details.isVisible) {
@@ -43,6 +52,8 @@ export async function renderPage(path: string, template: string) {
         page = <ShowPage />;
       } else status = 404;
     } else status = 404;
+    const copy = await texts;
+    if (copy?.texts) client.setQueryData(siteTextsKey, copy);
   } catch {
     // An unavailable API must not turn a valid property into a permanent 404.
     status = 503;

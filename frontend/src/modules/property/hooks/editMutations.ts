@@ -100,7 +100,7 @@ export function useSavePropertyChangesMutation() {
       for (const documentId of documents.removedDocumentIds) add("documents", "Tar bort dokument", () => deleteDocument(input.propertyId, documentId));
       for (const document of documents.renamedDocuments) add("documents", "Sparar dokumentnamn", () => updateDocumentTitle(input.propertyId, document.documentId, document.title));
       for (const [index, document] of input.pendingDocuments.entries()) add("documents", "Laddar upp dokument " + (index + 1) + " av " + input.pendingDocuments.length,
-        () => uploadDocument(input.propertyId, undefined, document.file, document.title));
+        () => uploadDocument(input.propertyId, document.file, document.title));
       if (hasObjectKeys(detailsPatch)) add("details", "Sparar fastighetsinformation", () => patchDetails(input.propertyId, detailsPatch));
       let refreshed: ResponseProperty | undefined;
       steps.push({ phase: "finalizing", title: "Kontrollerar de sparade ändringarna", write: false,
@@ -115,10 +115,7 @@ export function useSavePropertyChangesMutation() {
         queryClient.setQueryData<ResponseGetProperty>(propertyQueryKeys.byId(variables.propertyId), current => current
           ? { ...current, property: { ...current.property, location: property.location, areas: property.areas } }
           : { property });
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: propertyQueryKeys.all }),
-          queryClient.invalidateQueries({ queryKey: propertyQueryKeys.areas(variables.propertyId) }),
-        ]);
+        await queryClient.invalidateQueries({ queryKey: propertyQueryKeys.all });
         return;
       }
       queryClient.setQueryData(propertyQueryKeys.byId(variables.propertyId), { property });
@@ -129,9 +126,6 @@ export function useSavePropertyChangesMutation() {
         }),
         queryClient.invalidateQueries({
           queryKey: propertyQueryKeys.all,
-        }),
-        queryClient.invalidateQueries({
-          queryKey: propertyQueryKeys.areas(variables.propertyId),
         }),
       ]);
     },

@@ -19,12 +19,6 @@ export type PropertyArea = {
     updatedAt?: string;
 };
 
-export type PropertyAreaCollection = {
-    propertyId: string;
-    totalAreaSquareMeters: number;
-    areas: PropertyArea[];
-};
-
 export type PropertyAreaPayload = {
     name: string;
     polygon: Coordinates[];

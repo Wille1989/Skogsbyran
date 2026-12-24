@@ -14,12 +14,16 @@ export function pageMetadata(path: string, property?: ResponseProperty, missing 
   let description = 'Adressen finns inte eller är inte tillgänglig.';
   let index = false;
   if (canonicalPath === '/') {
-    title = 'Skogsbyrån Jönköping – skogs- och lantbruksfastigheter';
-    description = 'Köp och sälj skog, mark och lantbruksfastigheter med Skogsbyrån i Jönköping. Oberoende rådgivning och fastighetsförmedling i södra Sverige.';
+    title = 'Skogsbyrån i Jönköping – redovisning och fastigheter';
+    description = 'Få hjälp med bokföring och redovisning i Jönköping eller hitta skogs- och lantbruksfastigheter till salu i södra Sverige.';
+    index = true;
+  } else if (canonicalPath === '/redovisning') {
+    title = 'Bokföring och redovisning i Jönköping | Skogsbyrån';
+    description = 'Personlig hjälp med löpande bokföring för företagare, lantbrukare och skogsägare. Kontakta Skogsbyrån i Månsarp utanför Jönköping.';
     index = true;
   } else if (canonicalPath === '/om-oss') {
-    title = 'Om Skogsbyrån i Jönköping – rådgivning och förmedling';
-    description = 'Lär känna Skogsbyrån i Jönköping. Mer än 30 års erfarenhet av rådgivning och förmedling av skog, mark och lantbruksfastigheter.';
+    title = 'Om Skogsbyrån i Jönköping – redovisning och förmedling';
+    description = 'Lär känna Skogsbyrån i Jönköping och ta kontakt om bokföring, rådgivning eller fastighetsförmedling.';
     index = true;
   } else if (/^\/property\/[^/]+$/.test(canonicalPath) && !missing) {
     const place = [...new Set([property?.location?.city, property?.location?.municipality].filter(Boolean))].join(', ');

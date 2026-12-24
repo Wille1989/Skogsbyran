@@ -1,10 +1,3 @@
-export type ImageResizeOptions = {
-    maxWidth?: number;
-    maxHeight?: number;
-    quality?: number;
-    mimeType?: string;
-};
-
 export type ImageFormValues = ImageDetails & ImageAdjustments;
 
 export type ImageDetails = {

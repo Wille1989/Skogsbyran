@@ -7,29 +7,25 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { calculateImageIndex } from "../helpers/calculateIndex";
-import { ImageEditDialog } from "./ImageEditDialog";
 import type { ImageFile } from "../types/types";
-import { IconArrowsMaximize, IconChevronLeft, IconChevronRight, IconX, IconCheck, IconPencil } from "@tabler/icons-react";
+import { IconArrowsMaximize, IconChevronLeft, IconChevronRight, IconX, IconCheck } from "@tabler/icons-react";
 import { recordEvent } from "@/modules/analytics/api/api";
 
 type ImageViewerProps = {
       propertyId: string;
       images: ImageFile[];
       propertyTitle: string;
-      canEdit: boolean;
 };
 
 export function ImageViewer({
       propertyId,
       images,
       propertyTitle,
-      canEdit,
 }: ImageViewerProps) {
       const dialogTitleId = useId();
 
       const [activeIndex, setActiveIndex] = useState(0);
       const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-      const [editingImage, setEditingImage] = useState<ImageFile | null>(null);
       const closeButtonRef =useRef<HTMLButtonElement | null>(null);
       const lightboxRef = useRef<HTMLDivElement | null>(null);
       const thumbnailListRef = useRef<HTMLDivElement | null>(null);
@@ -69,7 +65,6 @@ export function ImageViewer({
             const handleKeyDown = (
                   event: KeyboardEvent
             ): void => {
-                  if (editingImage) return;
                   if (event.key === "Tab") {
                         const buttons = lightboxRef.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
                         const first = buttons?.[0];
@@ -128,25 +123,9 @@ export function ImageViewer({
                   );
             };
       }, [
-            editingImage,
             images.length,
             isLightboxOpen,
       ]);
-
-      useEffect(() => {
-            if (!editingImage) {
-                  return;
-            }
-
-            const imageStillExists = images.some(
-                  (image) =>
-                        image.imageId === editingImage.imageId
-            );
-
-            if (!imageStillExists) {
-                  setEditingImage(null);
-            }
-      }, [editingImage, images]);
 
       useEffect(() => {
             if (!isLightboxOpen) return;
@@ -185,7 +164,6 @@ export function ImageViewer({
       };
 
       const closeLightbox = (): void => {
-            setEditingImage(null);
             setIsLightboxOpen(false);
       };
 
@@ -238,10 +216,6 @@ export function ImageViewer({
                                                             <IconChevronRight size={28} aria-hidden="true" />
                                                       </button>
                                                 </>}
-                                                {canEdit && <button type="button" className="property-gallery-edit"
-                                                      onClick={() => setEditingImage(activeImage)} aria-label="Redigera bild">
-                                                      <IconPencil size={20} aria-hidden="true" />
-                                                </button>}
                                           </div>
                                           {activeImage.details.caption.trim() && <p className="property-gallery-caption">{activeImage.details.caption}</p>}
                                     </div>
@@ -269,16 +243,6 @@ export function ImageViewer({
                   </section>
 
                   {lightbox}
-
-                  {editingImage && (
-                        <ImageEditDialog
-                              propertyId={propertyId}
-                              image={editingImage}
-                              onClose={() =>
-                                    setEditingImage(null)
-                              }
-                        />
-                  )}
             </>
       );
 }

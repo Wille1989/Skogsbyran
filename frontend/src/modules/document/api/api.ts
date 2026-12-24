@@ -1,9 +1,6 @@
 import { baseURL } from "@/shared/config/baseURL.ts";
 import { apiFetch } from "@/shared/api/apiFetch.ts";
-import  {
-      type DocumentItem,
-      type DocumentType,
-} from "../types/types.ts";
+import type { DocumentItem } from "../types/types.ts";
 
 export async function downloadDocument(url: string): Promise<Blob> {
     const response = await fetch(url, { credentials: "omit" });
@@ -11,38 +8,15 @@ export async function downloadDocument(url: string): Promise<Blob> {
     return response.blob();
 }
 
-function buildDocumentFormData(file: File, type: DocumentType): FormData {
+export function uploadDocument(propertyId: string, file: File, title: string): Promise<DocumentItem> {
     const formData = new FormData();
-
     formData.append("document", file);
-    formData.append("type", type);
+    if (title) formData.append("title", title);
 
-    return formData;
-}
-
-function buildNamedDocumentFormData(file: File, title?: string, type?: DocumentType): FormData {
-    const formData = new FormData();
-
-    formData.append("document", file);
-
-    if (title) {
-        formData.append("title", title);
-    }
-
-    if (type) {
-        formData.append("type", type);
-    }
-
-    return formData;
-}
-
-export function uploadDocument(propertyId: string, type: DocumentType | undefined, file: File, title?: string): Promise<DocumentItem> {
-    return apiFetch<DocumentItem>(`${baseURL}/property/${propertyId}/documents`,
-        {
-            method: "POST",
-            body: type && !title ? buildDocumentFormData(file, type) : buildNamedDocumentFormData(file, title, type)
-        }
-    );
+    return apiFetch<DocumentItem>(`${baseURL}/property/${propertyId}/documents`, {
+        method: "POST",
+        body: formData,
+    });
 }
 
 export function deleteDocument(propertyId: string, documentId: string): Promise<void> {

@@ -13,8 +13,17 @@ export function useCreatePropertyMutation() {
             let propertyId: string | undefined;
             let result: ResponseGetProperty | undefined;
             const steps: SaveStep[] = [{ phase: "details", title: "Skapar fastigheten", run: async () => {
-                const created = await create({ ...input, details: { ...input.details, isVisible: false,
-                    publishAt: null, scheduledListingStatus: null, scheduledStatusAt: null }, images: [] });
+                const created = await create({
+                    areas: input.areas,
+                    location: input.location,
+                    details: {
+                        ...input.details,
+                        isVisible: false,
+                        publishAt: null,
+                        scheduledListingStatus: null,
+                        scheduledStatusAt: null,
+                    },
+                });
                 propertyId = created.property.propertyId;
             } }];
             const id = () => { if (!propertyId) throw new Error("Missing property ID"); return propertyId; };
@@ -23,7 +32,7 @@ export function useCreatePropertyMutation() {
                     onProgress: progress => report(progress.fraction, progress.detail, progress.title), onBatchSaved: acknowledge }) });
             for (const [index, document] of input.documents.entries()) steps.push({ phase: "documents",
                 title: "Sparar dokument " + (index + 1) + " av " + input.documents.length,
-                run: () => uploadDocument(id(), undefined, document.file, document.title) });
+                run: () => uploadDocument(id(), document.file, document.title) });
             if (input.details.isVisible || input.details.publishAt !== null || input.details.scheduledStatusAt !== null) {
                 steps.push({ phase: "details", title: "Sparar publiceringsinställningar", run: () => patchDetails(id(), {
                     isVisible: input.details.isVisible, publishAt: input.details.publishAt,

@@ -1,31 +1,25 @@
-import { NavLink, useLocation } from "react-router-dom";
-import { IconChevronDown } from "@tabler/icons-react";
-import "./Navbar.css";
+import { Link, NavLink } from 'react-router-dom';
+import { IconChristmasTree } from '@tabler/icons-react';
+import { ContactButton } from '@/modules/contact/components/ContactButton';
+import './Navbar.css';
 
-function Navbar() {
-  const isHome = useLocation().pathname === "/";
-
-  return (
-    <header className={`site-header ${isHome ? "home-hero" : "compact-header"}`}>
-
-      <div className="inner-header">
-        <div className="header-logo">
-          <NavLink to="/" end className="site-brand" aria-label="Gå till startsidan">
-            {isHome ? <h1 id="site-header-title">Skogsbyrån Jönköping</h1> : <span className="site-wordmark">Skogsbyrån</span>}
-          </NavLink>
-        </div>
-
-        {isHome && (
-          <div className="hero-copy">
-            <p className="hero-eyebrow">Skog · Jord · Människor · Framtid</p>
-            <p className="hero-statement">Din partner för skogs- och<br className="hero-line-break" /> lantbruksfastigheter</p>
-            <p className="hero-intro">Rådgivning och fastighetsförmedling i södra sverige.<br /> För dig som äger, köper eller säljer skog, mark och lantbruksfastigheter.</p>
-            <a href="#fastigheter" className="hero-cta">Fastigheter till salu <IconChevronDown size={22} aria-hidden="true" /></a>
-          </div>
-        )}
-      </div>
-    </header>
-  );
+function Navbar({ showContact }: { showContact: boolean }) {
+    return (
+        <header className="site-header">
+            <div className="inner-header">
+                <Link to="/" className="site-brand" aria-label="Skogsbyrån i Jönköping, startsida">
+                    <IconChristmasTree size={46} stroke={1.2} aria-hidden="true" />
+                    <span>Skogsbyrån<small>Jönköping</small></span>
+                </Link>
+                <nav aria-label="Huvudmeny">
+                    <NavLink to="/redovisning">Redovisning</NavLink>
+                    <Link to="/#fastigheter">Fastigheter</Link>
+                    <NavLink to="/om-oss">Om oss</NavLink>
+                </nav>
+                {showContact && <ContactButton className="site-action">Kontakta mig</ContactButton>}
+            </div>
+        </header>
+    );
 }
 
 export default Navbar;

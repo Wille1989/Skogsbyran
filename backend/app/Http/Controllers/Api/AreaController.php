@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreAreaRequest;
-use App\Http\Requests\UpdateAreaRequest;
+use App\Http\Requests\AreaRequest;
 use App\Modules\Location\Data\AreaData;
 use App\Modules\Location\Models\Area;
 use App\Modules\Property\Models\Property;
@@ -27,7 +26,7 @@ final class AreaController extends Controller
         );
     }
 
-    public function store(StoreAreaRequest $request, Property $property): JsonResponse
+    public function store(AreaRequest $request, Property $property): JsonResponse
     {
         $area = $this->areaService->create($property, AreaData::fromRequest($request));
 
@@ -39,7 +38,7 @@ final class AreaController extends Controller
         return response()->json($this->areaService->show($property, $area));
     }
 
-    public function update(UpdateAreaRequest $request, Property $property, Area $area): JsonResponse
+    public function update(AreaRequest $request, Property $property, Area $area): JsonResponse
     {
         $updatedArea = $this->areaService->replace($property, $area, AreaData::fromRequest($request));
 

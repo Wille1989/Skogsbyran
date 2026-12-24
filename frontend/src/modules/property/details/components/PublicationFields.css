@@ -7,7 +7,6 @@
 .publication-checkbox input { width: auto; accent-color: #28644b; }
 .publication-info { margin: 10px 0 0; color: #52665a; font-size: 1.0625rem; line-height: 1.5; }
 .publication-timezone { color: #6b7c73; font-size: 1rem; }
-.publication-save-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 
 .publication-panel + .publication-panel { background: #f1f4f7; border-color: #ccd7df; }
 .admin-layout .publication-panel select {

@@ -3,15 +3,19 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\ActivityController;
+use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\AreaController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\DetailsController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\ImageController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\PropertyController;
+use App\Http\Controllers\Api\SiteTextController;
 use App\Http\Middleware\EnsurePropertyVisible;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,18 +30,22 @@ Route::middleware('auth:web')->group(function (): void {
 
 /*
 |--------------------------------------------------------------------------
-| Property
+| Public content and properties
 |--------------------------------------------------------------------------
 */
+Route::get('/site-texts', [SiteTextController::class, 'index'])
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class);
+
 Route::get('/properties', [PropertyController::class, 'index']);
 Route::get('/property/{property}', [PropertyController::class, 'show'])->middleware(EnsurePropertyVisible::class);
 
 /*
 |--------------------------------------------------------------------------
-| Details
+| Administration
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth:web', 'admin'])->group(function (): void {
+    Route::patch('/site-texts', [SiteTextController::class, 'update']);
     Route::get('/admin/properties', [PropertyController::class, 'adminIndex']);
     Route::get('/activity', [ActivityController::class, 'index']);
 
@@ -95,12 +103,12 @@ Route::get('/property/{property}/areas', [AreaController::class, 'index'])->midd
 Route::get('/property/{property}/area/{area}', [AreaController::class, 'show'])->middleware(EnsurePropertyVisible::class);
 
 // Anonymous event ingestion must not start a session or persist visitor identifiers.
-Route::post('/analytics/events', [\App\Http\Controllers\Api\AnalyticsController::class, 'store'])
-    ->withoutMiddleware(\Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class);
-Route::get('/analytics/statistics', [\App\Http\Controllers\Api\AnalyticsController::class, 'statistics'])
+Route::post('/analytics/events', [AnalyticsController::class, 'store'])
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class);
+Route::get('/analytics/statistics', [AnalyticsController::class, 'statistics'])
     ->middleware(['auth:web', 'admin']);
 
 // Public contact submissions use rate limiting and validation without a login session.
-Route::post('/contact', [\App\Http\Controllers\Api\ContactController::class, 'store'])
-    ->withoutMiddleware(\Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class)
+Route::post('/contact', [ContactController::class, 'store'])
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
     ->middleware('throttle:contact');

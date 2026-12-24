@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Str;
 use Pdo\Mysql;
+use Pdo\Pgsql;
 
 return [
 
@@ -99,7 +100,7 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
             // Avoid named-statement DEALLOCATE failures through PgBouncer with libpq < 17.
             'options' => extension_loaded('pdo_pgsql') ? [
-                PDO::PGSQL_ATTR_DISABLE_PREPARES => true,
+                (PHP_VERSION_ID >= 80500 ? Pgsql::ATTR_DISABLE_PREPARES : PDO::PGSQL_ATTR_DISABLE_PREPARES) => true,
             ] : [],
         ],
 

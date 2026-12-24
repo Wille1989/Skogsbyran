@@ -1,42 +1,3 @@
-.area-page {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    padding: 32px 0 48px;
-}
-
-.area-page-embedded {
-    padding: 0;
-}
-
-.area-header {
-    display: flex;
-    justify-content: space-between;
-    gap: 24px;
-    align-items: start;
-}
-
-.property-area-map-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    background: rgb(0 0 0 / 0.55);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-}
-
-.property-area-map-modal {
-    width: min(1000px, 92vw);
-    height: min(760px, 88vh);
-    background: #fff;
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
 .property-area-map-modal-header {
     flex-shrink: 0;
     display: flex;
@@ -44,47 +5,6 @@
     justify-content: space-between;
     padding: 16px 20px;
     border-bottom: 1px solid #ddd;
-}
-
-.property-area-map-modal-content {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    padding: 16px;
-}
-
-.area-summary {
-    min-width: 180px;
-    padding: 18px;
-    border-radius: 18px;
-    background: rgba(20, 83, 45, 0.08);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.area-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 0.9fr);
-    gap: 24px;
-}
-
-.area-editor,
-.area-sidebar,
-.area-form-card {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.area-form-card {
-    padding: clamp(22px, 4vw, 36px);
-}
-
-.area-coordinate-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px;
 }
 
 .area-toolbar {
@@ -127,49 +47,6 @@
     outline: 3px solid #c5a15a;
     outline-offset: 3px;
     z-index: 4;
-}
-
-.area-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    color: var(--muted);
-}
-
-.area-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.area-list-item {
-    padding: 16px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.area-list-item p {
-    margin: 4px 0 0;
-}
-
-.area-list-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-end;
-}
-
-@media (max-width: 960px) {
-    .area-layout,
-    .area-header {
-        grid-template-columns: 1fr;
-        display: flex;
-        flex-direction: column;
-    }
 }
 
 .property-map-preview {
@@ -364,7 +241,7 @@ body:has(.property-map-editor-dialog[open]) {
     margin: 0 16px 0 auto;
     padding-block: 12px;
     color: var(--text-secondary);
-    font-size: 1.125rem;
+    font-size: 1rem;
     overflow-wrap: anywhere;
 }
 .property-map-location svg { flex-shrink: 0; color: var(--forest-900); }

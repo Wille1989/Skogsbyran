@@ -4,7 +4,7 @@ import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IconArrowLeft, IconCoins, IconTrees, IconMapPin, IconTag } from '@tabler/icons-react';
 import { usePropertyByIdQuery } from '../hooks/queries';
-import { Images } from '@/modules/image/components/Images';
+import { ImageViewer } from '@/modules/image/components/ImageViewer';
 import { Documents } from '@/modules/document/components/Documents';
 import { formatHectares, formatPrice, listingStatusLabels, locationLabel } from '../helpers/propertyListing';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
@@ -38,7 +38,13 @@ export function ShowPage() {
       </header>
       <div className="detail-gallery">
         <span className="detail-status">{listingStatusLabels[details.listingStatus]}</span>
-        {images.length ? <Images key={property.propertyId} propertyId={property.propertyId} images={images} propertyTitle={details.title} canEdit={false} /> : <div className="detail-no-image">Det finns inga bilder för fastigheten ännu.</div>}
+        {images.length ? (
+            <section className="property-images">
+                <ImageViewer key={property.propertyId} propertyId={property.propertyId} images={images} propertyTitle={details.title} />
+            </section>
+        ) : (
+            <div className="detail-no-image">Det finns inga bilder för fastigheten ännu.</div>
+        )}
       </div>
       <section className="detail-facts" aria-label="Fastighetsfakta">
         <h2>Fastighetsfakta</h2>
@@ -46,7 +52,7 @@ export function ShowPage() {
       </section>
       <div className="detail-description-documents">
         <section className="detail-description"><h2>Om fastigheten</h2><p>{details.caption || "Det finns ingen beskrivning av fastigheten ännu."}</p></section>
-        <Documents propertyId={property.propertyId} documents={property.documents} />
+        <Documents documents={property.documents} />
       </div>
       <section className="detail-map-section" aria-labelledby="detail-map-title">
         <h2 id="detail-map-title">Läge &amp; karta</h2>

@@ -11,7 +11,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 final class ImageModuleTest extends TestCase
@@ -24,7 +23,7 @@ final class ImageModuleTest extends TestCase
         Storage::disk(ObjectStorage::IMAGES_DISK)->buildTemporaryUrlsUsing(
             fn (string $path): string => 'https://temporary-images.test/'.$path
         );
-        Sanctum::actingAs(User::factory()->create(['admin' => true]), ['admin']);
+        $this->actingAs(User::factory()->create(['admin' => true]), 'web');
 
         $property = Property::query()->create([
             'title' => 'Image module property',
