@@ -25,7 +25,7 @@ class GoogleMapAdapter implements MapAdapter {
 
     constructor(
         private element: HTMLElement,
-        onError: MapIssueListener,
+        onError: MapIssueListener
     ) {
         this.map = new google.maps.Map(element, {
             ...DEFAULT_VIEW,
@@ -34,6 +34,7 @@ class GoogleMapAdapter implements MapAdapter {
             gestureHandling: 'cooperative',
             tilt: 0,
             heading: 0,
+
             styles: [
                 { featureType: 'poi', stylers: [{ visibility: 'off' }] },
                 { featureType: 'transit', stylers: [{ visibility: 'off' }] },
@@ -45,21 +46,23 @@ class GoogleMapAdapter implements MapAdapter {
                 },
             ],
         });
+
         this.projection = new google.maps.OverlayView();
         this.projection.onAdd = () => {};
         this.projection.draw = () => this.views.forEach((listener) => listener());
         this.projection.onRemove = () => {};
         this.projection.setMap(this.map);
+
         this.listeners.push(
-            this.map.addListener('bounds_changed', () =>
-                this.views.forEach((listener) => listener()),
-            ),
+            this.map.addListener('bounds_changed', () => this.views.forEach((listener) => listener()))
         );
+
         this.authError = () => {
             if (!this.disposed) {
                 onError({ kind: 'fatal', message: mapsAuthErrorMessage });
             }
         };
+
         window.addEventListener(mapsAuthErrorEvent, this.authError);
     }
 
@@ -71,6 +74,7 @@ class GoogleMapAdapter implements MapAdapter {
         if (!this.basemaps.some((layer) => layer.id === id)) {
             throw new Error('Okänd baskarta.');
         }
+
         this.map.setMapTypeId(id);
         this.map.setTilt(0);
     }
@@ -97,9 +101,11 @@ class GoogleMapAdapter implements MapAdapter {
 
     project(position: Coordinates): ScreenPoint | null {
         const projection = this.projection.getProjection();
+
         if (!projection) {
             return null;
         }
+
         const point = projection.fromLatLngToContainerPixel(new google.maps.LatLng(position));
 
         return point ? { x: point.x, y: point.y } : null;
@@ -120,6 +126,7 @@ class GoogleMapAdapter implements MapAdapter {
                 listener(value.latLng.toJSON());
             }
         });
+
         this.listeners.push(event);
 
         return () => event.remove();
@@ -149,6 +156,7 @@ class GoogleMapAdapter implements MapAdapter {
         if (this.disposed) {
             return;
         }
+
         this.disposed = true;
         window.removeEventListener(mapsAuthErrorEvent, this.authError);
         this.listeners.forEach((listener) => listener.remove());

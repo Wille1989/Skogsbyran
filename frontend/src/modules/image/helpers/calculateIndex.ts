@@ -1,11 +1,7 @@
-export function calculateImageIndex(
-      currentIndex: number, 
-      step: number, 
-      total: number
-) {
-      if (total <= 0) {
-            return 0;
-      }
+export function calculateImageIndex(currentIndex: number, step: number, total: number) {
+    if (total <= 0) {
+        return 0;
+    }
 
-      return (currentIndex + step + total) % total;
+    return (currentIndex + step + total) % total;
 }

@@ -52,6 +52,9 @@ For non-trivial tasks:
 * Use 4 spaces for indentation
 * Optimize code for human readability, not compactness
 * Separate top-level functions, classes, declarations, and distinct logical sections with blank lines
+* Separate import groups with blank lines and preserve import order, especially for stylesheets
+* Wrap long function calls, signatures, and JSX attributes across multiple lines
+* Write one CSS declaration per line and leave a blank line between rule blocks, including nested rules
 * Do not vertically compress code merely to reduce line count
 
 ## Code Comments

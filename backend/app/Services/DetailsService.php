@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Modules\Activity\Enums\EventType;
+
 use Illuminate\Support\Facades\DB;
+
 use App\Presenters\PropertyPresenter;
 use App\Modules\Property\Models\Property;
 
@@ -14,7 +16,11 @@ use App\Modules\Property\Models\Property;
  */
 class DetailsService
 {
-    public function __construct(private readonly PropertyPresenter $propertyPresenter, private readonly ActivityService $activityService, private readonly PropertyPublicationService $publicationService)
+    public function __construct(
+        private readonly PropertyPresenter $propertyPresenter,
+        private readonly ActivityService $activityService,
+        private readonly PropertyPublicationService $publicationService
+    )
     {
     }
 
@@ -44,7 +50,9 @@ class DetailsService
     {
         DB::transaction(function () use ($property, $validated): void {
             $property = Property::query()->lockForUpdate()->findOrFail($property->id);
+
             $property->fill($validated);
+
             if ($this->publicationService->save($property)) {
                 $this->activityService->record(EventType::PropertyUpdated, $property);
             }
@@ -64,6 +72,7 @@ class DetailsService
             'price' => $validated['price'],
             'size' => $validated['size'],
         ]);
+
         $property->save();
 
         return $this->propertyPresenter->wrapped($property);
@@ -87,7 +96,14 @@ class DetailsService
     public function index(): array
     {
         $properties = Property::query()
-            ->with(['areas.location', 'areas.points', 'images.metadata', 'images.adjustment', 'images.variants', 'documents.variants'])
+            ->with([
+                'areas.location',
+                'areas.points',
+                'images.metadata',
+                'images.adjustment',
+                'images.variants',
+                'documents.variants'
+            ])
             ->where('is_visible', true)
             ->orderByDesc('id')
             ->get();

@@ -9,6 +9,7 @@ use App\Modules\Location\Models\Area;
 use App\Modules\Location\Models\AreaPoint;
 use App\Modules\Location\Models\Location;
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Support\Facades\DB;
 
 class AreaService
@@ -41,6 +42,7 @@ class AreaService
     public function create(Property $property, AreaData $data): array
     {
         $polygon = $data->polygon;
+
         $area = DB::transaction(function () use ($property, $data, $polygon): Area {
             // Compatibility: old clients could initialize Location through Area.marker.
             // New clients write the main position through Location instead.
@@ -48,6 +50,7 @@ class AreaService
                 'latitude' => $data->legacyMarker['lat'] ?? null,
                 'longitude' => $data->legacyMarker['lng'] ?? null,
             ]);
+
             $area = Area::query()->create([
                 'location_id' => $location->id,
                 'name' => $data->name,
@@ -89,6 +92,7 @@ class AreaService
             $area->fill([
                 'name' => $data->name,
             ]);
+
             $area->save();
 
             $this->replacePoints($area, $polygon);
@@ -105,6 +109,7 @@ class AreaService
     public function delete(Property $property, Area $area): void
     {
         $this->assertAreaBelongsToProperty($property, $area);
+
         $area->delete();
     }
 
@@ -224,6 +229,7 @@ class AreaService
         }
 
         $earthRadius = 6378137.0;
+
         $averageLatRadians = deg2rad(array_sum(array_map(
             fn (array $point): float => (float) $point['lat'],
             $polygon
@@ -243,6 +249,7 @@ class AreaService
 
         for ($index = 0; $index < $count; $index++) {
             $next = ($index + 1) % $count;
+
             $area += ($projected[$index]['x'] * $projected[$next]['y'])
                 - ($projected[$next]['x'] * $projected[$index]['y']);
         }

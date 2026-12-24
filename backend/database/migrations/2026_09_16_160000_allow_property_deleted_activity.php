@@ -21,6 +21,7 @@ return new class extends Migration
         if (DB::table('activity_events')->where('event_type', 'property_deleted')->exists()) {
             throw new RuntimeException('Cannot remove property_deleted while deletion activities exist.');
         }
+
         $this->changeTypes(self::ORIGINAL_TYPES);
     }
 
@@ -29,10 +30,14 @@ return new class extends Migration
     {
         if (DB::getDriverName() === 'pgsql') {
             DB::statement('ALTER TABLE activity_events DROP CONSTRAINT activity_events_event_type_check');
+
             $allowed = implode(', ', array_map(static fn (string $type): string => "'".$type."'", $types));
+
             DB::statement('ALTER TABLE activity_events ADD CONSTRAINT activity_events_event_type_check CHECK (event_type IN ('.$allowed.'))');
+
             return;
         }
+
         Schema::table('activity_events', function (Blueprint $table) use ($types): void {
             $table->enum('event_type', $types)->change();
         });

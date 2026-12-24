@@ -1,5 +1,7 @@
 import type { HandleInteraction } from '../types/types';
+
 import { IconFlag, IconMapPin } from '@tabler/icons-react';
+
 import { useMapHandle } from '../hooks/useMapHandle';
 
 type Props = HandleInteraction & {
@@ -10,6 +12,7 @@ type Props = HandleInteraction & {
 
 export function MapHandle({ label, kind, text, ...interaction }: Props) {
     const { moving, handlers } = useMapHandle(interaction);
+
     const className = ['map-handle', kind, moving ? 'is-moving' : ''].filter(Boolean).join(' ');
 
     return (
@@ -27,6 +30,7 @@ export function MapHandle({ label, kind, text, ...interaction }: Props) {
                     <span>{text}</span>
                 </>
             )}
+
             {kind === 'map-main-marker' && <IconMapPin size={26} aria-hidden="true" />}
         </button>
     );

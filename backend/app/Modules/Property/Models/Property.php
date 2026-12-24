@@ -9,6 +9,7 @@ use App\Modules\Image\Models\Image;
 use App\Modules\Location\Models\Area;
 use App\Modules\Location\Models\Location;
 use App\Modules\Property\Enums\ListingStatus;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -79,6 +80,7 @@ class Property extends Model
 
         while (self::query()->where('slug', $slug)->exists()) {
             $slug = "{$base}-{$suffix}";
+
             $suffix++;
         }
 

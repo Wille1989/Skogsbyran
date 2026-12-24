@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Infrastructure\Storage\ObjectStorage;
+
 use Illuminate\Http\UploadedFile;
+
 use Throwable;
 
 final class ImageStorageService
@@ -16,7 +18,8 @@ final class ImageStorageService
     ) {
     }
 
-    public function upload(UploadedFile $file, int $propertyId): array {
+    public function upload(UploadedFile $file, int $propertyId): array
+    {
         $variantFiles = $this->imageVariantService->process($file);
 
         try {
@@ -39,7 +42,8 @@ final class ImageStorageService
         );
     }
 
-    private function store(int $propertyId, array $variantFiles): array {
+    private function store(int $propertyId, array $variantFiles): array
+    {
         $baseName = uniqid($propertyId . '_', true);
 
         $storageKeys = [];
@@ -104,7 +108,8 @@ final class ImageStorageService
         );
     }
 
-    private function buildResult(array $storageKeys, array $variantFiles): array {
+    private function buildResult(array $storageKeys, array $variantFiles): array
+    {
         return [
             'variants' => [
                 'thumb' => $this->variantPayload(
@@ -139,7 +144,8 @@ final class ImageStorageService
         ];
     }
 
-    private function deleteTemporaryFiles(array $variantFiles): void {
+    private function deleteTemporaryFiles(array $variantFiles): void
+    {
         foreach ($variantFiles as $path) {
             if (is_file($path)) {
                 @unlink($path);

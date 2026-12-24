@@ -5,6 +5,7 @@ import { boundsFor, DEFAULT_VIEW } from './map';
 
 export function fitProperty(map: MapAdapter, points: Coordinates[]) {
     const bounds = boundsFor(points);
+
     if (!bounds) {
         map.setCenter(DEFAULT_VIEW.center);
         map.setZoom(DEFAULT_VIEW.zoom);

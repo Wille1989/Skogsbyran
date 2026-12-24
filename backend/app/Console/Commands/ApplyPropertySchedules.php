@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Services\PropertyPublicationService;
+
 use Illuminate\Console\Command;
 
 final class ApplyPropertySchedules extends Command

@@ -41,8 +41,14 @@
     cursor: pointer;
 }
 
-.map-area-flag svg { flex-shrink: 0; }
-.map-area-flag:hover { background: #24583f; }
+.map-area-flag svg {
+    flex-shrink: 0;
+}
+
+.map-area-flag:hover {
+    background: #24583f;
+}
+
 .map-area-flag:focus-visible {
     outline: 3px solid #c5a15a;
     outline-offset: 3px;
@@ -232,7 +238,11 @@ body:has(.property-map-editor-dialog[open]) {
     gap: 12px 24px;
     padding-bottom: 12px;
 }
-.property-map-toolbar .map-filter { margin-bottom: 0; }
+
+.property-map-toolbar .map-filter {
+    margin-bottom: 0;
+}
+
 .property-map-location {
     display: flex;
     align-items: center;
@@ -244,9 +254,17 @@ body:has(.property-map-editor-dialog[open]) {
     font-size: 1rem;
     overflow-wrap: anywhere;
 }
-.property-map-location svg { flex-shrink: 0; color: var(--forest-900); }
+
+.property-map-location svg {
+    flex-shrink: 0;
+    color: var(--forest-900);
+}
+
 @media (max-width: 600px) {
-    .property-map-location { margin: 0 16px 0 12px; padding-top: 0; }
+    .property-map-location {
+        margin: 0 16px 0 12px;
+        padding-top: 0;
+    }
 }
 
 @media (max-width: 600px) {
@@ -257,19 +275,24 @@ body:has(.property-map-editor-dialog[open]) {
         max-height: 100dvh;
         border-radius: 0;
     }
+
     .property-area-map-modal-header {
         padding: 12px;
     }
+
     .property-map-editor-content {
         padding: 0 10px 10px;
     }
+
     .property-map-tools .admin-button {
         padding: 8px 10px;
         font-size: 1.05rem;
     }
+
     .property-map-editor-dialog .map-viewport {
         border-radius: 12px;
     }
+
     .map-area-tools select {
         max-width: 140px;
     }
@@ -633,6 +656,7 @@ body:has(.property-map-editor-dialog[open]) {
         left: 8px;
         right: 8px;
     }
+
     .map-controls select {
         max-width: 130px;
     }

@@ -7,6 +7,7 @@ const result = await build({
     stdin: {
         resolveDir: fileURLToPath(new URL('../', import.meta.url)),
         loader: 'tsx',
+
         contents: `
             import assert from 'node:assert/strict';
             import { renderToStaticMarkup } from 'react-dom/server';
@@ -32,6 +33,7 @@ const result = await build({
             console.log('Area flag rendering and area zoom checks passed.');
         `,
     },
+
     bundle: true,
     packages: 'external',
     platform: 'node',
@@ -39,4 +41,5 @@ const result = await build({
     jsx: 'automatic',
     write: false,
 });
+
 new Function('require', result.outputFiles[0].text)(createRequire(import.meta.url));

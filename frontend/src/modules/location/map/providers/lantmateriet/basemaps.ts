@@ -18,6 +18,7 @@ export function lantmaterietBasemaps(config: {
     orthophotoTiles?: string;
 }): MapLibreBasemap[] {
     const layers: MapLibreBasemap[] = [];
+
     if (config.topographyStyle) {
         layers.push({
             id: 'lm-topography',
@@ -26,6 +27,7 @@ export function lantmaterietBasemaps(config: {
             url: config.topographyStyle,
         });
     }
+
     if (config.orthophotoTiles) {
         layers.push({
             id: 'lm-orthophoto',

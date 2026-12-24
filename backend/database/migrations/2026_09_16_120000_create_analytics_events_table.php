@@ -13,6 +13,7 @@ return new class extends Migration
         Schema::create('analytics_events', function (Blueprint $table): void {
             $table->id();
             $table->enum('event_type', ['visitor', 'property_click', 'image_click']);
+
             // Preserve event counts when a property or image is permanently deleted.
             $table->foreignId('property_id')->nullable()->constrained('properties')->nullOnDelete();
             $table->foreignId('image_id')->nullable()->constrained('images')->nullOnDelete();

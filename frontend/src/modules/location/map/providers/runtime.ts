@@ -11,18 +11,23 @@ export const mapRuntime: MapRuntime = {
         if (provider === 'google') {
             return (await import('./google/GoogleMapAdapter')).createGoogleMap(element, onError);
         }
+
         if (provider === 'maplibre') {
             return (await import('./maplibre/MapLibreAdapter')).createMapLibreMap(element, onError);
         }
+
         throw new Error('Okänd kartleverantör i konfigurationen.');
     },
+
     async createGeocoder() {
         if (geocoder === 'google' && provider === 'google') {
             return (await import('./google/GoogleGeocoderAdapter')).createGoogleGeocoder();
         }
+
         if (geocoder === 'nominatim') {
             return (await import('./nominatim/NominatimGeocoderAdapter')).createNominatimGeocoder();
         }
+
         throw new Error('Välj en geocoder som får användas med vald kartleverantör.');
     },
 };

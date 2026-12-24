@@ -6,6 +6,7 @@ namespace App\Presenters;
 
 use App\Modules\Activity\Models\ActivityEvent;
 use App\Modules\Location\Models\Location;
+
 use Illuminate\Database\Eloquent\Collection;
 
 final class ActivityPresenter

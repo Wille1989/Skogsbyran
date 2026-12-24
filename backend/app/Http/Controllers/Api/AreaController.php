@@ -10,6 +10,7 @@ use App\Modules\Location\Data\AreaData;
 use App\Modules\Location\Models\Area;
 use App\Modules\Property\Models\Property;
 use App\Services\AreaService;
+
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -17,7 +18,8 @@ final class AreaController extends Controller
 {
     public function __construct(
         private readonly AreaService $areaService
-    ) {}
+    ) {
+    }
 
     public function index(Property $property): JsonResponse
     {

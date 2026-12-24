@@ -1,61 +1,49 @@
-import { baseURL } from "@/shared/config/baseURL";
-import { apiFetch } from "@/shared/api/apiFetch";
-import { 
-    type ResponseGetProperty,
-    type ResponseGetProperties } from "@/modules/property/types/types";
-import { type CreatePropertyInput } from "../types/types";
+import { baseURL } from '@/shared/config/baseURL';
+import { apiFetch } from '@/shared/api/apiFetch';
+import { type ResponseGetProperty, type ResponseGetProperties } from '@/modules/property/types/types';
 
-import { validatePropertyMap } from "@/modules/location/map/helpers/validatePropertyMap";
+import { type CreatePropertyInput } from '../types/types';
+
+import { validatePropertyMap } from '@/modules/location/map/helpers/validatePropertyMap';
 
 export function getById(propertyId: string): Promise<ResponseGetProperty> {
-    return apiFetch<ResponseGetProperty>(`${baseURL}/property/${propertyId}`,
-        {
-            method: "GET",
-        }
-    ).then(response => {
+    return apiFetch<ResponseGetProperty>(`${baseURL}/property/${propertyId}`, {
+        method: 'GET',
+    }).then((response) => {
         validatePropertyMap(response.property);
+
         return response;
     });
 }
 
 export function getAll(): Promise<ResponseGetProperties> {
-    return apiFetch<ResponseGetProperties>(`${baseURL}/properties`,
-        {
-            method: "GET",
-            credentials: "omit",
-        }
-    );
+    return apiFetch<ResponseGetProperties>(`${baseURL}/properties`, {
+        method: 'GET',
+        credentials: 'omit',
+    });
 }
 
-export function create(input: Pick<CreatePropertyInput, "details" | "areas" | "location">): Promise<ResponseGetProperty> {
+export function create(
+    input: Pick<CreatePropertyInput, 'details' | 'areas' | 'location'>
+): Promise<ResponseGetProperty> {
     const formData = new FormData();
 
-    formData.append(
-        "details",
-        JSON.stringify(input.details)
-    );
+    formData.append('details', JSON.stringify(input.details));
 
-    formData.append(
-        "areas",
-        JSON.stringify(input.areas)
-    );
+    formData.append('areas', JSON.stringify(input.areas));
 
-    if (input.location) formData.append("location", JSON.stringify(input.location));
+    if (input.location) formData.append('location', JSON.stringify(input.location));
 
-    return apiFetch<ResponseGetProperty>(`${baseURL}/property`,
-        {
-            method: "POST",
-            body: formData,
-        }
-    );
+    return apiFetch<ResponseGetProperty>(`${baseURL}/property`, {
+        method: 'POST',
+        body: formData,
+    });
 }
 
 export function remove(propertyId: string): Promise<void> {
-    return apiFetch<void>(`${baseURL}/property/${propertyId}`,
-        {
-            method: "DELETE",
-        }
-    );
+    return apiFetch<void>(`${baseURL}/property/${propertyId}`, {
+        method: 'DELETE',
+    });
 }
 
 export function getAdminProperties(): Promise<ResponseGetProperties> {

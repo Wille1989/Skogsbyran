@@ -14,6 +14,7 @@ use App\Modules\Location\Models\Location;
 use App\Modules\Location\Models\PointOfInterest;
 use App\Modules\Property\Models\Property;
 use App\Services\AreaService;
+
 use Illuminate\Support\Collection;
 
 final class PropertyPresenter
@@ -23,7 +24,8 @@ final class PropertyPresenter
     public function __construct(
         private readonly ObjectStorage $objectStorage,
         private readonly AreaService $areaService,
-    ) {}
+    ) {
+    }
 
     /**
      * @param  Collection<int, Property>  $properties
@@ -184,6 +186,7 @@ final class PropertyPresenter
         $metadata = $image->metadata;
         $adjustment = $image->adjustment;
         $urls = $this->imageVariantUrls($image);
+
         $fallbackUrl = $urls[ImageVariantName::Medium->value]
             ?? $urls[ImageVariantName::Large->value]
             ?? $urls[ImageVariantName::Thumb->value]

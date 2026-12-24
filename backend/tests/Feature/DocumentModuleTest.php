@@ -8,10 +8,12 @@ use App\Infrastructure\Storage\ObjectStorage;
 use App\Models\User;
 use App\Modules\Document\Models\Document;
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+
 use Tests\TestCase;
 
 final class DocumentModuleTest extends TestCase
@@ -21,9 +23,11 @@ final class DocumentModuleTest extends TestCase
     public function test_it_uploads_multiple_named_documents_without_legacy_type(): void
     {
         Storage::fake(ObjectStorage::DOCUMENTS_DISK);
+
         Storage::disk(ObjectStorage::DOCUMENTS_DISK)->buildTemporaryUrlsUsing(
             fn (string $path): string => 'https://temporary-documents.test/'.$path
         );
+
         $this->actingAs(User::factory()->create(['admin' => true]), 'web');
 
         $property = Property::query()->create([
@@ -61,11 +65,13 @@ final class DocumentModuleTest extends TestCase
 
         $this->assertDatabaseCount('documents', 2);
         $this->assertDatabaseCount('property_documents', 2);
+
         $this->assertDatabaseHas('property_documents', [
             'property_id' => $property->id,
             'type' => null,
             'title' => 'Skogsbruksplan',
         ]);
+
         $this->assertDatabaseHas('property_documents', [
             'property_id' => $property->id,
             'type' => null,
@@ -76,9 +82,11 @@ final class DocumentModuleTest extends TestCase
     public function test_it_updates_document_title_without_replacing_the_file(): void
     {
         Storage::fake(ObjectStorage::DOCUMENTS_DISK);
+
         Storage::disk(ObjectStorage::DOCUMENTS_DISK)->buildTemporaryUrlsUsing(
             fn (string $path): string => 'https://temporary-documents.test/'.$path
         );
+
         $this->actingAs(User::factory()->create(['admin' => true]), 'web');
 
         $property = Property::query()->create([
@@ -96,6 +104,7 @@ final class DocumentModuleTest extends TestCase
         ]);
 
         $documentId = (int) $createResponse->json('documentId');
+
         $storageKey = (string) DB::table('document_variants')
             ->where('document_id', $documentId)
             ->where('variant', 'original')
@@ -113,11 +122,13 @@ final class DocumentModuleTest extends TestCase
             'id' => $documentId,
             'name' => 'Nytt namn',
         ]);
+
         $this->assertDatabaseHas('property_documents', [
             'property_id' => $property->id,
             'document_id' => $documentId,
             'title' => 'Nytt namn',
         ]);
+
         $this->assertDatabaseHas('document_variants', [
             'document_id' => $documentId,
             'storage_key' => $storageKey,
@@ -127,9 +138,11 @@ final class DocumentModuleTest extends TestCase
     public function test_it_uploads_and_replaces_documents_through_normalized_tables(): void
     {
         Storage::fake(ObjectStorage::DOCUMENTS_DISK);
+
         Storage::disk(ObjectStorage::DOCUMENTS_DISK)->buildTemporaryUrlsUsing(
             fn (string $path): string => 'https://temporary-documents.test/'.$path
         );
+
         $this->actingAs(User::factory()->create(['admin' => true]), 'web');
 
         $property = Property::query()->create([
@@ -155,6 +168,7 @@ final class DocumentModuleTest extends TestCase
             ->assertJsonPath('mimeType', 'application/pdf');
 
         $firstDocumentId = (int) $firstResponse->json('documentId');
+
         $firstStorageKey = (string) DB::table('document_variants')
             ->where('document_id', $firstDocumentId)
             ->where('variant', 'original')
@@ -184,6 +198,7 @@ final class DocumentModuleTest extends TestCase
             ->assertJsonPath('originalName', 'prospekt-v2.pdf');
 
         $secondDocumentId = (int) $secondResponse->json('documentId');
+
         $secondStorageKey = (string) DB::table('document_variants')
             ->where('document_id', $secondDocumentId)
             ->where('variant', 'original')

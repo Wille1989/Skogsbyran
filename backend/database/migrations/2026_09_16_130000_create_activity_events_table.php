@@ -13,6 +13,7 @@ return new class extends Migration
         Schema::create('activity_events', function (Blueprint $table): void {
             $table->id();
             $table->enum('event_type', ['property_created', 'property_updated', 'images_uploaded', 'property_published', 'property_unpublished']);
+
             // Keep the activity when its property is permanently deleted.
             $table->foreignId('property_id')->nullable()->constrained('properties')->nullOnDelete();
             $table->timestamp('occurred_at');

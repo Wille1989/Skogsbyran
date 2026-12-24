@@ -1,4 +1,5 @@
 import type { PropertyMapOptions, DrawingAction } from '../types/types';
+
 import { useEffect, useRef } from 'react';
 
 import { editPolygon } from '../helpers/drawing';
@@ -12,11 +13,13 @@ export function usePolygonEditing(options: PropertyMapOptions) {
 
     function change(action: DrawingAction) {
         const current = latest.current;
+
         if (current.readOnly || current.mode !== 'polygon') {
             return;
         }
 
         const polygon = editPolygon(current.polygon, action);
+
         // A midpoint inserts and moves before React commits the new props.
         latest.current = { ...current, polygon };
         current.onPolygonChange?.(polygon);

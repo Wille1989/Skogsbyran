@@ -41,6 +41,7 @@ final class UpdateSiteTextsRequest extends FormRequest
     public function rules(): array
     {
         $rules = ['texts' => ['required', Rule::array(array_keys(self::LIMITS))]];
+
         foreach (self::LIMITS as $field => $limit) {
             $rules["texts.$field"] = ['sometimes', 'required', 'string', "max:$limit"];
         }

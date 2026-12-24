@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
+
 import type { MapMode, PropertyMapOptions } from '../types/types';
+
 import {
     IconSearch,
     IconPolygon,
@@ -8,7 +10,9 @@ import {
     IconX,
     IconDeviceFloppy,
 } from '@tabler/icons-react';
+
 import type { EditableAreaDraft } from '@/modules/property/helpers/editDrafts';
+
 import type { LocationPoiDraft, PropertyLocationDraft } from '../../types/types';
 import { LocationEditor } from '../../components/LocationEditor';
 import { calculateAreaSquareMeters } from '../helpers/areaMath';
@@ -51,42 +55,52 @@ export function PropertyMapEditor({
     const dialog = useRef<HTMLDialogElement>(null);
     const details = useRef<HTMLDetailsElement>(null);
     const [open, setOpen] = useState(false);
+
     const [previewSnapshot, setPreviewSnapshot] = useState<{
         location: PropertyLocationDraft;
         areas: EditableAreaDraft[];
     } | null>(null);
+
     const [tool, setTool] = useState<Tool>('navigate');
     const [selectedArea, setSelectedArea] = useState(0);
     const [movingPoi, setMovingPoi] = useState<string | null>(null);
     const [nameFocus, setNameFocus] = useState<PropertyMapOptions['nameFocus']>(null);
+
     const area = areas[selectedArea];
+
     const marker =
         location.latitude !== null && location.longitude !== null
             ? { lat: location.latitude, lng: location.longitude }
             : null;
+
     const previewLocation = previewSnapshot?.location ?? location;
     const previewAreas = previewSnapshot?.areas ?? areas;
+
     const previewMarker =
         previewLocation.latitude !== null && previewLocation.longitude !== null
             ? { lat: previewLocation.latitude, lng: previewLocation.longitude }
             : null;
+
     const updateArea = (patch: Partial<EditableAreaDraft>) =>
         onAreasChange(
-            areas.map((current, index) =>
-                index === selectedArea ? { ...current, ...patch } : current,
-            ),
+            areas.map((current, index) => (index === selectedArea ? { ...current, ...patch } : current))
         );
+
     const updatePoi = (uiId: string, patch: Partial<LocationPoiDraft>) =>
         onLocationChange({ ...location, pois: updatePoiDraft(location.pois, uiId, patch) });
+
     const activate = (next: Tool) => {
         setNameFocus(null);
         setMovingPoi(null);
+
         if (next === 'polygon' && !area) {
             onAreasChange([...areas, { name: `Område ${areas.length + 1}`, polygon: [] }]);
             setSelectedArea(areas.length);
         }
+
         setTool(next);
     };
+
     const instruction =
         tool === 'search'
             ? 'Sök och välj en adress för att sätta huvudpositionen.'
@@ -112,6 +126,7 @@ export function PropertyMapEditor({
                         readOnly
                     />
                 </div>
+
                 <button
                     type="button"
                     className="property-map-preview-open"
@@ -131,13 +146,15 @@ export function PropertyMapEditor({
                     </span>
                 </button>
             </div>
+
             <p>
-                {areas.filter((item) => item.polygon.length).length} områden ·{' '}
-                {location.pois.length} POI.{' '}
+                {areas.filter((item) => item.polygon.length).length} områden · {location.pois.length}{' '}
+                POI.{' '}
                 {onSave
                     ? 'Spara kartändringar i kartvyn eller tillsammans med fastigheten.'
                     : 'Kartutkastet sparas när fastigheten skapas.'}
             </p>
+
             <dialog
                 ref={dialog}
                 className="property-map-editor-dialog"
@@ -157,6 +174,7 @@ export function PropertyMapEditor({
             >
                 <header className="property-area-map-modal-header">
                     <h2 id="property-map-editor-title">Redigera karta</h2>
+
                     <button
                         type="button"
                         className="admin-button"
@@ -168,6 +186,7 @@ export function PropertyMapEditor({
                         Stäng
                     </button>
                 </header>
+
                 {open && (
                     <div className="property-map-editor-content" inert={saving}>
                         <div className="property-map-tools">
@@ -199,12 +218,14 @@ export function PropertyMapEditor({
                                         {label}
                                     </button>
                                 ))}
+
                                 <button
                                     type="button"
                                     className="admin-button"
                                     disabled={tool === 'navigate'}
                                     onClick={() => {
                                         activate('navigate');
+
                                         if (tool === 'polygon' && area?.polygon.length >= 3) {
                                             setNameFocus({ kind: 'area', index: selectedArea });
                                         }
@@ -213,7 +234,9 @@ export function PropertyMapEditor({
                                     Avsluta verktyg
                                 </button>
                             </div>
+
                             <p role="status">{instruction}</p>
+
                             {tool === 'polygon' && area && (
                                 <div className="area-toolbar map-area-tools">
                                     <label>
@@ -231,6 +254,7 @@ export function PropertyMapEditor({
                                             ))}
                                         </select>
                                     </label>
+
                                     <button
                                         type="button"
                                         className="admin-button"
@@ -239,11 +263,13 @@ export function PropertyMapEditor({
                                                 ...areas,
                                                 { name: `Område ${areas.length + 1}`, polygon: [] },
                                             ]);
+
                                             setSelectedArea(areas.length);
                                         }}
                                     >
                                         Nytt område
                                     </button>
+
                                     <button
                                         type="button"
                                         className="admin-button"
@@ -259,6 +285,7 @@ export function PropertyMapEditor({
                                     >
                                         Ångra sista punkt
                                     </button>
+
                                     <button
                                         type="button"
                                         className="admin-button"
@@ -276,13 +303,18 @@ export function PropertyMapEditor({
                                 </div>
                             )}
                         </div>
+
                         <PropertyAreaMap
                             areas={areas}
                             nameFocus={nameFocus}
-                            onAreaNameChange={(index, name) => onAreasChange(
-                                areas.map((item, i) => i === index ? { ...item, name } : item)
-                            )}
-                            onPoiNameChange={(index, name) => updatePoi(location.pois[index].uiId, { name })}
+                            onAreaNameChange={(index, name) =>
+                                onAreasChange(
+                                    areas.map((item, i) => (i === index ? { ...item, name } : item))
+                                )
+                            }
+                            onPoiNameChange={(index, name) =>
+                                updatePoi(location.pois[index].uiId, { name })
+                            }
                             polygon={area?.polygon ?? []}
                             otherPolygons={areas
                                 .filter((_, index) => index !== selectedArea)
@@ -321,20 +353,25 @@ export function PropertyMapEditor({
                                         latitude: position.lat,
                                         longitude: position.lng,
                                     });
+
                                     activate('navigate');
 
                                     return;
                                 }
+
                                 onLocationChange({
                                     ...location,
+
                                     pois: [
                                         ...location.pois,
                                         createPoi(position, location.pois.length + 1),
                                     ],
                                 });
+
                                 setNameFocus({ kind: 'poi', index: location.pois.length });
                             }}
                         />
+
                         <p className="map-draft-summary">
                             {area
                                 ? `${area.polygon.length} punkter · ${(calculateAreaSquareMeters(area.polygon) / 10000).toLocaleString('sv-SE', { maximumFractionDigits: 2 })} ha kartarea`
@@ -343,19 +380,23 @@ export function PropertyMapEditor({
                             {marker &&
                                 ` · Huvudposition: ${marker.lat.toFixed(6)}, ${marker.lng.toFixed(6)}`}
                         </p>
+
                         <details ref={details} className="map-metadata">
                             <summary>Adress, områdesnamn och POI ({location.pois.length})</summary>
+
                             <LocationEditor
                                 value={location}
                                 onChange={onLocationChange}
                                 onMovePoi={(uiId) => {
                                     setMovingPoi(uiId);
                                     setTool('poi');
+
                                     if (details.current) {
                                         details.current.open = false;
                                     }
                                 }}
                             />
+
                             <button
                                 type="button"
                                 className="admin-button"
@@ -370,6 +411,7 @@ export function PropertyMapEditor({
                             >
                                 Ta bort huvudposition
                             </button>
+
                             {areas.map((item, index) => (
                                 <div className="map-area-metadata" key={item.id ?? index}>
                                     <label>
@@ -385,12 +427,13 @@ export function PropertyMapEditor({
                                                                   ...current,
                                                                   name: event.target.value,
                                                               }
-                                                            : current,
-                                                    ),
+                                                            : current
+                                                    )
                                                 )
                                             }
                                         />
                                     </label>
+
                                     <button
                                         type="button"
                                         className="admin-button"
@@ -398,6 +441,7 @@ export function PropertyMapEditor({
                                             setSelectedArea(index);
                                             setMovingPoi(null);
                                             setTool('polygon');
+
                                             if (details.current) {
                                                 details.current.open = false;
                                             }
@@ -405,6 +449,7 @@ export function PropertyMapEditor({
                                     >
                                         Redigera gräns
                                     </button>
+
                                     <button
                                         type="button"
                                         className="admin-button is-danger"
@@ -418,8 +463,10 @@ export function PropertyMapEditor({
                                     </button>
                                 </div>
                             ))}
+
                             <p>Kartarean är ungefärlig. Fastighetens angivna areal ändras inte.</p>
                         </details>
+
                         <p>
                             {onSave
                                 ? 'Spara karta sparar adress, huvudposition, POI och områden. Övriga fastighetsuppgifter sparas separat.'
@@ -427,18 +474,21 @@ export function PropertyMapEditor({
                         </p>
                     </div>
                 )}
+
                 {open && (
                     <footer className="map-save-footer">
                         <div>
                             <p role={saveError ? 'alert' : 'status'}>
                                 {onSave ? saveStatus : 'Kartutkast – ännu inte sparat på servern.'}
                             </p>
+
                             {reviewUrl && (
                                 <a href={reviewUrl} target="_blank" rel="noopener noreferrer">
                                     Granska sparat resultat i en ny flik
                                 </a>
                             )}
                         </div>
+
                         {onSave ? (
                             <button
                                 type="button"

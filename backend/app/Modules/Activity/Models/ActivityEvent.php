@@ -6,7 +6,9 @@ namespace App\Modules\Activity\Models;
 
 use App\Modules\Activity\Enums\EventType;
 use App\Modules\Property\Models\Property;
+
 use Carbon\CarbonImmutable;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

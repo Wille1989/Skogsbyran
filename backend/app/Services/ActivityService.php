@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Modules\Activity\Enums\EventType;
 use App\Modules\Activity\Models\ActivityEvent;
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -41,6 +42,7 @@ final class ActivityService
     {
         DB::transaction(function () use ($type, $property): void {
             Property::query()->lockForUpdate()->findOrFail($property->id);
+
             ActivityEvent::query()->updateOrCreate(
                 ['event_type' => $type->value, 'property_id' => $property->id],
                 ['occurred_at' => now()],

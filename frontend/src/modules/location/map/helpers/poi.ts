@@ -5,7 +5,7 @@ import { isValidCoordinate } from './areaDraft';
 export function createPoi(
     position: Coordinates,
     number: number,
-    uiId = crypto.randomUUID(),
+    uiId = crypto.randomUUID()
 ): LocationPoiDraft {
     if (!isValidCoordinate(position)) {
         throw new Error('Ogiltig POI-position.');
@@ -23,7 +23,7 @@ export function createPoi(
 export function updatePoi(
     pois: LocationPoiDraft[],
     uiId: string,
-    patch: Partial<LocationPoiDraft>,
+    patch: Partial<LocationPoiDraft>
 ): LocationPoiDraft[] {
     return pois.map((poi) => (poi.uiId === uiId ? { ...poi, ...patch } : poi));
 }

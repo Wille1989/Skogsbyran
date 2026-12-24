@@ -1,197 +1,194 @@
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
-  --forest-900: #123C2D;
-  --forest-950: #0F3729;
-  --cream-100: #F8F6EE;
-  --cream-50: #FCFAF5;
-  --sage-100: #EAECE0;
-  --sage-200: #D9DFCD;
-  --text-primary: #18271F;
-  --text-secondary: #505553;
-  --white-warm: #FAF8F1;
-  --bg: #f4efe4;
-  --surface: #fbf8f1;
-  --surface-strong: #f1e9db;
-  --forest: #243b2f;
-  --forest-deep: #18261f;
-  --warning: #3d1f1f;
-  --forest-soft: #dde4d7;
-  --text: #1f2a24;
-  --muted: #6d7369;
-  --accent: #51685a;
-  --accent-gold: #a4844e;
-  --accent-gold-soft: rgba(164, 132, 78, 0.2);
-  --border-soft: #D8DDCE;
-  --shadow-soft: 0 24px 50px rgba(28, 33, 25, 0.08);
-  --heading-font: "Cormorant Garamond", "Times New Roman", serif;
-  --body-font: "Inter", system-ui, sans-serif;
+    --forest-900: #123C2D;
+    --forest-950: #0F3729;
+    --cream-100: #F8F6EE;
+    --cream-50: #FCFAF5;
+    --sage-100: #EAECE0;
+    --sage-200: #D9DFCD;
+    --text-primary: #18271F;
+    --text-secondary: #505553;
+    --white-warm: #FAF8F1;
+    --bg: #f4efe4;
+    --surface: #fbf8f1;
+    --surface-strong: #f1e9db;
+    --forest: #243b2f;
+    --forest-deep: #18261f;
+    --warning: #3d1f1f;
+    --forest-soft: #dde4d7;
+    --text: #1f2a24;
+    --muted: #6d7369;
+    --accent: #51685a;
+    --accent-gold: #a4844e;
+    --accent-gold-soft: rgba(164, 132, 78, 0.2);
+    --border-soft: #D8DDCE;
+    --shadow-soft: 0 24px 50px rgba(28, 33, 25, 0.08);
+    --heading-font: "Cormorant Garamond", "Times New Roman", serif;
+    --body-font: "Inter", system-ui, sans-serif;
 }
 
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 html,body {
-  height: 100%;
+    height: 100%;
 }
 
 body {
-  margin: 0;
-  font-family: var(--body-font);
-  font-size: 1.25rem;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.6;
-  text-rendering: optimizeLegibility;
+    margin: 0;
+    font-family: var(--body-font);
+    font-size: 1.25rem;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3 {
-  margin: 0 0 0.5em;
-  font-family: var(--heading-font);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
+    margin: 0 0 0.5em;
+    font-family: var(--heading-font);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
 }
 
 h1 {
-  font-size: calc(clamp(2.5rem, 6vw, 4rem) + 0.25rem);
+    font-size: calc(clamp(2.5rem, 6vw, 4rem) + 0.25rem);
 }
 
 p {
-  margin: 0 0 1.25em;
-  color: var(--muted);
-  max-width: 65ch;
+    margin: 0 0 1.25em;
+    color: var(--muted);
+    max-width: 65ch;
 }
 
 a {
-  color: inherit;
-  text-decoration: none;
+    color: inherit;
+    text-decoration: none;
 }
 
 a:hover {
-  color: var(--accent);
+    color: var(--accent);
 }
 
 :where(.form, .document-form) {
-  width: 100%;
-  border: 1px solid rgba(137, 163, 96, 0.42);
-  border-radius: 4px;
-  background: #e9f0df;
-  box-shadow: 0 18px 42px rgba(20, 34, 24, 0.16);
+    width: 100%;
+    border: 1px solid rgba(137, 163, 96, 0.42);
+    border-radius: 4px;
+    background: #e9f0df;
+    box-shadow: 0 18px 42px rgba(20, 34, 24, 0.16);
 }
 
 :where(.form, .document-form) :where(.form-field, .form-field-image) {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 :where(.form, .document-form) :where(label, .form-field > span, .form-field-image > label) {
-  color: #143d32;
-  font-size: 1.23rem;
-  font-weight: 700;
-  line-height: 1.2;
+    color: #143d32;
+    font-size: 1.23rem;
+    font-weight: 700;
+    line-height: 1.2;
 }
 
 :where(.form, .document-form) :where(input, select, textarea) {
-  width: 100%;
-  min-height: 52px;
-  border: 1.5px solid #8faa66;
-  border-radius: 999px;
-  background: rgba(255, 255, 250, 0.78);
-  color: #143d32;
-  font: inherit;
-  font-weight: 500;
-  padding: 0 30px;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    width: 100%;
+    min-height: 52px;
+    border: 1.5px solid #8faa66;
+    border-radius: 999px;
+    background: rgba(255, 255, 250, 0.78);
+    color: #143d32;
+    font: inherit;
+    font-weight: 500;
+    padding: 0 30px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
 :where(.form, .document-form) textarea {
-  min-height: 140px;
-  border-radius: 28px;
-  padding-top: 18px;
-  resize: vertical;
+    min-height: 140px;
+    border-radius: 28px;
+    padding-top: 18px;
+    resize: vertical;
 }
 
 :where(.form, .document-form) select {
-  appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, #8faa66 50%),
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, #8faa66 50%),
     linear-gradient(135deg, #8faa66 50%, transparent 50%),
     linear-gradient(90deg, rgba(143, 170, 102, 0.22), rgba(143, 170, 102, 0.22));
-  background-position:
-    calc(100% - 25px) 50%,
+    background-position: calc(100% - 25px) 50%,
     calc(100% - 15px) 50%,
     calc(100% - 56px) 50%;
-  background-size:
-    10px 10px,
+    background-size: 10px 10px,
     10px 10px,
     1px 32px;
-  background-repeat: no-repeat;
-  padding-right: 72px;
+    background-repeat: no-repeat;
+    padding-right: 72px;
 }
 
 :where(.form, .document-form) :where(input, select, textarea)::placeholder {
-  color: rgba(20, 61, 50, 0.55);
+    color: rgba(20, 61, 50, 0.55);
 }
 
 :where(.form, .document-form) :where(input, select, textarea):focus {
-  outline: none;
-  border-color: #78935a;
-  background: rgba(255, 255, 250, 0.94);
-  box-shadow: 0 0 0 4px rgba(143, 170, 102, 0.18);
+    outline: none;
+    border-color: #78935a;
+    background: rgba(255, 255, 250, 0.94);
+    box-shadow: 0 0 0 4px rgba(143, 170, 102, 0.18);
 }
 
 :where(.form, .document-form) input[type="file"] {
-  padding: 13px 20px;
-  cursor: pointer;
+    padding: 13px 20px;
+    cursor: pointer;
 }
 
 :where(.form, .document-form) input[type="range"] {
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  accent-color: #8faa66;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    accent-color: #8faa66;
 }
 
 :where(.form, .document-form) input[type="checkbox"] {
-  width: 18px;
-  min-height: 18px;
-  accent-color: #8faa66;
+    width: 18px;
+    min-height: 18px;
+    accent-color: #8faa66;
 }
 
 :where(.form-actions, .document-form) :where(.form-submit, .button) {
-  border: 0;
-  border-radius: 999px;
-  background: #4b3f2d;
-  color: #fffaf1;
-  font: inherit;
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: 1;
-  padding: 15px 34px;
-  cursor: pointer;
-  transition: background-color 0.16s ease, transform 0.16s ease;
+    border: 0;
+    border-radius: 999px;
+    background: #4b3f2d;
+    color: #fffaf1;
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 15px 34px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, transform 0.16s ease;
 }
 
 :where(.form-actions, .document-form) :where(.form-submit, .button):hover {
-  background: #3d3325;
-  color: #fffaf1;
-  transform: translateY(-1px);
+    background: #3d3325;
+    color: #fffaf1;
+    transform: translateY(-1px);
 }
 
 :where(.form-actions, .document-form) :where(.form-submit, .button):disabled {
-  opacity: 0.58;
-  cursor: not-allowed;
-  transform: none;
+    opacity: 0.58;
+    cursor: not-allowed;
+    transform: none;
 }
 
 :where(.form-actions, .document-form) :where(.form-submit, .button):focus-visible {
-  outline: 3px solid rgba(143, 170, 102, 0.36);
-  outline-offset: 4px;
+    outline: 3px solid rgba(143, 170, 102, 0.36);
+    outline-offset: 4px;
 }

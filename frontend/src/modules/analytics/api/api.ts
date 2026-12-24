@@ -1,14 +1,15 @@
-import { apiFetch } from "@/shared/api/apiFetch";
-import { baseURL } from "@/shared/config/baseURL";
-import type { AnalyticsEvent, AnalyticsStatistics, StatisticsPeriod } from "../types/types";
+import { apiFetch } from '@/shared/api/apiFetch';
+import { baseURL } from '@/shared/config/baseURL';
+
+import type { AnalyticsEvent, AnalyticsStatistics, StatisticsPeriod } from '../types/types';
 
 // Best effort: analytics failures must not interrupt navigation or the gallery.
 export function recordEvent(event: AnalyticsEvent): void {
     void apiFetch<void>(`${baseURL}/analytics/events`, {
-        method: "POST",
-        credentials: "omit",
+        method: 'POST',
+        credentials: 'omit',
         keepalive: true,
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(event),
     }).catch(() => undefined);
 }

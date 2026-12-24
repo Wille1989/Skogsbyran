@@ -1,5 +1,7 @@
 import type { MapIssue, Coordinates, PropertyMapOptions } from '../types/types';
+
 import { useEffect, useRef, useState } from 'react';
+
 import type { MapAdapter, MapFactory } from '../adapters/MapAdapter';
 import { mapRuntime } from '../providers/runtime';
 import { fitProperty } from '../helpers/view';
@@ -16,7 +18,7 @@ export function mapPoints(options: PropertyMapOptions): Coordinates[] {
 
 export function usePropertyMap(
     options: PropertyMapOptions,
-    createMap: MapFactory = mapRuntime.createMap,
+    createMap: MapFactory = mapRuntime.createMap
 ) {
     const elementRef = useRef<HTMLDivElement>(null);
     const latest = useRef(options);
@@ -36,20 +38,25 @@ export function usePropertyMap(
         let frame = 0;
         const cleanups: Array<() => void> = [];
         const element = elementRef.current;
+
         if (!element) {
             return;
         }
+
         setError(null);
         setMap(null);
 
         // Each asynchronous initialization owns its own DOM host.
         const host = document.createElement('div');
+
         host.className = 'map-engine';
         element.append(host);
+
         void createMap(host, (issue) => {
             if (disposed) {
                 return;
             }
+
             setError((current) => (current?.kind === 'fatal' ? current : issue));
         })
             .then((adapter) => {
@@ -58,43 +65,54 @@ export function usePropertyMap(
 
                     return;
                 }
+
                 instance = adapter;
+
                 cleanups.push(
                     adapter.onViewChange(() => {
                         if (frame) {
                             return;
                         }
+
                         frame = requestAnimationFrame(() => {
                             frame = 0;
+
                             if (!disposed) {
                                 setRevision((value) => value + 1);
                             }
                         });
-                    }),
+                    })
                 );
+
                 cleanups.push(
                     adapter.onClick((point) => {
                         const current = latest.current;
+
                         if (current.readOnly) {
                             return;
                         }
+
                         if (current.mode === 'polygon') {
                             const polygon = editPolygon(current.polygon, {
                                 type: 'add',
                                 position: point,
                             });
+
                             // Consecutive input events may arrive before React commits props.
                             latest.current = { ...current, polygon };
                             current.onPolygonChange?.(polygon);
                         }
+
                         if (current.mode === 'marker') {
                             current.onSetMarker?.(point);
                         }
+
                         if (current.mode === 'poi') {
                             current.onAddPoi?.(point);
                         }
-                    }),
+                    })
                 );
+
                 fitted.current = null;
                 setMap(adapter);
             })
@@ -121,13 +139,16 @@ export function usePropertyMap(
         if (!map || !elementRef.current) {
             return;
         }
+
         const observer = new ResizeObserver(([entry]) => {
             if (!entry.contentRect.width || !entry.contentRect.height) {
                 return;
             }
+
             map.resize();
             setMapSize(`${entry.contentRect.width},${entry.contentRect.height}`);
         });
+
         observer.observe(elementRef.current);
 
         return () => observer.disconnect();
@@ -137,11 +158,14 @@ export function usePropertyMap(
         if (!map) {
             return;
         }
+
         const points = mapPoints(options);
         const signature = JSON.stringify(points) + (options.readOnly ? mapSize : '');
+
         if (options.readOnly ? fitted.current === signature : fitted.current !== null) {
             return;
         }
+
         fitted.current = signature;
         fitProperty(map, points);
     }, [map, options, mapSize]);

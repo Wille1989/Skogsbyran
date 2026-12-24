@@ -4,12 +4,14 @@ import { loadPlacesLibrary } from './loader';
 
 export async function createGoogleGeocoder(): Promise<GeocoderAdapter> {
     await loadPlacesLibrary();
+
     let token = new google.maps.places.AutocompleteSessionToken();
     const predictions = new Map<string, google.maps.places.PlacePrediction>();
 
     return {
         autocomplete: true,
         attribution: { label: 'Google Maps', url: 'https://maps.google.com' },
+
         async search(query, signal) {
             const response =
                 await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
@@ -17,6 +19,7 @@ export async function createGoogleGeocoder(): Promise<GeocoderAdapter> {
                     includedRegionCodes: ['se'],
                     sessionToken: token,
                 });
+
             signal.throwIfAborted();
             predictions.clear();
 
@@ -24,25 +27,33 @@ export async function createGoogleGeocoder(): Promise<GeocoderAdapter> {
                 if (!placePrediction) {
                     return [];
                 }
+
                 predictions.set(placePrediction.placeId, placePrediction);
 
                 return [{ id: placePrediction.placeId, label: placePrediction.text.toString() }];
             });
         },
+
         async resolve(suggestion: AddressSuggestion, signal) {
             const prediction = predictions.get(suggestion.id);
+
             if (!prediction) {
                 throw new Error('Sök igen och välj ett aktuellt sökresultat.');
             }
+
             const place = prediction.toPlace();
+
             await place.fetchFields({
                 fields: ['location', 'formattedAddress', 'addressComponents', 'id', 'viewport'],
             });
+
             signal.throwIfAborted();
             token = new google.maps.places.AutocompleteSessionToken();
+
             if (!place.location) {
                 throw new Error('Platsen saknar koordinater.');
             }
+
             const component = (type: string, short = false) => {
                 const item = place.addressComponents?.find((entry) => entry.types.includes(type));
 
@@ -61,6 +72,7 @@ export async function createGoogleGeocoder(): Promise<GeocoderAdapter> {
                 source: { provider: 'google', id: place.id },
             };
         },
+
         dispose() {
             predictions.clear();
         },

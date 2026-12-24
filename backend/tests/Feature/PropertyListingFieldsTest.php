@@ -6,7 +6,9 @@ namespace Tests\Feature;
 
 use App\Modules\Property\Enums\ListingStatus;
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use Tests\TestCase;
 
 final class PropertyListingFieldsTest extends TestCase

@@ -1,5 +1,7 @@
 import type { AddressSearchResult, AddressSuggestion } from '../types/types';
+
 import { useEffect, useId, useRef, useState } from 'react';
+
 import type { GeocoderAdapter, GeocoderFactory } from '../adapters/GeocoderAdapter';
 
 export function MapAddressSearch({
@@ -22,6 +24,7 @@ export function MapAddressSearch({
     useEffect(() => {
         let disposed = false;
         let adapter: GeocoderAdapter | undefined;
+
         void createGeocoder()
             .then((value) => {
                 if (disposed) {
@@ -29,13 +32,14 @@ export function MapAddressSearch({
 
                     return;
                 }
+
                 adapter = value;
                 setGeocoder(value);
             })
             .catch(() => {
                 if (!disposed) {
                     setError(
-                        'Adressökningen kunde inte startas. Du kan fortfarande välja plats i kartan.',
+                        'Adressökningen kunde inte startas. Du kan fortfarande välja plats i kartan.'
                     );
                 }
             });
@@ -51,19 +55,25 @@ export function MapAddressSearch({
     async function search(value: string) {
         clearTimeout(timer.current);
         request.current?.abort();
+
         if (!geocoder || value.trim().length < 3) {
             return;
         }
+
         const controller = new AbortController();
+
         request.current = controller;
         setBusy(true);
         setError('');
         setSearched(false);
+
         try {
             const matches = await geocoder.search(value.trim(), controller.signal);
+
             if (controller.signal.aborted) {
                 return;
             }
+
             setResults(matches);
             setSearched(true);
         } catch (reason) {
@@ -80,18 +90,24 @@ export function MapAddressSearch({
     async function select(result: AddressSuggestion) {
         clearTimeout(timer.current);
         request.current?.abort();
+
         if (!geocoder) {
             return;
         }
+
         const controller = new AbortController();
+
         request.current = controller;
         setBusy(true);
         setError('');
+
         try {
             const address = await geocoder.resolve(result, controller.signal);
+
             if (controller.signal.aborted) {
                 return;
             }
+
             setQuery(result.label);
             setResults([]);
             setSearched(false);
@@ -110,6 +126,7 @@ export function MapAddressSearch({
     return (
         <div className="map-address-search">
             <label htmlFor={id}>Sök adress eller plats</label>
+
             <div className="map-search-input">
                 <input
                     id={id}
@@ -122,6 +139,7 @@ export function MapAddressSearch({
                             event.preventDefault();
                             void search(query);
                         }
+
                         if (event.key === 'Escape' && results.length) {
                             event.stopPropagation();
                             setResults([]);
@@ -129,6 +147,7 @@ export function MapAddressSearch({
                     }}
                     onChange={(event) => {
                         const value = event.target.value;
+
                         setQuery(value);
                         setResults([]);
                         setSearched(false);
@@ -136,6 +155,7 @@ export function MapAddressSearch({
                         setError('');
                         request.current?.abort();
                         clearTimeout(timer.current);
+
                         if (geocoder?.autocomplete && value.trim().length >= 3) {
                             timer.current = setTimeout(() => {
                                 void search(value);
@@ -143,6 +163,7 @@ export function MapAddressSearch({
                         }
                     }}
                 />
+
                 <button
                     type="button"
                     className="admin-button"
@@ -154,8 +175,10 @@ export function MapAddressSearch({
                     Sök
                 </button>
             </div>
+
             {busy && <p role="status">Söker…</p>}
             {error && <p role="alert">{error}</p>}
+
             <ul id={`${id}-results`} className="map-search-results" aria-label="Adressförslag">
                 {results.map((result) => (
                     <li key={result.id}>
@@ -171,9 +194,11 @@ export function MapAddressSearch({
                     </li>
                 ))}
             </ul>
+
             {searched && !busy && !results.length && (
                 <p role="status">Inga adresser hittades. Prova att ange ort också.</p>
             )}
+
             {geocoder && (
                 <a
                     className="map-search-attribution"

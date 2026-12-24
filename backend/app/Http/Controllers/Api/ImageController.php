@@ -11,6 +11,7 @@ use App\Http\Requests\UpdateImagesRequest;
 use App\Modules\Property\Models\Property;
 use App\Presenters\PropertyPresenter;
 use App\Services\ImageService;
+
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -22,7 +23,8 @@ final class ImageController extends Controller
     ) {
     }
 
-    public function store(StoreImagesRequest $request, Property $property): JsonResponse {
+    public function store(StoreImagesRequest $request, Property $property): JsonResponse
+    {
         $images = $this->imageService->store($property, $request->validated());
 
         return response()->json(
@@ -34,7 +36,8 @@ final class ImageController extends Controller
         );
     }
 
-    public function update(UpdateImagesRequest $request, Property $property): JsonResponse {
+    public function update(UpdateImagesRequest $request, Property $property): JsonResponse
+    {
         $images = $this->imageService->update($property, $request->validated());
 
         return response()->json(
@@ -45,7 +48,8 @@ final class ImageController extends Controller
         );
     }
 
-    public function destroy(DeleteImagesRequest $request, Property $property): Response {
+    public function destroy(DeleteImagesRequest $request, Property $property): Response
+    {
         $this->imageService->delete($property, $request->validated());
 
         return response()->noContent();

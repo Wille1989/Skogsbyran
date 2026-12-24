@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Infrastructure\Storage\ObjectStorage;
+
 use Illuminate\Support\Facades\Storage;
+
 use Tests\TestCase;
 
 final class ObjectStorageTest extends TestCase
@@ -16,6 +18,7 @@ final class ObjectStorageTest extends TestCase
 
         foreach ([ObjectStorage::IMAGES_DISK, ObjectStorage::DOCUMENTS_DISK] as $disk) {
             Storage::fake($disk);
+
             Storage::disk($disk)->buildTemporaryUrlsUsing(
                 fn (string $path): string => 'https://temporary.test/'.$path
             );
@@ -29,6 +32,7 @@ final class ObjectStorageTest extends TestCase
             Storage::disk($disk)->assertExists($storageKey);
             $this->assertTrue($storage->exists($disk, $storageKey));
             $this->assertSame('private-object', $storage->get($disk, $storageKey));
+
             $this->assertSame(
                 'https://temporary.test/'.$storageKey,
                 $storage->temporaryUrl($disk, $storageKey, now()->addMinutes(5))

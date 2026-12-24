@@ -5,7 +5,7 @@ import type { PropertyLocationDraft } from '../../types/types';
 // Compatibility boundary: the persisted API still names its optional source ID googlePlaceId.
 export function locationFromAddress(
     location: PropertyLocationDraft,
-    result: AddressSearchResult,
+    result: AddressSearchResult
 ): PropertyLocationDraft {
     return {
         ...location,

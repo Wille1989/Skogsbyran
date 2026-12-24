@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Location\Models;
 
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;

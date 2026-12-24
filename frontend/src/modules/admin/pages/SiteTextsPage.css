@@ -1,4 +1,7 @@
-.site-editor { max-width: 860px; }
+.site-editor {
+    max-width: 860px;
+}
+
 .site-editor fieldset {
     margin: 24px 0 0;
     padding: 18px clamp(16px, 3vw, 32px) 28px;
@@ -7,11 +10,31 @@
     border: 1px solid var(--admin-border);
     border-radius: 10px;
 }
-.site-editor legend { font: 600 2rem/1.2 var(--heading-font); }
-.site-editor fieldset div { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
-.site-editor fieldset div + div { margin-top: 20px; }
-.site-editor label { font-size: 1.05rem; font-weight: 600; }
-.site-editor fieldset span { font-size: .9rem; color: var(--text-secondary); }
+
+.site-editor legend {
+    font: 600 2rem/1.2 var(--heading-font);
+}
+
+.site-editor fieldset div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+}
+
+.site-editor fieldset div + div {
+    margin-top: 20px;
+}
+
+.site-editor label {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.site-editor fieldset span {
+    font-size: .9rem;
+    color: var(--text-secondary);
+}
+
 .site-editor :is(input, textarea) {
     grid-column: 1 / -1;
     width: 100%;
@@ -22,7 +45,11 @@
     font: 400 1.05rem/1.55 var(--body-font);
     color: var(--text);
 }
-.site-editor [aria-invalid="true"] { border-color: #9c372b; }
+
+.site-editor [aria-invalid="true"] {
+    border-color: #9c372b;
+}
+
 .site-editor-actions {
     display: flex;
     flex-wrap: wrap;
@@ -32,4 +59,9 @@
     padding: 14px 0;
     background: #f8f7f3;
 }
-.site-editor-actions p { width: 100%; margin: 0; color: #962e2e; }
+
+.site-editor-actions p {
+    width: 100%;
+    margin: 0;
+    color: #962e2e;
+}

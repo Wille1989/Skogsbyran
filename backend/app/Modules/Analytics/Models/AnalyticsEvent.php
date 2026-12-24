@@ -7,6 +7,7 @@ namespace App\Modules\Analytics\Models;
 use App\Modules\Analytics\Enums\EventType;
 use App\Modules\Image\Models\Image;
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

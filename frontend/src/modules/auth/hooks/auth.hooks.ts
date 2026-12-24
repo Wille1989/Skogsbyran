@@ -1,11 +1,12 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+
 import { AuthService } from '../api/authService';
 import type { User } from '../types/userTypes';
 
 export const authQueryKeys = {
-    currentUser: ["auth", "currentUser"] as const,
+    currentUser: ['auth', 'currentUser'] as const,
 };
 
 function getErrorMessage(error: unknown, fallbackMessage: string) {
@@ -18,8 +19,10 @@ function getErrorMessage(error: unknown, fallbackMessage: string) {
 
 export function useAuth() {
     const { loginUser, logoutUser, getCurrentUser } = AuthService();
+
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+
     const currentUserQuery = useQuery({
         queryKey: authQueryKeys.currentUser,
         queryFn: getCurrentUser,
@@ -36,8 +39,7 @@ export function useAuth() {
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const delay = (ms: number) =>
-        new Promise((resolve) => setTimeout(resolve, ms));
+    const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
     const onChange = (e: ChangeEvent<HTMLInputElement>) => {
         setForm((prev) => ({
@@ -55,6 +57,7 @@ export function useAuth() {
             setSuccessMessage(null);
 
             await loginUser(form);
+
             const authUser = await queryClient.fetchQuery({
                 queryKey: authQueryKeys.currentUser,
                 queryFn: getCurrentUser,

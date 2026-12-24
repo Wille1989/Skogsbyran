@@ -1,26 +1,22 @@
-import { useRef } from "react";
-import { IconPlus } from "@tabler/icons-react";
-import { useImageFiles } from "../hooks/useImageFiles";
-import { useFileDropContainer } from "../hooks/useFileDropContainer";
+import { useRef } from 'react';
+import { IconPlus } from '@tabler/icons-react';
 
-import { ImageItem } from "./ImageItem";
+import { useImageFiles } from '../hooks/useImageFiles';
+import { useFileDropContainer } from '../hooks/useFileDropContainer';
 
-import "./ImageDropZone.css";
+import { ImageItem } from './ImageItem';
+
+import './ImageDropZone.css';
 
 type DropZoneProps = {
     imageFiles: ReturnType<typeof useImageFiles>;
     onEditExistingImage?: (imageId: string) => void;
 };
 
-export function ImageDropZone({imageFiles, onEditExistingImage}: DropZoneProps) {
+export function ImageDropZone({ imageFiles, onEditExistingImage }: DropZoneProps) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const {
-        images,
-        addFiles,
-        reorderImages,
-        removeImage,
-        setPrimaryImage,
-    } = imageFiles;
+
+    const { images, addFiles, reorderImages, removeImage, setPrimaryImage } = imageFiles;
 
     const {
         onDragLeaveDeactivate,
@@ -30,15 +26,42 @@ export function ImageDropZone({imageFiles, onEditExistingImage}: DropZoneProps) 
         onDragEnd,
         onDragOver,
         onDrop,
-    } = useFileDropContainer(
-        addFiles,
-        reorderImages
-    );
+    } = useFileDropContainer(addFiles, reorderImages);
 
     return (
         <div className="form-field-image">
-            <div className="admin-card-heading"><div><h2>Bilder</h2><p>Lägg till bilder och dra dem för att ändra ordningen. Välj omslagsbild med knappen på bilden.</p></div><button type="button" className="admin-button is-primary" onClick={() => inputRef.current?.click()}><IconPlus size={18} />Lägg till bilder</button></div>
-            <input ref={inputRef} type="file" accept="image/*" multiple hidden aria-label="Välj bilder" onChange={event => { addFiles(Array.from(event.target.files ?? [])); event.target.value = ""; }} />
+            <div className="admin-card-heading">
+                <div>
+                    <h2>Bilder</h2>
+
+                    <p>
+                        Lägg till bilder och dra dem för att ändra ordningen. Välj omslagsbild med
+                        knappen på bilden.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    className="admin-button is-primary"
+                    onClick={() => inputRef.current?.click()}
+                >
+                    <IconPlus size={18} />
+                    Lägg till bilder
+                </button>
+            </div>
+
+            <input
+                ref={inputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                aria-label="Välj bilder"
+                onChange={(event) => {
+                    addFiles(Array.from(event.target.files ?? []));
+                    event.target.value = '';
+                }}
+            />
 
             <div
                 className="drop-zone"
@@ -47,13 +70,13 @@ export function ImageDropZone({imageFiles, onEditExistingImage}: DropZoneProps) 
                 onDrop={onDropFiles}
                 onDragEnd={onDragEnd}
             >
-                <p className="drop-zone-placeholder">Dra och släpp bilder här, eller välj Lägg till bilder.</p>
+                <p className="drop-zone-placeholder">
+                    Dra och släpp bilder här, eller välj Lägg till bilder.
+                </p>
+
                 <div className="image-preview-container">
                     {images.map((image, index) => {
-                        const imageKey =
-                            "file" in image
-                                ? image.uiId
-                                : image.imageId;
+                        const imageKey = 'file' in image ? image.uiId : image.imageId;
 
                         return (
                             <ImageItem
@@ -70,7 +93,6 @@ export function ImageDropZone({imageFiles, onEditExistingImage}: DropZoneProps) 
                         );
                     })}
                 </div>
-
             </div>
         </div>
     );

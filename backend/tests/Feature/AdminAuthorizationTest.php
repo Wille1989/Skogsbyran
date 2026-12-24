@@ -6,7 +6,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use Tests\TestCase;
 
 final class AdminAuthorizationTest extends TestCase
@@ -62,14 +64,17 @@ final class AdminAuthorizationTest extends TestCase
     public function test_all_property_write_routes_keep_session_and_admin_middleware(): void
     {
         $checked = 0;
+
         foreach (app('router')->getRoutes() as $route) {
             if (! str_starts_with($route->uri(), 'property') || in_array('GET', $route->methods(), true)) {
                 continue;
             }
 
             $middleware = $route->gatherMiddleware();
+
             $this->assertContains('auth:web', $middleware, $route->uri());
             $this->assertContains('admin', $middleware, $route->uri());
+
             $checked++;
         }
 

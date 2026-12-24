@@ -7,10 +7,12 @@ namespace Tests\Feature;
 use App\Infrastructure\Storage\ObjectStorage;
 use App\Models\User;
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+
 use Tests\TestCase;
 
 final class ImageModuleTest extends TestCase
@@ -20,9 +22,11 @@ final class ImageModuleTest extends TestCase
     public function test_it_uploads_images_into_normalized_image_tables(): void
     {
         Storage::fake(ObjectStorage::IMAGES_DISK);
+
         Storage::disk(ObjectStorage::IMAGES_DISK)->buildTemporaryUrlsUsing(
             fn (string $path): string => 'https://temporary-images.test/'.$path
         );
+
         $this->actingAs(User::factory()->create(['admin' => true]), 'web');
 
         $property = Property::query()->create([

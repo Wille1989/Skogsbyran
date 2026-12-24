@@ -14,7 +14,9 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\PropertyController;
 use App\Http\Controllers\Api\SiteTextController;
 use App\Http\Middleware\EnsurePropertyVisible;
+
 use Illuminate\Support\Facades\Route;
+
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 /*
@@ -23,6 +25,7 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 |--------------------------------------------------------------------------
 */
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
 Route::middleware('auth:web')->group(function (): void {
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -105,6 +108,7 @@ Route::get('/property/{property}/area/{area}', [AreaController::class, 'show'])-
 // Anonymous event ingestion must not start a session or persist visitor identifiers.
 Route::post('/analytics/events', [AnalyticsController::class, 'store'])
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class);
+
 Route::get('/analytics/statistics', [AnalyticsController::class, 'statistics'])
     ->middleware(['auth:web', 'admin']);
 

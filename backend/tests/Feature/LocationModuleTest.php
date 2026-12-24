@@ -6,8 +6,10 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+
 use Tests\TestCase;
 
 final class LocationModuleTest extends TestCase
@@ -54,6 +56,7 @@ final class LocationModuleTest extends TestCase
             'city' => 'Falun',
             'google_place_id' => 'google-place-123',
         ]);
+
         $this->assertDatabaseHas('location_pois', [
             'name' => 'Badplats',
             'description' => 'Ungefär 3 km från fastigheten.',
@@ -69,6 +72,7 @@ final class LocationModuleTest extends TestCase
             'property_id' => $property->id,
             'address' => 'Ny adress 4',
         ]);
+
         $this->assertDatabaseCount('location_pois', 0);
     }
 
@@ -102,23 +106,27 @@ final class LocationModuleTest extends TestCase
             ->assertJsonPath('polygon.1.lng', 18.25);
 
         $areaId = (int) $createResponse->json('id');
+
         $locationId = (int) DB::table('locations')
             ->where('property_id', $property->id)
             ->value('id');
 
         $this->assertDatabaseCount('locations', 1);
+
         $this->assertDatabaseHas('location_areas', [
             'id' => $areaId,
             'location_id' => $locationId,
             'name' => 'Norra skiftet',
             'sort_order' => 0,
         ]);
+
         $this->assertDatabaseHas('area_points', [
             'area_id' => $areaId,
             'latitude' => 59.11,
             'longitude' => 18.25,
             'sort_order' => 1,
         ]);
+
         $this->assertDatabaseCount('area_points', 3);
 
         $this->getJson('/property/'.$property->id.'/areas')
@@ -153,6 +161,7 @@ final class LocationModuleTest extends TestCase
         $this->assertDatabaseMissing('location_areas', [
             'id' => $areaId,
         ]);
+
         $this->assertDatabaseMissing('area_points', [
             'area_id' => $areaId,
         ]);

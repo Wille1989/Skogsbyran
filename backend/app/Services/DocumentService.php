@@ -7,9 +7,11 @@ namespace App\Services;
 use App\Modules\Document\Enums\DocumentVariantName;
 use App\Modules\Document\Models\Document;
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+
 use Throwable;
 
 final class DocumentService
@@ -19,8 +21,8 @@ final class DocumentService
     ) {
     }
 
-
-    public function store(Property $property, array $validated): Document {
+    public function store(Property $property, array $validated): Document
+    {
         $file = $validated['file'];
         $type = $validated['type'] ?? null;
         $title = $this->resolveTitle($type, $validated['title'] ?? null, $file);
@@ -89,7 +91,8 @@ final class DocumentService
         return $document;
     }
 
-    public function update(Property $property, Document $document, array $validated): Document {
+    public function update(Property $property, Document $document, array $validated): Document
+    {
         $this->ensureDocumentBelongsToProperty(
             $property,
             $document
@@ -179,7 +182,8 @@ final class DocumentService
         return $replacement;
     }
 
-    public function delete(Property $property, Document $document): void {
+    public function delete(Property $property, Document $document): void
+    {
         $this->ensureDocumentBelongsToProperty(
             $property,
             $document
@@ -188,13 +192,15 @@ final class DocumentService
         DB::transaction(
             function () use ($property, $document): void {
                 $document = Document::query()->lockForUpdate()->findOrFail($document->id);
+
                 $property->documents()->detach($document->id);
                 $this->deleteDocumentIfUnused($document);
             }
         );
     }
 
-    private function ensureDocumentBelongsToProperty(Property $property, Document $document): void {
+    private function ensureDocumentBelongsToProperty(Property $property, Document $document): void
+    {
         if ($document->properties()->whereKey($property->id)->exists()) {
             return;
         }
@@ -209,7 +215,8 @@ final class DocumentService
     /**
      * @param  array<int, string>  $storageKeys
      */
-    private function deleteStorageSafely(array $storageKeys): void {
+    private function deleteStorageSafely(array $storageKeys): void
+    {
         foreach (array_unique($storageKeys) as $storageKey) {
             try {
                 $this->storageService->delete(
@@ -221,7 +228,8 @@ final class DocumentService
         }
     }
 
-    private function resolveTitle(?string $type, mixed $title, UploadedFile $file): string {
+    private function resolveTitle(?string $type, mixed $title, UploadedFile $file): string
+    {
         if (is_string($title) && trim($title) !== '') {
             return trim($title);
         }
@@ -234,7 +242,8 @@ final class DocumentService
         };
     }
 
-    private function resolveTitleWithoutFile(?string $type, mixed $title, Document $document): string {
+    private function resolveTitleWithoutFile(?string $type, mixed $title, Document $document): string
+    {
         if (is_string($title) && trim($title) !== '') {
             return trim($title);
         }
@@ -279,7 +288,8 @@ final class DocumentService
 
         $storageKeys = $document->variants
             ->pluck('storage_key')
-            ->filter(static fn (mixed $value): bool =>
+            ->filter(
+                static fn (mixed $value): bool =>
                 is_string($value) && $value !== ''
             )
             ->values()
@@ -288,6 +298,7 @@ final class DocumentService
         foreach ($storageKeys as $storageKey) {
             $this->storageService->delete($storageKey);
         }
+
         $document->delete();
     }
 

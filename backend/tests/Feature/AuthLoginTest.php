@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\User;
+
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use Tests\TestCase;
 
 /**
@@ -139,6 +141,7 @@ class AuthLoginTest extends TestCase
         ])->assertStatus(429)->assertHeader('Retry-After');
 
         $this->travel(61)->seconds();
+
         $this->postJson('/login', [
             'email' => 'another@example.test',
             'password' => 'wrong-password',
@@ -152,6 +155,7 @@ class AuthLoginTest extends TestCase
         }
 
         $this->postJson('/login', [])->assertStatus(429);
+
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])
             ->postJson('/login', [])->assertUnprocessable();
     }

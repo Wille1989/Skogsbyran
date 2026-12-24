@@ -1,85 +1,85 @@
 .location-editor,
 .location-fields,
 .poi-list {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
 }
 
 .location-editor {
-  padding: clamp(24px, 4vw, 44px);
+    padding: clamp(24px, 4vw, 44px);
 }
 
 .create-section-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .create-section-copy p {
-  margin: 0;
-  color: var(--muted);
+    margin: 0;
+    color: var(--muted);
 }
 
 .location-grid {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.8fr) minmax(320px, 1.2fr);
-  gap: 18px;
+    display: grid;
+    grid-template-columns: minmax(280px, 0.8fr) minmax(320px, 1.2fr);
+    gap: 18px;
 }
 
 .location-field-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: end;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
 }
 
 .poi-card {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 18px;
-  border: 1px solid rgba(137, 163, 96, 0.42);
-  border-radius: 4px;
-  background: rgba(255, 255, 250, 0.58);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px;
+    border: 1px solid rgba(137, 163, 96, 0.42);
+    border-radius: 4px;
+    background: rgba(255, 255, 250, 0.58);
 }
 
 .location-editor .button {
-  border: 0;
-  border-radius: 999px;
-  background: #4b3f2d;
-  color: #fffaf1;
-  cursor: pointer;
-  font: inherit;
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: 1;
-  padding: 15px 34px;
-  transition: background-color 0.16s ease, transform 0.16s ease;
+    border: 0;
+    border-radius: 999px;
+    background: #4b3f2d;
+    color: #fffaf1;
+    cursor: pointer;
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 15px 34px;
+    transition: background-color 0.16s ease, transform 0.16s ease;
 }
 
 .location-editor .button:hover {
-  background: #3d3325;
-  color: #fffaf1;
-  transform: translateY(-1px);
+    background: #3d3325;
+    color: #fffaf1;
+    transform: translateY(-1px);
 }
 
 .location-editor .button:focus-visible {
-  outline: 3px solid rgba(143, 170, 102, 0.36);
-  outline-offset: 4px;
+    outline: 3px solid rgba(143, 170, 102, 0.36);
+    outline-offset: 4px;
 }
 
 .location-editor .button-danger {
-  background: #6f3028;
+    background: #6f3028;
 }
 
 .location-editor .button-danger:hover {
-  background: #5d2923;
+    background: #5d2923;
 }
 
 @media (max-width: 860px) {
-  .location-grid,
-  .location-field-row {
-    grid-template-columns: 1fr;
-  }
+    .location-grid,
+    .location-field-row {
+        grid-template-columns: 1fr;
+    }
 }

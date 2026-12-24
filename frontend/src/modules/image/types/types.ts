@@ -61,10 +61,10 @@ export type UpdateImageInput = {
 };
 
 type ImageUrls = {
-      thumbnail: string;
-      medium: string;
-      large: string;
-}
+    thumbnail: string;
+    medium: string;
+    large: string;
+};
 
 export type ImageChanges = {
     newImages: NewImageFile[];

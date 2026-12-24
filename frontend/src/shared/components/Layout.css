@@ -1,49 +1,49 @@
 .public-layout {
-  font-size: 1.125rem;
-  --bg: var(--cream-100);
-  --surface: var(--cream-50);
-  --surface-strong: var(--sage-100);
-  --forest: var(--forest-900);
-  --forest-deep: var(--forest-950);
-  --text: var(--text-primary);
-  --muted: var(--text-secondary);
-  background: var(--bg);
-  color: var(--text);
+    font-size: 1.125rem;
+    --bg: var(--cream-100);
+    --surface: var(--cream-50);
+    --surface-strong: var(--sage-100);
+    --forest: var(--forest-900);
+    --forest-deep: var(--forest-950);
+    --text: var(--text-primary);
+    --muted: var(--text-secondary);
+    background: var(--bg);
+    color: var(--text);
 }
 
 html, body {
-  height: 100%;
+    height: 100%;
 }
 
 body {
-  margin: 0;
-  font-family: 'Inter', system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.6;
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
 }
 
 .wrapper {
-  max-width: 1600px;
-  margin-inline: auto;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+    max-width: 1600px;
+    margin-inline: auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .main-content {
-  flex: 1;
-  width: 100%;
-  padding: 0 24px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
+    flex: 1;
+    width: 100%;
+    padding: 0 24px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
 }
 
 @media(max-width: 768px) {
-  .main-content {
-    padding: 0;
-  }
+    .main-content {
+        padding: 0;
+    }
 }
 
 .admin-return-control {
@@ -71,8 +71,14 @@ body {
     outline-offset: 3px;
 }
 
-.site-copy { white-space: pre-line; }
-.public-layout :is(h1, h2, p, .footer-values) { overflow-wrap: anywhere; }
+.site-copy {
+    white-space: pre-line;
+}
+
+.public-layout :is(h1, h2, p, .footer-values) {
+    overflow-wrap: anywhere;
+}
+
 .site-action {
     display: inline-flex;
     align-items: center;
@@ -87,4 +93,8 @@ body {
     font: 600 0.875rem/1.4 var(--body-font);
     cursor: pointer;
 }
-.site-action:hover { background: var(--accent); color: var(--white-warm); }
+
+.site-action:hover {
+    background: var(--accent);
+    color: var(--white-warm);
+}

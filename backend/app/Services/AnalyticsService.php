@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Modules\Analytics\Enums\EventType;
 use App\Modules\Analytics\Models\AnalyticsEvent;
+
 use Carbon\CarbonImmutable;
 
 final class AnalyticsService
@@ -33,6 +34,7 @@ final class AnalyticsService
             'year' => 365,
             default => throw new \InvalidArgumentException('Unsupported statistics period.'),
         };
+
         $end = CarbonImmutable::now();
         $start = $end->subDays($days);
         $previousStart = $start->subDays($days);
@@ -41,7 +43,12 @@ final class AnalyticsService
         foreach (EventType::cases() as $type) {
             $query = AnalyticsEvent::query()->where('event_type', $type->value);
             $count = (clone $query)->where('created_at', '>=', $start)->where('created_at', '<', $end)->count();
-            $previous = (clone $query)->where('created_at', '>=', $previousStart)->where('created_at', '<', $start)->count();
+
+            $previous = (clone $query)
+                ->where('created_at', '>=', $previousStart)
+                ->where('created_at', '<', $start)
+                ->count();
+
             $statistics[$type->value] = [
                 'count' => $count,
                 'change' => $previous > 0 ? round(($count - $previous) / $previous * 100, 1) : null,

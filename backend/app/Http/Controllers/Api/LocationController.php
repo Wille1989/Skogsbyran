@@ -9,13 +9,15 @@ use App\Http\Requests\UpdateLocationRequest;
 use App\Modules\Location\Data\LocationData;
 use App\Modules\Property\Models\Property;
 use App\Services\LocationService;
+
 use Illuminate\Http\JsonResponse;
 
 final class LocationController extends Controller
 {
     public function __construct(
         private readonly LocationService $locationService,
-    ) {}
+    ) {
+    }
 
     public function update(UpdateLocationRequest $request, Property $property): JsonResponse
     {

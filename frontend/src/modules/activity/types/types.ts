@@ -1,10 +1,10 @@
 export type ActivityEventType =
-    | "property_created"
-    | "property_deleted"
-    | "property_updated"
-    | "images_uploaded"
-    | "property_published"
-    | "property_unpublished";
+    | 'property_created'
+    | 'property_deleted'
+    | 'property_updated'
+    | 'images_uploaded'
+    | 'property_published'
+    | 'property_unpublished';
 
 export type ActivityEvent = {
     id: string;

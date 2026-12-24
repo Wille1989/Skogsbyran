@@ -201,26 +201,63 @@
         padding-top: 32px;
         border-top: 1px solid var(--border-soft);
     }
-    .detail-facts dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 24px 0 0; }
-    .detail-facts dt { display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: 1rem; }
-    .detail-facts dt svg { flex-shrink: 0; }
-    .detail-facts dd { margin: 8px 0 0; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
-    .detail-description p { max-width: 75ch; margin-bottom: 0; }
+
+    .detail-facts dl {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px;
+        margin: 24px 0 0;
+    }
+
+    .detail-facts dt {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+
+    .detail-facts dt svg {
+        flex-shrink: 0;
+    }
+
+    .detail-facts dd {
+        margin: 8px 0 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-description p {
+        max-width: 75ch;
+        margin-bottom: 0;
+    }
+
     .detail-description-documents {
         display: grid;
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
         gap: 32px;
         align-items: start;
 
-        > section { min-width: 0; }
-        .detail-description:only-child { grid-column: 1 / -1; }
+        > section {
+            min-width: 0;
+        }
+
+        .detail-description:only-child {
+            grid-column: 1 / -1;
+        }
+
         .document-item {
             grid-template-columns: auto minmax(0, 1fr);
             gap: 16px;
             padding: 20px;
         }
-        .document-item-actions { grid-column: 1 / -1; }
+
+        .document-item-actions {
+            grid-column: 1 / -1;
+        }
     }
+
     .detail-map-section {
         margin-top: 44px;
 
@@ -294,6 +331,9 @@
             }
         }
 
-        .detail-facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+        .detail-facts dl {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px 16px;
+        }
     }
 }

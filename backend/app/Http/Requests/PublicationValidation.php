@@ -6,7 +6,9 @@ namespace App\Http\Requests;
 
 use App\Modules\Property\Enums\ListingStatus;
 use App\Modules\Property\Models\Property;
+
 use Carbon\CarbonImmutable;
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
@@ -32,19 +34,28 @@ final class PublicationValidation
         }
 
         $property = $request->route('property');
+
         $visible = $request->exists($prefix.'is_visible')
             ? $request->boolean($prefix.'is_visible')
             : ($property instanceof Property ? $property->is_visible : true);
+
         if ($visible && $request->filled($prefix.'publish_at')) {
-            $validator->errors()->add($prefix.'publish_at', 'En publicerad fastighet kan inte schemaläggas för publicering.');
+            $validator->errors()->add(
+                $prefix.'publish_at',
+                'En publicerad fastighet kan inte schemaläggas för publicering.'
+            );
         }
 
         $statusKey = $prefix.'scheduled_listing_status';
         $timeKey = $prefix.'scheduled_status_at';
+
         if ($request->exists($statusKey) || $request->exists($timeKey)) {
             if (! $request->exists($statusKey) || ! $request->exists($timeKey)
                 || $request->filled($statusKey) !== $request->filled($timeKey)) {
-                $validator->errors()->add($timeKey, 'Skicka både framtida status och tid, eller null för båda för att avbryta.');
+                $validator->errors()->add(
+                    $timeKey,
+                    'Skicka både framtida status och tid, eller null för båda för att avbryta.'
+                );
             }
         }
 
@@ -52,8 +63,10 @@ final class PublicationValidation
             if (! $request->filled($prefix.$field)) {
                 continue;
             }
+
             $date = CarbonImmutable::parse($request->string($prefix.$field)->toString());
             $existing = $property instanceof Property ? $property->getAttribute($field) : null;
+
             // An unchanged schedule may already be due while the scheduler catches up.
             if ($date->isPast() && ! ($existing instanceof CarbonImmutable && $date->equalTo($existing))) {
                 $validator->errors()->add($prefix.$field, 'Välj en tidpunkt i framtiden.');

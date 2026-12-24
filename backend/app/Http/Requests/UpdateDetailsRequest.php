@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Modules\Property\Enums\ListingStatus;
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -88,11 +89,13 @@ class UpdateDetailsRequest extends FormRequest
     {
         if (array_key_exists('listingStatus', $details)) {
             $details['listing_status'] = $details['listingStatus'];
+
             unset($details['listingStatus']);
         }
 
         if (array_key_exists('isVisible', $details)) {
             $details['is_visible'] = $details['isVisible'];
+
             unset($details['isVisible']);
         }
 
@@ -104,9 +107,14 @@ class UpdateDetailsRequest extends FormRequest
             $details['size_hectares'] = $this->decimalString($details['size']);
         }
 
-        foreach (['publishAt' => 'publish_at', 'scheduledListingStatus' => 'scheduled_listing_status', 'scheduledStatusAt' => 'scheduled_status_at'] as $client => $column) {
+        foreach ([
+            'publishAt' => 'publish_at',
+            'scheduledListingStatus' => 'scheduled_listing_status',
+            'scheduledStatusAt' => 'scheduled_status_at'
+        ] as $client => $column) {
             if (array_key_exists($client, $details)) {
                 $details[$column] = $details[$client];
+
                 unset($details[$client]);
             }
         }

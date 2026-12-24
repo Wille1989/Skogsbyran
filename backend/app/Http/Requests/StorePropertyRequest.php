@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Modules\Property\Enums\ListingStatus;
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
@@ -29,6 +30,7 @@ final class StorePropertyRequest extends FormRequest
         $areas = MultipartInput::decodeArray($this->input('areas'));
         $details = $this->normalizeDetails($details);
         $location = $this->has('location') ? MultipartInput::decodeArray($this->input('location')) : null;
+
         if ($location !== null) {
             $location['postal_code'] = $location['postal_code'] ?? $location['postalCode'] ?? null;
             $location['country_code'] = $location['country_code'] ?? $location['countryCode'] ?? 'SE';
@@ -49,6 +51,7 @@ final class StorePropertyRequest extends FormRequest
     public function rules(): array
     {
         $locationRules = [];
+
         if ($this->input('location') !== null) {
             foreach ((new UpdateLocationRequest)->rules() as $key => $rules) {
                 $locationRules['location.'.$key] = array_map(
@@ -141,9 +144,14 @@ final class StorePropertyRequest extends FormRequest
         $details['size_hectares'] = $details['size_hectares']
             ?? $this->decimalString($details['size'] ?? null);
 
-        foreach (['publishAt' => 'publish_at', 'scheduledListingStatus' => 'scheduled_listing_status', 'scheduledStatusAt' => 'scheduled_status_at'] as $client => $column) {
+        foreach ([
+            'publishAt' => 'publish_at',
+            'scheduledListingStatus' => 'scheduled_listing_status',
+            'scheduledStatusAt' => 'scheduled_status_at'
+        ] as $client => $column) {
             if (array_key_exists($client, $details)) {
                 $details[$column] = $details[$client];
+
                 unset($details[$client]);
             }
         }

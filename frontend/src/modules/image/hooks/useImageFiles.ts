@@ -1,12 +1,6 @@
-import {
-    useEffect,
-    useReducer,
-    useRef,
-} from "react";
-import {
-    imageReducer,
-    type EditableImage,
-} from "../state/imageReducer.ts";
+import { useEffect, useReducer, useRef } from 'react';
+
+import { imageReducer, type EditableImage } from '../state/imageReducer.ts';
 import {
     type ImageAdjustments,
     type ImageChanges,
@@ -14,11 +8,11 @@ import {
     type ImageFile,
     type NewImageFile,
     type UpdateImageInput,
-} from "../types/types";
+} from '../types/types';
 
 const DEFAULT_DETAILS: ImageDetails = {
-    caption: "",
-    altText: "Bild på objekt",
+    caption: '',
+    altText: 'Bild på objekt',
 };
 
 const DEFAULT_ADJUSTMENTS: ImageAdjustments = {
@@ -29,7 +23,7 @@ const DEFAULT_ADJUSTMENTS: ImageAdjustments = {
 };
 
 function isNewImage(image: EditableImage): image is NewImageFile {
-    return "file" in image;
+    return 'file' in image;
 }
 
 function buildUpdate(original: ImageFile, current: ImageFile): UpdateImageInput | null {
@@ -73,18 +67,22 @@ export function useImageFiles() {
         previewUrlsRef.current.forEach((url) => {
             URL.revokeObjectURL(url);
         });
+
         previewUrlsRef.current.clear();
         initialImagesRef.current = structuredClone(existingImages);
+
         dispatch({
-            type: "INITIALIZE",
+            type: 'INITIALIZE',
             images: existingImages,
         });
     }
 
     function addFiles(files: File[]): void {
         const startPosition = images.length;
+
         const newImages: NewImageFile[] = files.map((file, index) => {
             const previewUrl = URL.createObjectURL(file);
+
             previewUrlsRef.current.add(previewUrl);
 
             return {
@@ -93,9 +91,11 @@ export function useImageFiles() {
                 previewUrl,
                 position: startPosition + index,
                 isPrimary: false,
+
                 details: {
                     ...DEFAULT_DETAILS,
                 },
+
                 adjustments: {
                     ...DEFAULT_ADJUSTMENTS,
                 },
@@ -103,7 +103,7 @@ export function useImageFiles() {
         });
 
         dispatch({
-            type: "ADD",
+            type: 'ADD',
             images: newImages,
         });
     }
@@ -119,7 +119,7 @@ export function useImageFiles() {
         }
 
         dispatch({
-            type: "REMOVE",
+            type: 'REMOVE',
             index,
         });
     }
@@ -131,13 +131,14 @@ export function useImageFiles() {
         });
 
         dispatch({
-            type: "CLEAR",
+            type: 'CLEAR',
         });
     }
 
     function buildChanges(): ImageChanges {
         const newImages = images.filter(isNewImage);
         const existingImages = images.filter((image): image is ImageFile => !isNewImage(image));
+
         const removedImageIds = initialImagesRef.current
             .filter((original) => !existingImages.some((image) => image.imageId === original.imageId))
             .map((image) => image.imageId);
@@ -148,6 +149,7 @@ export function useImageFiles() {
             if (!original) return [];
 
             const update = buildUpdate(original, image);
+
             return update ? [update] : [];
         });
 
@@ -156,7 +158,7 @@ export function useImageFiles() {
 
     function reorderImages(from: number, to: number): void {
         dispatch({
-            type: "REORDER",
+            type: 'REORDER',
             from,
             to,
         });
@@ -164,7 +166,7 @@ export function useImageFiles() {
 
     function setPrimaryImage(index: number): void {
         dispatch({
-            type: "SET_PRIMARY",
+            type: 'SET_PRIMARY',
             index,
         });
     }

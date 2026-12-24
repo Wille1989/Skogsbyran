@@ -1,6 +1,5 @@
 <?php
 
-
 $backblazeEndpoint = static function (?string $endpoint): ?string {
     if ($endpoint === null || $endpoint === '') {
         return null;

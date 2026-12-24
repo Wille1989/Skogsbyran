@@ -1,6 +1,9 @@
 import type { MapBounds, ScreenPoint, Coordinates } from '../../types/types';
+
 import { Map as LibreMap, type StyleSpecification } from 'maplibre-gl';
+
 import 'maplibre-gl/dist/maplibre-gl.css';
+
 import type { MapAdapter, MapFactory, MapIssueListener } from '../../adapters/MapAdapter';
 import { DEFAULT_VIEW } from '../../helpers/map';
 
@@ -13,6 +16,7 @@ export function styleFor(layer: MapLibreBasemap): string | StyleSpecification {
 
     return {
         version: 8,
+
         sources: {
             basemap: {
                 type: 'raster',
@@ -22,6 +26,7 @@ export function styleFor(layer: MapLibreBasemap): string | StyleSpecification {
                 attribution: layer.attribution,
             },
         },
+
         layers: [{ id: 'basemap', type: 'raster', source: 'basemap' }],
     };
 }
@@ -31,6 +36,7 @@ export const createMapLibreMap: MapFactory = async (element, onError) => {
         topographyStyle: import.meta.env.VITE_LANTMATERIET_TOPOGRAPHY_STYLE_URL,
         orthophotoTiles: import.meta.env.VITE_LANTMATERIET_ORTHOPHOTO_TILES_URL,
     });
+
     layers.push({
         id: 'openfreemap',
         label: 'Karta',
@@ -50,6 +56,7 @@ class MapLibreAdapter implements MapAdapter {
     constructor(element: HTMLElement, layers: MapLibreBasemap[], onError: MapIssueListener) {
         this.basemaps = layers;
         this.basemap = layers[0].id;
+
         this.map = new LibreMap({
             container: element,
             style: styleFor(layers[0]),
@@ -62,15 +69,19 @@ class MapLibreAdapter implements MapAdapter {
             cooperativeGestures: true,
             attributionControl: { compact: true },
         });
+
         this.map.touchZoomRotate.disableRotation();
+
         this.map.on('error', () => {
             this.layerFailed = true;
+
             onError({
                 kind: 'layer',
                 message:
                     'Kartlagret kunde inte laddas. Kontrollera anslutning och behörighet till baskartan.',
             });
         });
+
         // Clear a previous layer error only after a new layer finishes loading.
         this.map.on('idle', () => {
             if (!this.layerFailed && this.map.isStyleLoaded()) {
@@ -85,9 +96,11 @@ class MapLibreAdapter implements MapAdapter {
 
     setBasemap(id: string) {
         const layer = this.basemaps.find((item) => item.id === id);
+
         if (!layer) {
             throw new Error('Okänd baskarta.');
         }
+
         this.layerFailed = false;
         this.map.setStyle(styleFor(layer));
         this.basemap = id;
@@ -117,7 +130,7 @@ class MapLibreAdapter implements MapAdapter {
                 [bounds.west, bounds.south],
                 [bounds.east, bounds.north],
             ],
-            { padding: 48, maxZoom: 18, duration: 0 },
+            { padding: 48, maxZoom: 18, duration: 0 }
         );
     }
 
@@ -136,6 +149,7 @@ class MapLibreAdapter implements MapAdapter {
     onClick(listener: (position: Coordinates) => void) {
         const callback = (event: { lngLat: { lat: number; lng: number } }) =>
             listener({ lat: event.lngLat.lat, lng: event.lngLat.lng });
+
         this.map.on('click', callback);
 
         return () => {

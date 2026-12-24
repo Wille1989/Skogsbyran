@@ -9,6 +9,7 @@ use App\Modules\Location\Data\AreaData;
 use App\Modules\Location\Data\LocationData;
 use App\Modules\Property\Models\Property;
 use App\Presenters\PropertyPresenter;
+
 use Illuminate\Support\Facades\DB;
 
 final class PropertyService
@@ -21,7 +22,8 @@ final class PropertyService
         private readonly ActivityService $activityService,
         private readonly PropertyPublicationService $publicationService,
         private readonly DocumentService $documentService,
-    ) {}
+    ) {
+    }
 
     /**
      * @return array<string, array<int, array<string, mixed>>>
@@ -91,7 +93,9 @@ final class PropertyService
             }
 
             $this->activityService->record(EventType::PropertyCreated, $property);
+
             $property->is_visible = (bool) ($validated['details']['is_visible'] ?? true);
+
             $this->publicationService->save($property);
 
             return $property->load([
@@ -116,13 +120,16 @@ final class PropertyService
 
             DB::table('analytics_events')->where('property_id', $property->id)
                 ->orWhereIn('image_id', $imageIds)->delete();
+
             DB::table('activity_events')->where('property_id', $property->id)->delete();
 
             // Storage cannot roll back; retain DB references on failure so deletion can be retried.
             $this->imageService->delete($property, ['imageIds' => $imageIds]);
+
             foreach ($property->documents()->get() as $document) {
                 $this->documentService->delete($property, $document);
             }
+
             $property->delete();
             $this->activityService->recordDeletion();
         });

@@ -19,16 +19,19 @@ final readonly class LocationData
         public ?float $longitude,
         public string $googlePlaceId,
         public array $pois,
-    ) {}
+    ) {
+    }
 
     /** Read only after the enclosing Form Request has validated the input. */
     public static function fromRequest(Request $request, string $prefix = ''): self
     {
         $pois = [];
         $input = $request->input($prefix.'pois', []);
+
         if (is_array($input)) {
             foreach (array_keys($input) as $index) {
                 $key = $prefix.'pois.'.$index.'.';
+
                 $pois[] = [
                     'name' => (string) $request->string($key.'name'),
                     'description' => (string) $request->string($key.'description'),

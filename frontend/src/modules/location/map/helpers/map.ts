@@ -14,6 +14,6 @@ export function boundsFor(points: readonly Coordinates[]): MapBounds | null {
             east: Math.max(bounds.east, point.lng),
             west: Math.min(bounds.west, point.lng),
         }),
-        { north: points[0].lat, south: points[0].lat, east: points[0].lng, west: points[0].lng },
+        { north: points[0].lat, south: points[0].lat, east: points[0].lng, west: points[0].lng }
     );
 }

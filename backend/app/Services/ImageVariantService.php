@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Services;
 
 use GdImage;
+
 use Illuminate\Http\UploadedFile;
+
 use RuntimeException;
 
 final class ImageVariantService
@@ -19,8 +21,10 @@ final class ImageVariantService
         'large' => 1600,
     ];
 
-    public function process(UploadedFile $file): array {
+    public function process(UploadedFile $file): array
+    {
         $source = $this->createSourceImage($file);
+
         $source = $this->rotateJpegFromExif(
             $file,
             $source
@@ -48,7 +52,8 @@ final class ImageVariantService
         }
     }
 
-    private function createSourceImage(UploadedFile $file): GdImage {
+    private function createSourceImage(UploadedFile $file): GdImage
+    {
         $path = $file->getRealPath();
 
         if (!is_string($path) || $path === '') {
@@ -108,7 +113,8 @@ final class ImageVariantService
         );
     }
 
-    private function rotateJpegFromExif(UploadedFile $file, GdImage $source): GdImage {
+    private function rotateJpegFromExif(UploadedFile $file, GdImage $source): GdImage
+    {
         $path = $file->getRealPath();
 
         if (
@@ -147,7 +153,8 @@ final class ImageVariantService
         };
     }
 
-    private function rotateImage(GdImage $source, int $angle): GdImage {
+    private function rotateImage(GdImage $source, int $angle): GdImage
+    {
         $rotated = imagerotate($source, $angle, 0);
 
         if (!$rotated instanceof GdImage) {
@@ -159,7 +166,8 @@ final class ImageVariantService
         return $rotated;
     }
 
-    private function resizeToWebp(GdImage $source, int $maxWidth): string {
+    private function resizeToWebp(GdImage $source, int $maxWidth): string
+    {
         $width = imagesx($source);
         $height = imagesy($source);
 
@@ -253,7 +261,8 @@ final class ImageVariantService
         }
     }
 
-    private function deleteTemporaryFiles(array $files): void {
+    private function deleteTemporaryFiles(array $files): void
+    {
         foreach ($files as $path) {
             if (is_file($path)) {
                 @unlink($path);
@@ -261,7 +270,8 @@ final class ImageVariantService
         }
     }
 
-    private function assertImageLoaded(GdImage|false $image, string $mime): GdImage {
+    private function assertImageLoaded(GdImage|false $image, string $mime): GdImage
+    {
         if (!$image instanceof GdImage) {
             throw new RuntimeException(
                 "Failed to decode image: {$mime}"

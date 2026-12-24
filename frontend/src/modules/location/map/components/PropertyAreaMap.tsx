@@ -6,6 +6,7 @@ import { mapRuntime } from '../providers/runtime';
 import { fitProperty, showAddress } from '../helpers/view';
 import { MapOverlays } from './MapOverlays';
 import { MapControls } from './MapControls';
+
 import './map.css';
 
 type Props = PropertyMapOptions & {
@@ -28,6 +29,7 @@ export function PropertyAreaMap(props: Props) {
 
 function LoadedPropertyAreaMap(props: Props) {
     const runtime = props.runtime ?? mapRuntime;
+
     const { elementRef, map, error } = usePropertyMap(props, runtime.createMap);
 
     return (
@@ -39,27 +41,34 @@ function LoadedPropertyAreaMap(props: Props) {
                         if (map) {
                             showAddress(map, address);
                         }
+
                         props.onAddressSelect?.(address);
                     }}
                 />
             )}
+
             {error && (
                 <p className="form-error" role="alert">
                     {error.message}
                 </p>
             )}
+
             {!error && !map && <p role="status">Kartan laddas…</p>}
+
             <div className="map-viewport">
                 <div
                     ref={elementRef}
                     className={`property-map-canvas${props.readOnly ? ' is-readonly' : ''}`}
                     aria-label="Karta över fastigheten"
                 />
+
                 {map && error?.kind !== 'fatal' && <MapOverlays map={map} options={props} />}
+
                 {map && error?.kind !== 'fatal' && (
                     <MapControls map={map} onFit={() => fitProperty(map, mapPoints(props))} />
                 )}
             </div>
+
             {props.readOnly && !mapPoints(props).length && (
                 <p>Ingen kartdata att visa med detta urval.</p>
             )}

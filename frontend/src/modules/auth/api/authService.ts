@@ -1,6 +1,7 @@
-import type { User, AuthResponse, AuthUser } from "../types/userTypes";
+import type { User, AuthResponse, AuthUser } from '../types/userTypes';
+
 import { baseURL } from '@/shared/config/baseURL';
-import { apiFetch, ApiError } from "@/shared/api/apiFetch";
+import { apiFetch, ApiError } from '@/shared/api/apiFetch';
 
 type AuthEnvelope<T> = {
     data: T;
@@ -9,7 +10,7 @@ type AuthEnvelope<T> = {
 export function AuthService() {
     async function initializeCsrf(): Promise<void> {
         await apiFetch<void>(`${baseURL}/sanctum/csrf-cookie`, {
-            method: "GET",
+            method: 'GET',
         });
     }
 
@@ -18,10 +19,12 @@ export function AuthService() {
 
         const response = await apiFetch<AuthEnvelope<AuthResponse>>(`${baseURL}/login`, {
             method: 'POST',
+
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(form)
+
+            body: JSON.stringify(form),
         });
 
         return response.data;
@@ -44,7 +47,7 @@ export function AuthService() {
     async function getCurrentUser(): Promise<AuthUser | null> {
         try {
             const response = await apiFetch<AuthEnvelope<AuthUser>>(`${baseURL}/auth/me`, {
-                method: "GET",
+                method: 'GET',
             });
 
             return response.data;
@@ -57,5 +60,5 @@ export function AuthService() {
         }
     }
 
-    return { loginUser, logoutUser, getCurrentUser }
+    return { loginUser, logoutUser, getCurrentUser };
 }

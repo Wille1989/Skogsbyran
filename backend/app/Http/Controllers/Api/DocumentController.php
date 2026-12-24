@@ -11,6 +11,7 @@ use App\Modules\Document\Models\Document;
 use App\Modules\Property\Models\Property;
 use App\Presenters\PropertyPresenter;
 use App\Services\DocumentService;
+
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -22,7 +23,8 @@ final class DocumentController extends Controller
     ) {
     }
 
-    public function store(StoreDocumentRequest $request, Property $property): JsonResponse {
+    public function store(StoreDocumentRequest $request, Property $property): JsonResponse
+    {
         $document = $this->documentService->store($property, $request->validated());
 
         return response()->json(
@@ -31,7 +33,8 @@ final class DocumentController extends Controller
         );
     }
 
-    public function update(UpdateDocumentRequest $request, Property $property, Document $document): JsonResponse {
+    public function update(UpdateDocumentRequest $request, Property $property, Document $document): JsonResponse
+    {
         $document = $this->documentService->update($property, $document, $request->validated());
 
         return response()->json(
@@ -39,7 +42,8 @@ final class DocumentController extends Controller
         );
     }
 
-    public function destroy(Property $property, Document $document): Response {
+    public function destroy(Property $property, Document $document): Response
+    {
         $this->documentService->delete($property, $document);
 
         return response()->noContent();

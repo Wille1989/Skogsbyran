@@ -1,10 +1,11 @@
-import type { FormDetails } from "../details/types/types";
-import type { PendingDocument } from "@/modules/document/types/types";
-import type { DocumentItem } from "@/modules/document/types/types";
-import type { NewImageFile } from "@/modules/image/types/types";
-import type { ImageFile } from "@/modules/image/types/types";
-import type { PropertyLocationPayload, PropertyLocationResponse } from "@/modules/location/types/types";
-import type { PropertyArea, PropertyAreaPayload } from "@/modules/location/map/types/types";
+import type { FormDetails } from '../details/types/types';
+
+import type { PendingDocument } from '@/modules/document/types/types';
+import type { DocumentItem } from '@/modules/document/types/types';
+import type { NewImageFile } from '@/modules/image/types/types';
+import type { ImageFile } from '@/modules/image/types/types';
+import type { PropertyLocationPayload, PropertyLocationResponse } from '@/modules/location/types/types';
+import type { PropertyArea, PropertyAreaPayload } from '@/modules/location/map/types/types';
 
 export type ResponseProperty = {
     propertyId: string;
@@ -23,8 +24,8 @@ export type ResponseGetProperties = {
     properties: PropertyListingItem[];
 };
 
-export type PropertyListingImage = Pick<ImageFile, "imageId"> & {
-    urls: Pick<ImageFile["urls"], "large"> & Partial<Pick<ImageFile["urls"], "medium">>;
+export type PropertyListingImage = Pick<ImageFile, 'imageId'> & {
+    urls: Pick<ImageFile['urls'], 'large'> & Partial<Pick<ImageFile['urls'], 'medium'>>;
 };
 
 export type PropertyListingItem = {
@@ -38,8 +39,8 @@ export type PropertyListingItem = {
 };
 
 export type SavePropertyProgress = {
-    status: "saving" | "success" | "error";
-    phase: "preparing" | "details" | "images" | "location" | "areas" | "documents" | "finalizing";
+    status: 'saving' | 'success' | 'error';
+    phase: 'preparing' | 'details' | 'images' | 'location' | 'areas' | 'documents' | 'finalizing';
     percent: number;
     title: string;
     detail: string;

@@ -9,13 +9,15 @@ use App\Modules\Location\Models\Location;
 use App\Modules\Location\Models\PointOfInterest;
 use App\Modules\Property\Models\Property;
 use App\Presenters\PropertyPresenter;
+
 use Illuminate\Support\Facades\DB;
 
 final class LocationService
 {
     public function __construct(
         private readonly PropertyPresenter $propertyPresenter,
-    ) {}
+    ) {
+    }
 
     /**
      * @return array<string, mixed>
@@ -37,6 +39,7 @@ final class LocationService
                 'longitude' => $data->longitude,
                 'google_place_id' => $data->googlePlaceId,
             ]);
+
             $location->save();
 
             $location->pois()->delete();

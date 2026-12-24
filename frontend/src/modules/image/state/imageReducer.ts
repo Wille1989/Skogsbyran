@@ -1,35 +1,32 @@
-import {
-    type ImageFile,
-    type NewImageFile,
-} from "../types/types";
+import { type ImageFile, type NewImageFile } from '../types/types';
 
 export type EditableImage = ImageFile | NewImageFile;
 
 export type ImageAction =
     | {
-            type: "INITIALIZE";
-            images: ImageFile[];
-        }
+          type: 'INITIALIZE';
+          images: ImageFile[];
+      }
     | {
-            type: "ADD";
-            images: NewImageFile[];
-        }
+          type: 'ADD';
+          images: NewImageFile[];
+      }
     | {
-            type: "REMOVE";
-            index: number;
-        }
+          type: 'REMOVE';
+          index: number;
+      }
     | {
-            type: "REORDER";
-            from: number;
-            to: number;
-        }
+          type: 'REORDER';
+          from: number;
+          to: number;
+      }
     | {
-            type: "SET_PRIMARY";
-            index: number;
-        }
+          type: 'SET_PRIMARY';
+          index: number;
+      }
     | {
-            type: "CLEAR";
-        };
+          type: 'CLEAR';
+      };
 
 function normalizeImages(images: EditableImage[]): EditableImage[] {
     if (images.length === 0) {
@@ -49,21 +46,16 @@ function normalizeImages(images: EditableImage[]): EditableImage[] {
 
 export function imageReducer(state: EditableImage[], action: ImageAction): EditableImage[] {
     switch (action.type) {
-        case "INITIALIZE":
+        case 'INITIALIZE':
             return normalizeImages(action.images);
 
-        case "ADD":
-            return normalizeImages([
-                ...state,
-                ...action.images,
-            ]);
+        case 'ADD':
+            return normalizeImages([...state, ...action.images]);
 
-        case "REMOVE":
-            return normalizeImages(
-                state.filter((_, index) => index !== action.index)
-            );
+        case 'REMOVE':
+            return normalizeImages(state.filter((_, index) => index !== action.index));
 
-        case "REORDER": {
+        case 'REORDER': {
             if (
                 action.from < 0 ||
                 action.to < 0 ||
@@ -82,13 +74,13 @@ export function imageReducer(state: EditableImage[], action: ImageAction): Edita
             return normalizeImages(images);
         }
 
-        case "SET_PRIMARY":
+        case 'SET_PRIMARY':
             return state.map((image, index) => ({
                 ...image,
                 isPrimary: index === action.index,
             }));
 
-        case "CLEAR":
+        case 'CLEAR':
             return [];
 
         default:

@@ -8,12 +8,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsStatisticsRequest;
 use App\Http\Requests\StoreAnalyticsEventRequest;
 use App\Services\AnalyticsService;
+
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
 final class AnalyticsController extends Controller
 {
-    public function __construct(private readonly AnalyticsService $analyticsService) {}
+    public function __construct(private readonly AnalyticsService $analyticsService)
+    {
+    }
 
     public function store(StoreAnalyticsEventRequest $request): Response
     {

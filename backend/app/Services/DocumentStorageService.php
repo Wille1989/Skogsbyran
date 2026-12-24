@@ -6,7 +6,9 @@ namespace App\Services;
 
 use App\Infrastructure\Storage\ObjectStorage;
 use App\Modules\Document\Enums\DocumentVariantName;
+
 use Illuminate\Http\UploadedFile;
+
 use RuntimeException;
 
 final class DocumentStorageService
@@ -16,7 +18,8 @@ final class DocumentStorageService
     ) {
     }
 
-    public function upload(UploadedFile $file, int $propertyId, ?string $type): array {
+    public function upload(UploadedFile $file, int $propertyId, ?string $type): array
+    {
         $storageKey = $this->createStorageKey(
             $file,
             $propertyId,
@@ -63,14 +66,16 @@ final class DocumentStorageService
         ];
     }
 
-    public function delete(string $storageKey): void {
+    public function delete(string $storageKey): void
+    {
         $this->objectStorage->delete(
             ObjectStorage::DOCUMENTS_DISK,
             $storageKey
         );
     }
 
-    private function createStorageKey(UploadedFile $file, int $propertyId, ?string $type): string {
+    private function createStorageKey(UploadedFile $file, int $propertyId, ?string $type): string
+    {
         $extension = strtolower(
             $file->getClientOriginalExtension()
             ?: 'pdf'
@@ -96,5 +101,4 @@ final class DocumentStorageService
             $extension
         );
     }
-
 }

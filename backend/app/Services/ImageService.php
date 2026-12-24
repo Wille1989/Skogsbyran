@@ -7,10 +7,12 @@ namespace App\Services;
 use App\Modules\Activity\Enums\EventType;
 use App\Modules\Image\Models\Image;
 use App\Modules\Property\Models\Property;
+
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+
 use RuntimeException;
 
 final class ImageService
@@ -21,7 +23,8 @@ final class ImageService
     ) {
     }
 
-    public function store(Property $property, array $validated): Collection {
+    public function store(Property $property, array $validated): Collection
+    {
         return DB::transaction(
             function () use ($property, $validated): Collection {
                 foreach ($validated['images'] as $imageData) {
@@ -90,7 +93,8 @@ final class ImageService
         );
     }
 
-    public function update(Property $property, array $validated): Collection {
+    public function update(Property $property, array $validated): Collection
+    {
         return DB::transaction(
             function () use ($property, $validated): Collection {
                 $patches = $validated['images'];
@@ -216,7 +220,8 @@ final class ImageService
         );
     }
 
-    public function delete(Property $property, array $validated): void {
+    public function delete(Property $property, array $validated): void
+    {
         DB::transaction(
             function () use ($property, $validated): void {
                 $images = Image::query()
@@ -227,7 +232,8 @@ final class ImageService
                 foreach ($images as $image) {
                     $storageKeys = $image->variants()
                         ->pluck('storage_key')
-                        ->filter(static fn (mixed $value): bool =>
+                        ->filter(
+                            static fn (mixed $value): bool =>
                             is_string($value) && $value !== ''
                         )
                         ->values()
@@ -247,7 +253,8 @@ final class ImageService
         );
     }
 
-    private function ensureSinglePrimaryImage(Property $property): void {
+    private function ensureSinglePrimaryImage(Property $property): void
+    {
         $images = Image::query()
             ->where('property_id', $property->id)
             ->orderBy('sort_order')
@@ -283,5 +290,4 @@ final class ImageService
                 'is_primary' => false,
             ]);
     }
-
 }
