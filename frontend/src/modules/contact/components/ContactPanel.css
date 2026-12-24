@@ -251,6 +251,11 @@
     font-size: 0.8125rem;
 }
 
+.contact-privacy a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .inline-contact .contact-form .form-submit {
     background: var(--forest-900);
     font: 600 0.875rem/1.4 var(--body-font);

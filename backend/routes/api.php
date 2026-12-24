@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\PropertyController;
 use App\Http\Controllers\Api\SiteTextController;
 use App\Http\Middleware\EnsurePropertyVisible;
+use App\Http\Middleware\UseExistingSession;
 
 use Illuminate\Support\Facades\Route;
 
@@ -26,10 +27,11 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 */
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
-Route::middleware('auth:web')->group(function (): void {
-    Route::get('/auth/me', [AuthController::class, 'me']);
-    Route::post('/auth/logout', [AuthController::class, 'logout']);
-});
+Route::get('/auth/me', [AuthController::class, 'me'])
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware([UseExistingSession::class, 'auth:web']);
+
+Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth:web');
 
 /*
 |--------------------------------------------------------------------------
@@ -39,8 +41,12 @@ Route::middleware('auth:web')->group(function (): void {
 Route::get('/site-texts', [SiteTextController::class, 'index'])
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class);
 
-Route::get('/properties', [PropertyController::class, 'index']);
-Route::get('/property/{property}', [PropertyController::class, 'show'])->middleware(EnsurePropertyVisible::class);
+Route::get('/properties', [PropertyController::class, 'index'])
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class);
+
+Route::get('/property/{property}', [PropertyController::class, 'show'])
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware([UseExistingSession::class, EnsurePropertyVisible::class]);
 
 /*
 |--------------------------------------------------------------------------
@@ -102,8 +108,12 @@ Route::middleware(['auth:web', 'admin'])->group(function (): void {
 | Areas
 |--------------------------------------------------------------------------
 */
-Route::get('/property/{property}/areas', [AreaController::class, 'index'])->middleware(EnsurePropertyVisible::class);
-Route::get('/property/{property}/area/{area}', [AreaController::class, 'show'])->middleware(EnsurePropertyVisible::class);
+Route::get('/property/{property}/areas', [AreaController::class, 'index'])
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware([UseExistingSession::class, EnsurePropertyVisible::class]);
+Route::get('/property/{property}/area/{area}', [AreaController::class, 'show'])
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware([UseExistingSession::class, EnsurePropertyVisible::class]);
 
 // Anonymous event ingestion must not start a session or persist visitor identifiers.
 Route::post('/analytics/events', [AnalyticsController::class, 'store'])

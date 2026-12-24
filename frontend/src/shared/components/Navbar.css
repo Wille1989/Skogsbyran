@@ -1,5 +1,5 @@
 html:has(.site-header) {
-    scroll-padding-top: 6rem;
+    scroll-padding-top: calc(6rem + 44px);
 }
 
 .site-header {
@@ -12,12 +12,54 @@ html:has(.site-header) {
 }
 
 .inner-header {
+    position: relative;
     width: min(1272px, calc(100% - 48px));
     margin: auto;
     display: flex;
     align-items: center;
     gap: clamp(22px, 4vw, 60px);
     padding: 18px 0;
+}
+
+.public-layout:not(.home-layout) .site-header {
+    margin-bottom: 28px;
+}
+
+.header-back {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 44px;
+    padding: 0 0 3px;
+    border: 1px solid var(--border-soft);
+    border-top: 0;
+    border-radius: 0 0 16px 16px;
+    background: var(--cream-50);
+    color: var(--forest-950);
+    box-shadow: 0 5px 8px -4px rgb(15 55 41 / 20%);
+    cursor: pointer;
+}
+
+.header-back:hover {
+    background: var(--sage-100);
+}
+
+.header-back:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .header-back svg {
+        transition: transform 180ms ease;
+    }
+
+    .header-back:hover svg {
+        transform: translateX(-3px);
+    }
 }
 
 .site-brand {
@@ -62,7 +104,7 @@ html:has(.site-header) {
 
 @media (max-width: 800px) {
     html:has(.site-header) {
-        scroll-padding-top: 7.5rem;
+        scroll-padding-top: calc(7.5rem + 44px);
     }
 
     .inner-header {

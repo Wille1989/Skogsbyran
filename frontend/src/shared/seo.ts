@@ -36,6 +36,14 @@ export function pageMetadata(path: string, property?: ResponseProperty, missing 
             'Få hjälp med bokföring och redovisning i Jönköping eller hitta skogs- och lantbruksfastigheter till salu i södra Sverige.';
 
         index = true;
+    } else if (canonicalPath === '/integritetspolicy') {
+        title = 'Integritetspolicy | Skogsbyrån';
+        description = 'Så hanterar Skogsbyrån dina personuppgifter när du besöker webbplatsen eller hör av dig.';
+        index = true;
+    } else if (canonicalPath === '/cookies') {
+        title = 'Kakor och lokal lagring | Skogsbyrån';
+        description = 'Läs om kakor, besöksstatistik och lokal lagring på Skogsbyråns webbplats.';
+        index = true;
     } else if (canonicalPath === '/redovisning') {
         title = 'Bokföring och redovisning i Jönköping | Skogsbyrån';
 

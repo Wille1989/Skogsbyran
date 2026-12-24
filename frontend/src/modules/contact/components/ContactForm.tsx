@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
 
 import { ApiError } from '@/shared/api/apiFetch';
 
@@ -227,6 +228,14 @@ export function ContactForm({ formId }: { formId: ContactFormId }) {
                 <label htmlFor={`${formId}-website`}>Lämna detta fält tomt</label>
                 <input id={`${formId}-website`} tabIndex={-1} autoComplete="off" {...register('website')} />
             </div>
+
+            <p className="contact-privacy">
+                Jag använder dina uppgifter för att svara på din fråga. Undvik att skicka personnummer
+                och bokföringsunderlag här. Läs mer i{' '}
+                <Link to="/integritetspolicy" target="_blank" rel="noopener">
+                    integritetspolicyn (ny flik)
+                </Link>.
+            </p>
 
             <div className="form-actions">
                 <button type="submit" className="form-submit" disabled={isSubmitting}>

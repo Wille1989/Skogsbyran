@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { IconMapPin } from '@tabler/icons-react';
 
 import { filterMapData } from '../helpers/mapPresentation';
+import { publicMapRuntime } from '../providers/runtime';
 import { PropertyAreaMap } from './PropertyAreaMap';
 
 export function PropertyMapView({
@@ -51,6 +52,7 @@ export function PropertyMapView({
             </div>
 
             <PropertyAreaMap
+                runtime={publicMapRuntime}
                 areas={filter === 'poi' ? [] : areas}
                 polygon={visible.polygons[0] ?? []}
                 otherPolygons={visible.polygons.slice(1)}

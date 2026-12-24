@@ -52,7 +52,7 @@ function buildRequestHeaders(options: RequestInit): Headers {
         headers.set('Accept', 'application/json');
     }
 
-    if (shouldSendXsrfHeader(options.method)) {
+    if (options.credentials !== 'omit' && shouldSendXsrfHeader(options.method)) {
         const xsrfToken = getCookie('XSRF-TOKEN');
 
         if (xsrfToken !== null && !headers.has('X-XSRF-TOKEN')) {

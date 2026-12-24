@@ -20,6 +20,7 @@ import { adminLoginPath } from '@/modules/auth/config/adminAccess';
 import { AdminRoute } from '@/modules/auth/components/AdminRoute.tsx';
 import { IndexPage } from '@/modules/property/pages/IndexPage.tsx';
 import { ShowPage } from '@/modules/property/pages/ShowPage.tsx';
+import { PrivacyPage, CookiesPage } from '@/modules/content/pages/PolicyPages';
 import { AccountingPage } from '@/modules/content/pages/AccountingPage';
 import { HomePage } from '@/modules/content/pages/HomePage';
 import { Seo } from '@/shared/components/Seo';
@@ -79,6 +80,8 @@ function App({ queryClient = clientQuery }: { queryClient?: QueryClient }) {
                             }
                         >
                             <Route path="/" element={<HomePage />} />
+                            <Route path="/integritetspolicy" element={<PrivacyPage />} />
+                            <Route path="/cookies" element={<CookiesPage />} />
                             <Route path="/redovisning" element={<AccountingPage />} />
                             <Route path="/fastigheter" element={<IndexPage />} />
                             <Route path="/om-oss" element={<Navigate to="/#om-skogsbyran" replace />} />

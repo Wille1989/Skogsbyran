@@ -8,6 +8,8 @@ export function recordEvent(event: AnalyticsEvent): void {
     void apiFetch<void>(`${baseURL}/analytics/events`, {
         method: 'POST',
         credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        cache: 'no-store',
         keepalive: true,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(event),

@@ -2,7 +2,7 @@ import { Breadcrumbs } from '@/shared/components/Breadcrumbs';
 import './ShowPage.css';
 import './PropertyDetail.css';
 
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { IconCoins, IconTrees, IconMapPin, IconTag } from '@tabler/icons-react';
 
@@ -28,6 +28,7 @@ const PropertyMapView = lazy(() =>
 
 export function ShowPage() {
     const { propertyId = '' } = useParams<{ propertyId: string }>();
+    const [mapFor, setMapFor] = useState<string>();
     const { data, isPending, error } = usePropertyByIdQuery(propertyId);
 
     if (isPending) return <LoadingSpinner />;
@@ -147,7 +148,20 @@ export function ShowPage() {
                 <h2 id="detail-map-title">Läge &amp; karta</h2>
                 {!hasMap && <p>Ingen kartdata har sparats för fastigheten.</p>}
 
-                {hasMap && !import.meta.env.SSR && (
+                {hasMap && mapFor !== propertyId && (
+                    <>
+                        <p>
+                            När du visar kartan hämtas kartbilder från externa leverantörer som då får
+                            din IP-adress och ser vilket område du tittar på.
+                        </p>
+
+                        <button type="button" className="site-action" onClick={() => setMapFor(propertyId)}>
+                            Visa karta
+                        </button>
+                    </>
+                )}
+
+                {hasMap && mapFor === propertyId && (
                     <div className="detail-map-frame">
                         <Suspense fallback={<p role="status">Kartan hämtas…</p>}>
                             <PropertyMapView

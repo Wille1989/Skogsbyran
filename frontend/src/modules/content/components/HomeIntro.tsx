@@ -19,8 +19,6 @@ export function HomeIntro() {
                     alt=""
                 />
 
-                <p className="hero-eyebrow">{text('homeEyebrow')}</p>
-
                 <h1 id="home-title">{text('homeTitle')}</h1>
 
                 <p className="hero-intro site-copy">{text('homeIntro')}</p>

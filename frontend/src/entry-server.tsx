@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider, dehydrate } from '@tanstack/react-que
 import Layout from './shared/components/Layout';
 import { IndexPage } from './modules/property/pages/IndexPage';
 import { HomePage } from './modules/content/pages/HomePage';
+import { PrivacyPage, CookiesPage } from './modules/content/pages/PolicyPages';
 import { AccountingPage } from './modules/content/pages/AccountingPage';
 import { siteTextsKey } from './modules/content/hooks/useSiteTexts';
 import { baseURL } from './shared/config/baseURL';
@@ -49,6 +50,8 @@ export async function renderPage(path: string, template: string) {
                 '/',
                 '/redovisning',
                 '/fastigheter',
+                '/integritetspolicy',
+                '/cookies',
                 ...data.properties
                     .filter((p) => p.details.isVisible)
                     .map((p) => `/property/${encodeURIComponent(p.propertyId)}`),
@@ -64,12 +67,16 @@ export async function renderPage(path: string, template: string) {
         const propertyPath = /^\/property\/[^/]+$/.test(path);
 
         const texts =
-            propertyPath || ['/', '/redovisning', '/fastigheter', '/om-oss'].includes(path)
+            propertyPath || ['/', '/redovisning', '/fastigheter', '/om-oss', '/integritetspolicy', '/cookies'].includes(path)
                 ? publicData('/site-texts').catch(() => null)
                 : null;
 
         if (path === '/' || path === '/om-oss') {
             page = <HomePage />;
+        } else if (path === '/integritetspolicy') {
+            page = <PrivacyPage />;
+        } else if (path === '/cookies') {
+            page = <CookiesPage />;
         } else if (path === '/fastigheter') {
             const data = await publicData('/properties');
 

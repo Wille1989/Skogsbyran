@@ -1,11 +1,14 @@
+import { Link, useLocation } from 'react-router-dom';
 import { IconArrowDown } from '@tabler/icons-react';
 
 import './ContactArrow.css';
 
 export function ContactArrow() {
+    const { search } = useLocation();
+
     return (
-        <a className="contact-arrow" href="#kontakt" aria-label="Till kontaktformuläret">
+        <Link className="contact-arrow" to={{ search, hash: '#kontakt' }} aria-label="Till kontaktformuläret">
             <IconArrowDown size={18} aria-hidden="true" />
-        </a>
+        </Link>
     );
 }

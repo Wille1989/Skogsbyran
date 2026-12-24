@@ -6,15 +6,16 @@ const provider = import.meta.env.VITE_MAP_PROVIDER || 'google';
 const geocoder =
     import.meta.env.VITE_GEOCODER_PROVIDER || (provider === 'google' ? 'google' : 'nominatim');
 
+const createTileMap: MapRuntime['createMap'] = async (element, onError) =>
+    (await import('./maplibre/MapLibreAdapter')).createMapLibreMap(element, onError);
+
 export const mapRuntime: MapRuntime = {
     async createMap(element, onError) {
         if (provider === 'google') {
             return (await import('./google/GoogleMapAdapter')).createGoogleMap(element, onError);
         }
 
-        if (provider === 'maplibre') {
-            return (await import('./maplibre/MapLibreAdapter')).createMapLibreMap(element, onError);
-        }
+        if (provider === 'maplibre') return createTileMap(element, onError);
 
         throw new Error('Okänd kartleverantör i konfigurationen.');
     },
@@ -31,3 +32,6 @@ export const mapRuntime: MapRuntime = {
         throw new Error('Välj en geocoder som får användas med vald kartleverantör.');
     },
 };
+
+// Public maps use locally bundled code and no cross-origin cookies.
+export const publicMapRuntime: MapRuntime = { ...mapRuntime, createMap: createTileMap };

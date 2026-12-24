@@ -60,6 +60,7 @@ class MapLibreAdapter implements MapAdapter {
         this.map = new LibreMap({
             container: element,
             style: styleFor(layers[0]),
+            transformRequest: (url) => ({ url, credentials: 'same-origin', referrerPolicy: 'no-referrer' }),
             center: [DEFAULT_VIEW.center.lng, DEFAULT_VIEW.center.lat],
             zoom: DEFAULT_VIEW.zoom,
             dragRotate: false,

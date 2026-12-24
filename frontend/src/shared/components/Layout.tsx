@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import './Layout.css';
 
@@ -26,21 +26,40 @@ function Layout({ children }: { children: React.ReactNode }) {
 
     const pathname = path.replace(/\/+$/, '') || '/';
 
+    const main = useRef<HTMLElement>(null);
+    const previousPath = useRef(pathname);
     const anchorVisit = hash ? key : null;
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
         else window.scrollTo({ top: 0, behavior: 'instant' });
     }, [pathname, hash, anchorVisit]);
 
+    const page = contactPageFor(pathname);
+    const isDetail = Boolean(matchPath('/property/:propertyId', pathname));
+    const isPolicy = pathname === '/integritetspolicy' || pathname === '/cookies';
+    const isPublicPage = Boolean(page) || isDetail || isPolicy;
+    const isHome = page === 'startsida';
+
+    useLayoutEffect(() => {
+        const changed = previousPath.current !== pathname;
+        previousPath.current = pathname;
+
+        if (!changed || !isPublicPage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        const fade = main.current?.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 220,
+            easing: 'ease-out',
+        });
+
+        return () => fade?.cancel();
+    }, [pathname, isPublicPage]);
+
     if (pathname === '/' && hash === '#fastigheter') {
         return <Navigate to="/fastigheter" replace />;
     }
-
-    const page = contactPageFor(pathname);
-    const isDetail = Boolean(matchPath('/property/:propertyId', pathname));
-    const isPublicPage = Boolean(page) || isDetail;
-    const isHome = page === 'startsida';
 
     return (
         <div
@@ -55,7 +74,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 
             <Navbar showContact={isPublicPage} />
 
-            <main className="main-content">
+            <main ref={main} className="main-content">
                 {children}
 
                 {page && <ContactPanel key={page} page={page} />}

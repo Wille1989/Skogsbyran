@@ -19,11 +19,16 @@ if (pageData?.textContent) {
     pageData.remove();
 }
 
-// Bootstrap once, outside React effects. Development never installs a worker.
-if (import.meta.env.PROD && window.isSecureContext && 'serviceWorker' in navigator) {
+// Only an explicitly installed app needs the extra static cache.
+if (
+    import.meta.env.PROD &&
+    window.isSecureContext &&
+    'serviceWorker' in navigator &&
+    window.matchMedia('(display-mode: standalone)').matches
+) {
     const register = () => {
         void navigator.serviceWorker
-            .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+            .register('/sw.js?installed', { scope: '/', updateViaCache: 'none' })
             .catch((error) => console.warn('PWA registration failed:', error));
     };
 

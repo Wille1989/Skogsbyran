@@ -42,6 +42,10 @@ function Footer() {
 
                 <p className="footer-copyright">
                     <Link to="/#om-skogsbyran">Om Skogsbyrån &amp; kontakt</Link>
+                    <br />
+                    <Link to="/integritetspolicy">Integritetspolicy</Link>
+                    {' · '}
+                    <Link to="/cookies">Kakor</Link>
                     <br />© {new Date().getFullYear()} Skogsbyrån i Jönköping
                 </p>
             </div>

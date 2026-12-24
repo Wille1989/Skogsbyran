@@ -16,6 +16,7 @@ export function sendContact(values: ContactValues, formId: ContactFormId): Promi
     return apiFetch(`${baseURL}/contact`, {
         method: 'POST',
         credentials: 'omit',
+        referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...values, form_id: formId }),
     });
