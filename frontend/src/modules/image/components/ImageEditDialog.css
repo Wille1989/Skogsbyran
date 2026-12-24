@@ -104,7 +104,7 @@
     border-radius: 12px;
 }
 
-.image-edit-dialog .image-preview-canvas {
+.image-edit-dialog .image-form-preview img {
     position: absolute;
     inset: 0;
     display: block;

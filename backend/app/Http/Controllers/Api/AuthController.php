@@ -25,17 +25,7 @@ final class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        $user = $request->user();
-
-        if (! $user instanceof User) {
-            return response()->json([
-                'message' => 'Unauthenticated.',
-            ], Response::HTTP_UNAUTHORIZED);
-        }
-
-        return response()->json([
-            'data' => $this->userPayload($user),
-        ]);
+        return $this->me($request);
     }
 
     public function me(Request $request): JsonResponse

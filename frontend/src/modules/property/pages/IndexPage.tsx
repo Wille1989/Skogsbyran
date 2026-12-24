@@ -51,7 +51,7 @@ export function IndexPage() {
                             <button
                                 key={filter.title}
                                 type="button"
-                                disabled={count === 0 || isPending || Boolean(error)}
+                                disabled={count === 0 || isPending}
                                 aria-pressed={activeSection?.title === filter.title}
                                 aria-controls="property-results"
                                 onClick={() =>
@@ -64,6 +64,10 @@ export function IndexPage() {
                     })}
                 </div>
 
+                {error && data && (
+                    <p role="status">Uppdateringen misslyckades. Senast hämtade uppgifter visas.</p>
+                )}
+
                 <div
                     id="property-results"
                     className="property-listing-stack"
@@ -74,7 +78,7 @@ export function IndexPage() {
                         <div className="property-listing-state">
                             <LoadingSpinner />
                         </div>
-                    ) : !error && activeSection ? (
+                    ) : activeSection ? (
                         activeSection.properties.map((property) => (
                             <PropertyCard property={property} key={property.propertyId} />
                         ))

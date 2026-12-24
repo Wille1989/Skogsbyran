@@ -8,7 +8,7 @@ export function ContactArrow() {
 
     return (
         <Link className="contact-arrow" to={{ search, hash: '#kontakt' }} aria-label="Till kontaktformuläret">
-            <IconArrowDown size={18} aria-hidden="true" />
+            <IconArrowDown size={20} aria-hidden="true" />
         </Link>
     );
 }

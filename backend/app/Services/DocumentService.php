@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Modules\Document\Enums\DocumentVariantName;
 use App\Modules\Document\Models\Document;
+use App\Modules\Document\Models\DocumentVariant;
 use App\Modules\Property\Models\Property;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-
-use Throwable;
 
 final class DocumentService
 {
@@ -23,214 +20,133 @@ final class DocumentService
 
     public function store(Property $property, array $validated): Document
     {
-        $file = $validated['file'];
-        $type = $validated['type'] ?? null;
-        $title = $this->resolveTitle($type, $validated['title'] ?? null, $file);
-
-        $upload = $this->storageService->upload(
-            $file,
-            (int) $property->id,
-            $type
-        );
-
-        $previousDocument = $type !== null
-            ? $this->documentForLegacyType($property, $type)
-            : null;
-
-        try {
-            $document = DB::transaction(
-                function () use (
-                    $property,
-                    $file,
-                    $type,
-                    $title,
-                    $upload,
-                    $previousDocument
-                ): Document {
-                    if ($previousDocument instanceof Document) {
-                        $property->documents()->detach($previousDocument->id);
-                    }
-
-                    $document = Document::query()->create([
-                        'name' => $title,
-                        'original_filename' => $file->getClientOriginalName(),
-                        'mime_type' => $file->getMimeType() ?: 'application/pdf',
-                        'page_count' => null,
-                    ]);
-
-                    foreach ($upload['variants'] as $variant => $variantData) {
-                        $document->variants()->create([
-                            'variant' => $variant,
-                            'storage_key' => $variantData['storage_key'],
-                            'mime_type' => $variantData['mime_type'],
-                            'file_size' => $variantData['file_size'],
-                        ]);
-                    }
-
-                    $property->documents()->attach($document->id, [
-                        'type' => $type,
-                        'title' => $title,
-                        'sort_order' => $this->sortOrder($property, $type),
-                    ]);
-
-                    return $this->freshPropertyDocument($property, $document);
-                }
-            );
-        } catch (Throwable $exception) {
-            $this->deleteStorageSafely(
-                $this->uploadedStorageKeys($upload)
-            );
-
-            throw $exception;
-        }
-
-        if ($previousDocument instanceof Document) {
-            $this->deleteDocumentIfUnused($previousDocument);
-        }
-
-        return $document;
+        return $this->saveFile($property, $validated, $validated['type'] ?? null);
     }
 
     public function update(Property $property, Document $document, array $validated): Document
     {
-        $this->ensureDocumentBelongsToProperty(
-            $property,
-            $document
-        );
+        $current = $this->freshPropertyDocument($property, $document);
+        $type = $validated['type'] ?? $this->legacyType($current);
 
-        $propertyDocument = $this->freshPropertyDocument($property, $document);
-        $type = $validated['type'] ?? $this->legacyType($propertyDocument);
+        if (isset($validated['file'])) {
+            return $this->saveFile($property, $validated, $type, $current);
+        }
 
-        if (!isset($validated['file'])) {
-            $title = $this->resolveTitleWithoutFile(
-                $type,
-                $validated['title'] ?? null,
-                $propertyDocument
-            );
+        $title = $this->resolveTitle($type, $validated['title'] ?? null, $current->name);
 
-            DB::transaction(function () use ($property, $document, $type, $title): void {
-                $document->fill([
-                    'name' => $title,
-                ])->save();
+        DB::transaction(function () use ($property, $current, $type, $title): void {
+            $changes = ['title' => $title];
 
-                $property->documents()->updateExistingPivot($document->id, [
-                    'type' => $type,
-                    'title' => $title,
-                    'sort_order' => $this->sortOrder($property, $type),
-                ]);
-            });
+            if ($type !== $this->legacyType($current)) {
+                $changes['type'] = $type;
+                $changes['sort_order'] = $this->sortOrder($property, $type);
+            }
+
+            $property->documents()->updateExistingPivot($current->id, $changes);
+
+            // Other properties may rely on the shared document's original name.
+            if (! $current->properties()->withTrashed()->whereKeyNot($property->id)->exists()) {
+                $current->update(['name' => $title]);
+            }
+        });
+
+        return $this->freshPropertyDocument($property, $current);
+    }
+
+    private function saveFile(
+        Property $property,
+        array $validated,
+        ?string $type,
+        ?Document $previous = null
+    ): Document {
+        /** @var UploadedFile $file */
+        $file = $validated['file'];
+        $fallback = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME) ?: 'Dokument';
+        $title = $this->resolveTitle($type, $validated['title'] ?? null, $fallback);
+
+        return DB::transaction(function () use ($property, $previous, $file, $type, $title): Document {
+            $upload = $this->storageService->upload($file, (int) $property->id, $type);
+
+            if ($previous === null && $type !== null) {
+                $previous = $this->documentForLegacyType($property, $type);
+            }
+
+            $order = $previous && $type === $this->legacyType($previous)
+                ? $previous->pivot->sort_order
+                : $this->sortOrder($property, $type);
+
+            if ($previous !== null) {
+                $this->storageService->delete($this->detach($property, [$previous->id]));
+            }
+
+            $document = Document::query()->create([
+                'name' => $title,
+                'original_filename' => $file->getClientOriginalName(),
+                'mime_type' => $file->getMimeType() ?: 'application/pdf',
+            ]);
+
+            foreach ($upload['variants'] as $variant => $data) {
+                $document->variants()->create(['variant' => $variant, ...$data]);
+            }
+
+            $property->documents()->attach($document->id, [
+                'type' => $type,
+                'title' => $title,
+                'sort_order' => $order,
+            ]);
 
             return $this->freshPropertyDocument($property, $document);
-        }
-
-        $file = $validated['file'];
-        $title = $this->resolveTitle($type, $validated['title'] ?? null, $file);
-
-        $upload = $this->storageService->upload(
-            $file,
-            (int) $property->id,
-            $type
-        );
-
-        try {
-            $replacement = DB::transaction(
-                function () use (
-                    $property,
-                    $document,
-                    $file,
-                    $type,
-                    $title,
-                    $upload
-                ): Document {
-                    $property->documents()->detach($document->id);
-
-                    $replacement = Document::query()->create([
-                        'name' => $title,
-                        'original_filename' => $file->getClientOriginalName(),
-                        'mime_type' => $file->getMimeType() ?: 'application/pdf',
-                        'page_count' => null,
-                    ]);
-
-                    foreach ($upload['variants'] as $variant => $variantData) {
-                        $replacement->variants()->create([
-                            'variant' => $variant,
-                            'storage_key' => $variantData['storage_key'],
-                            'mime_type' => $variantData['mime_type'],
-                            'file_size' => $variantData['file_size'],
-                        ]);
-                    }
-
-                    $property->documents()->attach($replacement->id, [
-                        'type' => $type,
-                        'title' => $title,
-                        'sort_order' => $this->sortOrder($property, $type),
-                    ]);
-
-                    return $this->freshPropertyDocument($property, $replacement);
-                }
-            );
-        } catch (Throwable $exception) {
-            $this->deleteStorageSafely(
-                $this->uploadedStorageKeys($upload)
-            );
-
-            throw $exception;
-        }
-
-        $this->deleteDocumentIfUnused($document);
-
-        return $replacement;
+        });
     }
 
     public function delete(Property $property, Document $document): void
     {
-        $this->ensureDocumentBelongsToProperty(
-            $property,
-            $document
-        );
-
-        DB::transaction(
-            function () use ($property, $document): void {
-                $document = Document::query()->lockForUpdate()->findOrFail($document->id);
-
-                $property->documents()->detach($document->id);
-                $this->deleteDocumentIfUnused($document);
-            }
-        );
+        DB::transaction(function () use ($property, $document): void {
+            $this->storageService->delete($this->detach($property, [$document->id]));
+        });
     }
 
-    private function ensureDocumentBelongsToProperty(Property $property, Document $document): void
+    /** @return list<string> Unshared files owned by the property being purged. */
+    public function detachAll(Property $property): array
     {
-        if ($document->properties()->whereKey($property->id)->exists()) {
-            return;
-        }
-
-        throw (new ModelNotFoundException())
-            ->setModel(
-                Document::class,
-                [$document->id]
-            );
+        return $this->detach($property, $property->documents()->pluck('documents.id')->all());
     }
 
     /**
-     * @param  array<int, string>  $storageKeys
+     * @param list<int> $documentIds
+     * @return list<string>
      */
-    private function deleteStorageSafely(array $storageKeys): void
+    private function detach(Property $property, array $documentIds): array
     {
-        foreach (array_unique($storageKeys) as $storageKey) {
-            try {
-                $this->storageService->delete(
-                    $storageKey
-                );
-            } catch (Throwable $exception) {
-                report($exception);
-            }
+        if ($documentIds === []) {
+            return [];
         }
+
+        // Lock shared documents in a consistent order before checking their remaining owners.
+        Document::query()->whereKey($documentIds)->orderBy('id')->lockForUpdate()->get(['id']);
+
+        if ($property->documents()->detach($documentIds) !== count($documentIds)) {
+            abort(404);
+        }
+
+        $unused = Document::query()
+            ->whereKey($documentIds)
+            ->whereDoesntHave('properties', fn ($query) => $query->withTrashed())
+            ->pluck('id');
+
+        if ($unused->isEmpty()) {
+            return [];
+        }
+
+        $keys = DocumentVariant::query()->whereIn('document_id', $unused)->pluck('storage_key')->all();
+        Document::query()->whereKey($unused)->delete();
+
+        return $keys;
     }
 
-    private function resolveTitle(?string $type, mixed $title, UploadedFile $file): string
+    private function resolveTitle(?string $type, ?string $title, string $fallback): string
     {
-        if (is_string($title) && trim($title) !== '') {
+        if ($title !== null && trim($title) !== '') {
             return trim($title);
         }
 
@@ -238,21 +154,7 @@ final class DocumentService
             Document::TYPE_BID_FORM => 'Anbudsblankett',
             Document::TYPE_PROSPECT => 'Prospekt',
             Document::TYPE_PROPERTY_MAP => 'Fastighetskarta',
-            default => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME) ?: 'Dokument',
-        };
-    }
-
-    private function resolveTitleWithoutFile(?string $type, mixed $title, Document $document): string
-    {
-        if (is_string($title) && trim($title) !== '') {
-            return trim($title);
-        }
-
-        return match ($type) {
-            Document::TYPE_BID_FORM => 'Anbudsblankett',
-            Document::TYPE_PROSPECT => 'Prospekt',
-            Document::TYPE_PROPERTY_MAP => 'Fastighetskarta',
-            default => $document->name,
+            default => $fallback,
         };
     }
 
@@ -260,7 +162,6 @@ final class DocumentService
     {
         $document = $property->documents()
             ->wherePivot('type', $type)
-            ->with('variants')
             ->first();
 
         return $document instanceof Document
@@ -270,50 +171,10 @@ final class DocumentService
 
     private function freshPropertyDocument(Property $property, Document $document): Document
     {
-        $fresh = $property->documents()
+        return $property->documents()
             ->whereKey($document->id)
             ->with('variants')
             ->firstOrFail();
-
-        return $fresh;
-    }
-
-    private function deleteDocumentIfUnused(Document $document): void
-    {
-        $document->loadMissing('variants');
-
-        if ($document->properties()->exists()) {
-            return;
-        }
-
-        $storageKeys = $document->variants
-            ->pluck('storage_key')
-            ->filter(
-                static fn (mixed $value): bool =>
-                is_string($value) && $value !== ''
-            )
-            ->values()
-            ->all();
-
-        foreach ($storageKeys as $storageKey) {
-            $this->storageService->delete($storageKey);
-        }
-
-        $document->delete();
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function uploadedStorageKeys(array $upload): array
-    {
-        return array_values(array_filter(
-            array_map(
-                static fn (array $variant): mixed => $variant['storage_key'] ?? null,
-                $upload['variants'] ?? []
-            ),
-            static fn (mixed $value): bool => is_string($value) && $value !== ''
-        ));
     }
 
     private function legacyType(Document $document): ?string

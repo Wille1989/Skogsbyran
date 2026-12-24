@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Modules\Activity\Enums\EventType;
 use App\Modules\Image\Models\Image;
+use App\Modules\Image\Models\ImageVariant;
 use App\Modules\Property\Models\Property;
 
 use Illuminate\Database\Eloquent\Collection;
@@ -27,6 +28,8 @@ final class ImageService
     {
         return DB::transaction(
             function () use ($property, $validated): Collection {
+                $createdIds = [];
+
                 foreach ($validated['images'] as $imageData) {
                     $file = $imageData['file'];
 
@@ -36,7 +39,7 @@ final class ImageService
                         );
                     }
 
-                    $urls = $this->storageService->upload(
+                    $upload = $this->storageService->upload(
                         $file,
                         (int) $property->id
                     );
@@ -55,6 +58,8 @@ final class ImageService
                         'is_primary' => (bool) $imageData['isPrimary'],
                     ]);
 
+                    $createdIds[] = $image->id;
+
                     $image->metadata()->create([
                         'caption' => $details['caption'],
                         'alt_text' => $details['altText'],
@@ -67,15 +72,8 @@ final class ImageService
                         'gamma' => (float) $adjustments['gamma'],
                     ]);
 
-                    foreach ($urls['variants'] as $variant => $variantData) {
-                        $image->variants()->create([
-                            'variant' => $variant,
-                            'storage_key' => $variantData['storage_key'],
-                            'width' => $variantData['width'],
-                            'height' => $variantData['height'],
-                            'file_size' => $variantData['file_size'],
-                            'mime_type' => $variantData['mime_type'],
-                        ]);
+                    foreach ($upload['variants'] as $variant => $data) {
+                        $image->variants()->create(['variant' => $variant, ...$data]);
                     }
                 }
 
@@ -87,6 +85,7 @@ final class ImageService
 
                 return $property
                     ->images()
+                    ->whereKey($createdIds)
                     ->with(['metadata', 'adjustment', 'variants'])
                     ->get();
             }
@@ -99,11 +98,16 @@ final class ImageService
             function () use ($property, $validated): Collection {
                 $patches = $validated['images'];
 
-                $imageIds = array_map(
-                    static fn (array $patch): int =>
-                        (int) $patch['imageId'],
-                    $patches
+                $imageIds = array_column($patches, 'imageId');
+
+                // Clear the old primary first, regardless of patch order, to satisfy the unique index.
+                $primaryPatch = collect($patches)->last(
+                    static fn (array $patch): bool => (bool) ($patch['isPrimary'] ?? false)
                 );
+
+                if ($primaryPatch !== null) {
+                    $property->images()->where('is_primary', true)->update(['is_primary' => false]);
+                }
 
                 $images = Image::query()
                     ->where('property_id', $property->id)
@@ -129,8 +133,8 @@ final class ImageService
                     }
 
                     if (array_key_exists('isPrimary', $patch)) {
-                        $imageUpdates['is_primary'] =
-                            (bool) $patch['isPrimary'];
+                        $imageUpdates['is_primary'] = (bool) $patch['isPrimary']
+                            && (int) $primaryPatch['imageId'] === $imageId;
                     }
 
                     if (isset($patch['details'])) {
@@ -147,44 +151,11 @@ final class ImageService
                         }
                     }
 
-                    if (isset($patch['adjustments'])) {
-                        $adjustments = $patch['adjustments'];
+                    $adjustments = $patch['adjustments'] ?? [];
 
-                        if (
-                            array_key_exists(
-                                'brightness',
-                                $adjustments
-                            )
-                        ) {
-                            $adjustmentUpdates['brightness'] =
-                                (float) $adjustments['brightness'];
-                        }
-
-                        if (
-                            array_key_exists(
-                                'saturation',
-                                $adjustments
-                            )
-                        ) {
-                            $adjustmentUpdates['saturation'] =
-                                (float) $adjustments['saturation'];
-                        }
-
-                        if (
-                            array_key_exists(
-                                'contrast',
-                                $adjustments
-                            )
-                        ) {
-                            $adjustmentUpdates['contrast'] =
-                                (float) $adjustments['contrast'];
-                        }
-
-                        if (
-                            array_key_exists('gamma', $adjustments)
-                        ) {
-                            $adjustmentUpdates['gamma'] =
-                                (float) $adjustments['gamma'];
+                    foreach (['brightness', 'saturation', 'contrast', 'gamma'] as $field) {
+                        if (array_key_exists($field, $adjustments)) {
+                            $adjustmentUpdates[$field] = (float) $adjustments[$field];
                         }
                     }
 
@@ -222,72 +193,26 @@ final class ImageService
 
     public function delete(Property $property, array $validated): void
     {
-        DB::transaction(
-            function () use ($property, $validated): void {
-                $images = Image::query()
-                    ->where('property_id', $property->id)
-                    ->whereIn('id', $validated['imageIds'])
-                    ->get();
+        DB::transaction(function () use ($property, $validated): void {
+            $images = $property->images()->whereKey($validated['imageIds']);
+            $keys = ImageVariant::query()
+                ->whereIn('image_id', $images->pluck('id'))
+                ->pluck('storage_key')
+                ->all();
 
-                foreach ($images as $image) {
-                    $storageKeys = $image->variants()
-                        ->pluck('storage_key')
-                        ->filter(
-                            static fn (mixed $value): bool =>
-                            is_string($value) && $value !== ''
-                        )
-                        ->values()
-                        ->all();
+            $this->storageService->delete($keys);
+            $images->delete();
 
-                    if ($storageKeys !== []) {
-                        $this->storageService->delete(
-                            $storageKeys
-                        );
-                    }
-
-                    $image->delete();
-                }
-
-                $this->ensureSinglePrimaryImage($property);
-            }
-        );
+            $this->ensureSinglePrimaryImage($property);
+        });
     }
 
     private function ensureSinglePrimaryImage(Property $property): void
     {
-        $images = Image::query()
-            ->where('property_id', $property->id)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
-
-        if ($images->isEmpty()) {
+        if ($property->images()->where('is_primary', true)->exists()) {
             return;
         }
 
-        $primary = $images->firstWhere(
-            'is_primary',
-            true
-        );
-
-        if (!$primary instanceof Image) {
-            $primary = $images->first();
-
-            if (!$primary instanceof Image) {
-                return;
-            }
-
-            $primary->forceFill([
-                'is_primary' => true,
-            ])->save();
-        }
-
-        Image::query()
-            ->where('property_id', $property->id)
-            ->whereKeyNot($primary->id)
-            ->where('is_primary', true)
-            ->update([
-                'is_primary' => false,
-            ]);
+        $property->images()->orderBy('id')->first()?->update(['is_primary' => true]);
     }
 }

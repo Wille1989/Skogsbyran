@@ -11,7 +11,6 @@ use Illuminate\Validation\Rules\ArrayRule;
 final class UpdateSiteTextsRequest extends FormRequest
 {
     private const LIMITS = [
-        'homeEyebrow' => 60,
         'homeTitle' => 80,
         'homeIntro' => 240,
         'accountingTitle' => 60,

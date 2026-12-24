@@ -10,6 +10,7 @@ import {
     IconChevronRight,
 } from '@tabler/icons-react';
 
+import { imageFilter } from '@/modules/image/helpers/imageFilter';
 import { useAdminPropertiesQuery } from '@/modules/property/hooks/queries';
 import { listingStatusLabels, locationLabel } from '@/modules/property/helpers/propertyListing';
 
@@ -77,7 +78,12 @@ export function PropertyOverview() {
                                             >
                                                 {property.primaryImage ? (
                                                     <img
-                                                        src={property.primaryImage.urls.large}
+                                                        src={
+                                                            property.primaryImage.urls.thumbnail ||
+                                                            property.primaryImage.urls.medium ||
+                                                            property.primaryImage.urls.large
+                                                        }
+                                                        style={{ filter: imageFilter(property.primaryImage.adjustments) }}
                                                         alt=""
                                                         loading="lazy"
                                                     />

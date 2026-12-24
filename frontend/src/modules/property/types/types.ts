@@ -25,7 +25,8 @@ export type ResponseGetProperties = {
 };
 
 export type PropertyListingImage = Pick<ImageFile, 'imageId'> & {
-    urls: Pick<ImageFile['urls'], 'large'> & Partial<Pick<ImageFile['urls'], 'medium'>>;
+    adjustments?: ImageFile['adjustments'];
+    urls: Pick<ImageFile['urls'], 'large'> & Partial<Pick<ImageFile['urls'], 'medium' | 'thumbnail'>>;
 };
 
 export type PropertyListingItem = {

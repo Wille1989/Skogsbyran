@@ -7,7 +7,6 @@ function field(section: Section, label: string, limit: number, initial: string) 
 }
 
 export const siteFields = {
-    homeEyebrow: field('Startsida', 'Liten rubrik på bilden', 60, 'Skogsbyrån i Jönköping'),
     homeTitle: field('Startsida', 'Huvudrubrik', 80, 'Redovisning och fastigheter'),
 
     homeIntro: field(

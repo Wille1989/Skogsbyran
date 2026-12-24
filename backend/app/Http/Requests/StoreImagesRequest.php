@@ -8,11 +8,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class StoreImagesRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     protected function prepareForValidation(): void
     {
         $images = $this->input('images', []);
@@ -26,7 +21,7 @@ final class StoreImagesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'images' => ['required', 'array', 'min:1'],
+            'images' => ['required', 'array', 'min:1', 'max:50'],
             ...ImageValidation::uploadRules(),
         ];
     }

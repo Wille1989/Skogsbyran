@@ -31,11 +31,11 @@ final class PropertyPresenter
      * @param  Collection<int, Property>  $properties
      * @return array<string, array<int, array<string, mixed>>>
      */
-    public function collectionWrapped(Collection $properties): array
+    public function collectionWrapped(Collection $properties, bool $includeSchedules = false): array
     {
         return [
             'properties' => $properties
-                ->map(fn (Property $property): array => $this->listingProperty($property))
+                ->map(fn (Property $property): array => $this->listingProperty($property, $includeSchedules))
                 ->values()
                 ->all(),
         ];
@@ -44,24 +44,13 @@ final class PropertyPresenter
     /**
      * @return array<string, mixed>
      */
-    private function listingProperty(Property $property): array
+    private function listingProperty(Property $property, bool $includeSchedules): array
     {
         $primaryImage = $property->primaryImage;
 
         return [
             'propertyId' => (string) $property->id,
-            'details' => [
-                'title' => $property->title,
-                'caption' => $property->caption ?? '',
-                'price' => (string) ($property->price_whole_units ?? $property->price ?? ''),
-                'size' => (string) ($property->size_hectares ?? $property->size ?? ''),
-                'slug' => $property->slug ?? '',
-                'listingStatus' => $property->listing_status->value,
-                'isVisible' => $property->is_visible ?? true,
-                'publishAt' => $property->publish_at?->utc()->format('Y-m-d\TH:i:s.v\Z'),
-                'scheduledListingStatus' => $property->scheduled_listing_status?->value,
-                'scheduledStatusAt' => $property->scheduled_status_at?->utc()->format('Y-m-d\TH:i:s.v\Z'),
-            ],
+            'details' => $this->details($property, $includeSchedules),
             'primaryImage' => $primaryImage instanceof Image
                 ? $this->listingImage($primaryImage)
                 : null,
@@ -74,17 +63,17 @@ final class PropertyPresenter
     /**
      * @return array<string, array<string, mixed>>
      */
-    public function wrapped(Property $property): array
+    public function wrapped(Property $property, bool $includeSchedules = false): array
     {
         return [
-            'property' => $this->property($property),
+            'property' => $this->property($property, $includeSchedules),
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    public function property(Property $property): array
+    public function property(Property $property, bool $includeSchedules = false): array
     {
         $property->loadMissing([
             'areas.location',
@@ -98,18 +87,7 @@ final class PropertyPresenter
 
         return [
             'propertyId' => (string) $property->id,
-            'details' => [
-                'title' => $property->title,
-                'caption' => $property->caption ?? '',
-                'price' => (string) ($property->price_whole_units ?? $property->price ?? ''),
-                'size' => (string) ($property->size_hectares ?? $property->size ?? ''),
-                'slug' => $property->slug ?? '',
-                'listingStatus' => $property->listing_status->value,
-                'isVisible' => $property->is_visible ?? true,
-                'publishAt' => $property->publish_at?->utc()->format('Y-m-d\TH:i:s.v\Z'),
-                'scheduledListingStatus' => $property->scheduled_listing_status?->value,
-                'scheduledStatusAt' => $property->scheduled_status_at?->utc()->format('Y-m-d\TH:i:s.v\Z'),
-            ],
+            'details' => $this->details($property, $includeSchedules),
             'images' => $property->images
                 ->map(fn (Image $image): array => $this->image($image))
                 ->values()
@@ -125,6 +103,29 @@ final class PropertyPresenter
             'location' => $property->location
                 ? $this->location($property->location)
                 : null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function details(Property $property, bool $includeSchedules): array
+    {
+        $price = $property->price_whole_units;
+
+        if ($price === null && $property->price !== null) {
+            $price = round((float) $property->price);
+        }
+
+        return [
+            'title' => $property->title,
+            'caption' => $property->caption ?? '',
+            'price' => (string) ($price ?? ''),
+            'size' => (string) ($property->size_hectares ?? $property->size ?? ''),
+            'slug' => $property->slug ?? '',
+            'listingStatus' => $property->listing_status->value,
+            'isVisible' => $property->is_visible ?? true,
+            'publishAt' => $includeSchedules ? $property->publish_at?->utc()->format('Y-m-d\TH:i:s.v\Z') : null,
+            'scheduledListingStatus' => $includeSchedules ? $property->scheduled_listing_status?->value : null,
+            'scheduledStatusAt' => $includeSchedules ? $property->scheduled_status_at?->utc()->format('Y-m-d\TH:i:s.v\Z') : null,
         ];
     }
 
@@ -184,6 +185,25 @@ final class PropertyPresenter
         $image->loadMissing(['metadata', 'adjustment', 'variants']);
 
         $metadata = $image->metadata;
+
+        return [
+            ...$this->listingImage($image),
+            'position' => $image->sort_order,
+            'isPrimary' => $image->is_primary,
+            'details' => [
+                'caption' => $metadata?->caption ?? '',
+                'altText' => $metadata?->alt_text ?? '',
+            ],
+            'createdAt' => $image->created_at?->toISOString(),
+            'updatedAt' => $image->updated_at?->toISOString(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function listingImage(Image $image): array
+    {
         $adjustment = $image->adjustment;
         $urls = $this->imageVariantUrls($image);
 
@@ -199,36 +219,11 @@ final class PropertyPresenter
                 'medium' => $urls[ImageVariantName::Medium->value] ?? $fallbackUrl,
                 'large' => $urls[ImageVariantName::Large->value] ?? $fallbackUrl,
             ],
-            'position' => $image->sort_order,
-            'isPrimary' => $image->is_primary,
-            'details' => [
-                'caption' => $metadata?->caption ?? '',
-                'altText' => $metadata?->alt_text ?? '',
-            ],
             'adjustments' => [
                 'brightness' => $adjustment?->brightness ?? 1,
                 'saturation' => $adjustment?->saturation ?? 1,
                 'contrast' => $adjustment?->contrast ?? 1,
                 'gamma' => $adjustment?->gamma ?? 1,
-            ],
-            'createdAt' => $image->created_at?->toISOString(),
-            'updatedAt' => $image->updated_at?->toISOString(),
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function listingImage(Image $image): array
-    {
-        $urls = $this->imageVariantUrls($image);
-
-        return [
-            'imageId' => (string) $image->id,
-            'urls' => [
-
-                'medium' => $urls[ImageVariantName::Medium->value] ?? $urls[ImageVariantName::Large->value],
-                'large' => $urls[ImageVariantName::Large->value],
             ],
         ];
     }

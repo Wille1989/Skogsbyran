@@ -7,6 +7,8 @@ import Navbar from './Navbar';
 
 import { IconArrowLeft } from '@tabler/icons-react';
 
+import { mayHaveSession } from '@/shared/api/apiFetch';
+import { baseURL } from '@/shared/config/baseURL';
 import { useCurrentUserQuery } from '@/modules/auth/hooks/auth.hooks.ts';
 
 import { Link, matchPath, Navigate, useLocation } from 'react-router-dom';
@@ -21,7 +23,7 @@ function contactPageFor(pathname: string): ContactPage | undefined {
 }
 
 function Layout({ children }: { children: React.ReactNode }) {
-    const { data: currentUser } = useCurrentUserQuery();
+    const { data: currentUser } = useCurrentUserQuery(mayHaveSession(baseURL));
     const { pathname: path, hash, key } = useLocation();
 
     const pathname = path.replace(/\/+$/, '') || '/';
@@ -31,8 +33,14 @@ function Layout({ children }: { children: React.ReactNode }) {
     const anchorVisit = hash ? key : null;
 
     useLayoutEffect(() => {
-        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-        else window.scrollTo({ top: 0, behavior: 'instant' });
+        if (hash) {
+            const target = document.getElementById(hash.slice(1));
+
+            target?.focus({ preventScroll: true });
+            target?.scrollIntoView();
+        } else {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
     }, [pathname, hash, anchorVisit]);
 
     const page = contactPageFor(pathname);

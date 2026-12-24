@@ -13,7 +13,12 @@ export function HomePage() {
         <>
             <HomeIntro />
 
-            <section id="om-skogsbyran" className="home-about" aria-labelledby="home-about-title">
+            <section
+                id="om-skogsbyran"
+                tabIndex={-1}
+                className="home-about"
+                aria-labelledby="home-about-title"
+            >
                 <div className="home-about-inner">
                     <div className="home-about-copy">
                         <p className="home-about-eyebrow">Om Skogsbyrån</p>

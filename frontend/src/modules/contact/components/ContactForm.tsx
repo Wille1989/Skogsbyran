@@ -17,7 +17,7 @@ export function ContactForm({ formId }: { formId: ContactFormId }) {
         reset,
         setError,
         watch,
-        formState: { errors, isSubmitting },
+        formState: { errors, isReady, isSubmitting },
     } = useForm<ContactValues>({
         defaultValues: { name: '', email: '', phone: '', message: '', website: '' },
     });
@@ -78,8 +78,9 @@ export function ContactForm({ formId }: { formId: ContactFormId }) {
         <form
             id={formId}
             className="form contact-form"
+            method="post"
             noValidate
-            aria-busy={isSubmitting}
+            aria-busy={!isReady || isSubmitting}
             onChange={() => setFeedback(null)}
             onSubmit={handleSubmit(submit)}
         >
@@ -88,6 +89,7 @@ export function ContactForm({ formId }: { formId: ContactFormId }) {
 
                 <input
                     maxLength={120}
+                    disabled={!isReady}
                     readOnly={isSubmitting}
                     id={`${formId}-name`}
                     autoComplete="name"
@@ -113,6 +115,7 @@ export function ContactForm({ formId }: { formId: ContactFormId }) {
 
                 <input
                     maxLength={254}
+                    disabled={!isReady}
                     readOnly={isSubmitting}
                     id={`${formId}-email`}
                     type="email"
@@ -151,6 +154,7 @@ export function ContactForm({ formId }: { formId: ContactFormId }) {
 
                 <input
                     maxLength={50}
+                    disabled={!isReady}
                     readOnly={isSubmitting}
                     id={`${formId}-phone`}
                     type="tel"
@@ -192,6 +196,7 @@ export function ContactForm({ formId }: { formId: ContactFormId }) {
                     rows={4}
                     maxLength={5000}
                     required
+                    disabled={!isReady}
                     readOnly={isSubmitting}
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={
@@ -226,7 +231,13 @@ export function ContactForm({ formId }: { formId: ContactFormId }) {
 
             <div className="contact-honeypot" aria-hidden="true">
                 <label htmlFor={`${formId}-website`}>Lämna detta fält tomt</label>
-                <input id={`${formId}-website`} tabIndex={-1} autoComplete="off" {...register('website')} />
+                <input
+                    id={`${formId}-website`}
+                    disabled={!isReady}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    {...register('website')}
+                />
             </div>
 
             <p className="contact-privacy">
@@ -238,8 +249,8 @@ export function ContactForm({ formId }: { formId: ContactFormId }) {
             </p>
 
             <div className="form-actions">
-                <button type="submit" className="form-submit" disabled={isSubmitting}>
-                    {isSubmitting ? 'Skickar…' : 'Skicka meddelande'}
+                <button type="submit" className="form-submit" disabled={!isReady || isSubmitting}>
+                    {!isReady ? 'Formuläret laddas…' : isSubmitting ? 'Skickar…' : 'Skicka meddelande'}
                 </button>
             </div>
 

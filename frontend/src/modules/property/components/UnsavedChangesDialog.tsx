@@ -31,7 +31,7 @@ export function UnsavedChangesDialog({
     mapDirty: boolean;
     imageDirty: boolean;
     documentDirty: boolean;
-    disabled: boolean;
+    disabled?: boolean;
 }) {
     const [savingDraft, setSavingDraft] = useState(false);
 

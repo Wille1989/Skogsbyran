@@ -1,15 +1,17 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { patchDetails } from '../details/api/api';
 
 import { uploadDocument } from '@/modules/document/api/api';
-import { uploadImages } from '@/modules/image/api/api';
 
 import { create, getById } from '../api/api';
+import { propertyQueryKeys } from '../api/queryKeys';
 import type { CreatePropertyInput, ResponseGetProperty } from '../types/types';
-import { runSaveSteps, type SaveStep } from '../services/saveProgress';
+import { addImageUpload, runSaveSteps, type SaveStep } from '../services/saveProgress';
 
 export function useCreatePropertyMutation() {
+    const queryClient = useQueryClient();
+
     return useMutation({
         retry: false,
 
@@ -47,21 +49,7 @@ export function useCreatePropertyMutation() {
                 return propertyId;
             };
 
-            if (input.images.length)
-                steps.push({
-                    phase: 'images',
-                    title: 'Laddar upp bilder',
-                    weight: 75,
-
-                    run: (report, acknowledge) =>
-                        uploadImages({
-                            propertyId: id(),
-                            images: input.images,
-                            onProgress: (progress) =>
-                                report(progress.fraction, progress.detail, progress.title),
-                            onBatchSaved: acknowledge,
-                        }),
-                });
+            addImageUpload(steps, input.images, id);
 
             for (const [index, document] of input.documents.entries())
                 steps.push({
@@ -106,5 +94,7 @@ export function useCreatePropertyMutation() {
 
             return result!;
         },
+
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: propertyQueryKeys.all }),
     });
 }

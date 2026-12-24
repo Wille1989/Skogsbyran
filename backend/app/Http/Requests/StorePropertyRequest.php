@@ -7,17 +7,11 @@ namespace App\Http\Requests;
 use App\Modules\Property\Enums\ListingStatus;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Validator;
 
 final class StorePropertyRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /** @return list<\Closure(Validator): void> */
     public function after(): array
     {
@@ -26,9 +20,13 @@ final class StorePropertyRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $details = MultipartInput::decodeArray($this->input('details'));
+        $details = PropertyDetailsValidation::normalize(MultipartInput::decodeArray($this->input('details')));
+        $details += [
+            'listing_status' => ListingStatus::Available->value,
+            'is_visible' => true,
+        ];
+
         $areas = MultipartInput::decodeArray($this->input('areas'));
-        $details = $this->normalizeDetails($details);
         $location = $this->has('location') ? MultipartInput::decodeArray($this->input('location')) : null;
 
         if ($location !== null) {
@@ -63,58 +61,11 @@ final class StorePropertyRequest extends FormRequest
         }
 
         return [
-            ...PublicationValidation::rules('details.'),
+            ...PropertyDetailsValidation::rules('details.'),
             ...$locationRules,
             'location' => ['nullable', 'array'],
-            'details' => [
-                'required',
-                'array',
-            ],
-
-            'details.title' => [
-                'required',
-                'string',
-            ],
-
-            'details.caption' => [
-                'required',
-                'string',
-                'max:700',
-            ],
-
-            'details.price' => [
-                'required',
-                'string',
-            ],
-
-            'details.price_whole_units' => [
-                'nullable',
-                'integer',
-                'min:0',
-            ],
-
-            'details.size' => [
-                'required',
-                'string',
-            ],
-
-            'details.size_hectares' => [
-                'nullable',
-                'numeric',
-                'min:0',
-            ],
-
-            'details.listing_status' => [
-                'required',
-                Rule::enum(ListingStatus::class),
-            ],
-
-            'details.is_visible' => [
-                'required',
-                'boolean',
-            ],
-
-            'images' => ['present', 'array'],
+            'details' => ['required', 'array'],
+            'images' => ['present', 'array', 'max:50'],
             ...ImageValidation::uploadRules(),
 
             'areas' => ['present', 'array'],
@@ -122,73 +73,5 @@ final class StorePropertyRequest extends FormRequest
             'areas.*.polygon' => ['required', 'array', 'min:3'],
             ...AreaRequest::coordinateRules('areas.*.'),
         ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $details
-     * @return array<string, mixed>
-     */
-    private function normalizeDetails(array $details): array
-    {
-        $details['listing_status'] = $details['listing_status']
-            ?? $details['listingStatus']
-            ?? ListingStatus::Available->value;
-
-        $details['is_visible'] = $details['is_visible']
-            ?? $details['isVisible']
-            ?? true;
-
-        $details['price_whole_units'] = $details['price_whole_units']
-            ?? $this->wholeCurrencyUnits($details['price'] ?? null);
-
-        $details['size_hectares'] = $details['size_hectares']
-            ?? $this->decimalString($details['size'] ?? null);
-
-        foreach ([
-            'publishAt' => 'publish_at',
-            'scheduledListingStatus' => 'scheduled_listing_status',
-            'scheduledStatusAt' => 'scheduled_status_at'
-        ] as $client => $column) {
-            if (array_key_exists($client, $details)) {
-                $details[$column] = $details[$client];
-
-                unset($details[$client]);
-            }
-        }
-
-        return $details;
-    }
-
-    private function wholeCurrencyUnits(mixed $value): ?int
-    {
-        if (! is_scalar($value)) {
-            return null;
-        }
-
-        $normalized = preg_replace('/[^\d]/', '', (string) $value);
-
-        if ($normalized === null || $normalized === '') {
-            return null;
-        }
-
-        return (int) $normalized;
-    }
-
-    private function decimalString(mixed $value): ?string
-    {
-        if (! is_scalar($value)) {
-            return null;
-        }
-
-        $normalized = str_replace(',', '.', trim((string) $value));
-        $normalized = preg_replace('/\s+/', '', $normalized);
-
-        if ($normalized === null || $normalized === '') {
-            return null;
-        }
-
-        return is_numeric($normalized)
-            ? $normalized
-            : null;
     }
 }

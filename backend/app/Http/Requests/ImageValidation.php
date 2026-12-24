@@ -10,7 +10,14 @@ final class ImageValidation
     public static function uploadRules(): array
     {
         return [
-            'images.*.file' => ['required', 'file', 'image'],
+            'images.*.file' => [
+                'bail',
+                'required',
+                'file',
+                'max:20480',
+                'mimetypes:image/jpeg,image/png,image/webp',
+                'dimensions:max_width=6000,max_height=6000',
+            ],
             ...self::metadataRules(partial: false),
         ];
     }
@@ -19,15 +26,15 @@ final class ImageValidation
     public static function metadataRules(bool $partial): array
     {
         $field = $partial ? 'sometimes' : 'required';
-        $text = $partial ? 'sometimes' : 'present';
+        $text = [$partial ? 'sometimes' : 'present', 'nullable', 'string', 'max:255'];
         $adjustment = [$field, 'numeric', 'between:0,5'];
 
         return [
             'images.*.position' => [$field, 'integer', 'min:0'],
             'images.*.isPrimary' => [$field, 'boolean'],
             'images.*.details' => [$field, 'array'],
-            'images.*.details.caption' => [$text, 'string'],
-            'images.*.details.altText' => [$text, 'string'],
+            'images.*.details.caption' => $text,
+            'images.*.details.altText' => $text,
             'images.*.adjustments' => [$field, 'array'],
             'images.*.adjustments.brightness' => $adjustment,
             'images.*.adjustments.saturation' => $adjustment,

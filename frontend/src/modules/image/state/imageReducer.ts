@@ -1,6 +1,4 @@
-import { type ImageFile, type NewImageFile } from '../types/types';
-
-export type EditableImage = ImageFile | NewImageFile;
+import type { EditableImage, ImageFile, NewImageFile } from '../types/types';
 
 export type ImageAction =
     | {
@@ -25,7 +23,8 @@ export type ImageAction =
           index: number;
       }
     | {
-          type: 'CLEAR';
+          type: 'IMAGE_SAVED';
+          image: ImageFile;
       };
 
 function normalizeImages(images: EditableImage[]): EditableImage[] {
@@ -80,8 +79,12 @@ export function imageReducer(state: EditableImage[], action: ImageAction): Edita
                 isPrimary: index === action.index,
             }));
 
-        case 'CLEAR':
-            return [];
+        case 'IMAGE_SAVED':
+            return state.map((image) =>
+                'file' in image || image.imageId !== action.image.imageId
+                    ? image
+                    : { ...action.image, position: image.position, isPrimary: image.isPrimary }
+            );
 
         default:
             return state;

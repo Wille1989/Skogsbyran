@@ -11,11 +11,6 @@ use Illuminate\Validation\Rule;
 
 final class StoreDocumentRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     protected function prepareForValidation(): void
     {
         if ($this->file('document') !== null && $this->file('file') === null) {

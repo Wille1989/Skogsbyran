@@ -12,11 +12,6 @@ use Illuminate\Validation\Validator;
 
 final class UpdateDocumentRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     protected function prepareForValidation(): void
     {
         if ($this->file('document') !== null && $this->file('file') === null) {

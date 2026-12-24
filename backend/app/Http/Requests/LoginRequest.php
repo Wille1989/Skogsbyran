@@ -11,14 +11,6 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class LoginRequest extends FormRequest
 {
-    /**
-     * Allow guests to submit login requests.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     protected function prepareForValidation(): void
     {
         $email = $this->input('email');

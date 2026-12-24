@@ -30,6 +30,10 @@ const defaultValues: FormDetails = {
     scheduledStatusAt: null,
 };
 
+function needsPublicationDetails(values: FormDetails): boolean {
+    return values.isVisible || values.publishAt !== null;
+}
+
 export function DetailsForm({
     initialValues,
     onSubmit,
@@ -119,7 +123,7 @@ export function DetailsForm({
                             aria-invalid={errors.title ? 'true' : 'false'}
                             aria-describedby={errors.title ? 'details-title-error' : undefined}
                             {...register('title', {
-                                required: 'Skriv en titel för fastigheten.',
+                                validate: (value) => !!value.trim() || 'Skriv en titel för fastigheten.',
                                 maxLength: { value: 150, message: 'Titeln får vara högst 150 tecken.' },
                             })}
                         />
@@ -141,10 +145,21 @@ export function DetailsForm({
                             inputMode="numeric"
                             placeholder="Ex. 3 500 000"
                             {...register('price', {
-                                validate: (value) =>
-                                    !value ||
-                                    /^\d[\d\s]*$/.test(value.trim()) ||
-                                    'Pris: skriv hela kronor, till exempel 3 500 000. Använd inte bokstäver, minus eller decimaler.',
+                                validate: (value, values) => {
+                                    const price = value.replace(/\s/g, '');
+
+                                    if (!price) {
+                                        return (
+                                            !needsPublicationDetails(values) ||
+                                            'Ange priset innan du publicerar fastigheten.'
+                                        );
+                                    }
+
+                                    return (
+                                        /^\d{1,10}$/.test(price) ||
+                                        'Skriv priset i hela kronor, högst 9 999 999 999 kr.'
+                                    );
+                                },
                             })}
                         />
 
@@ -165,10 +180,21 @@ export function DetailsForm({
                             inputMode="decimal"
                             placeholder="Ex. 135"
                             {...register('size', {
-                                validate: (value) =>
-                                    !value ||
-                                    /^\d+(?:[,.]\d+)?$/.test(value.replace(/\s/g, '')) ||
-                                    'Areal: skriv antal hektar, till exempel 135 eller 12,5. Använd inte bokstäver eller minus.',
+                                validate: (value, values) => {
+                                    const size = value.replace(/\s/g, '');
+
+                                    if (!size) {
+                                        return (
+                                            !needsPublicationDetails(values) ||
+                                            'Ange arealen innan du publicerar fastigheten.'
+                                        );
+                                    }
+
+                                    return (
+                                        /^\d{1,6}(?:[,.]\d{1,4})?$/.test(size) ||
+                                        'Skriv arealen i hektar med högst sex heltalssiffror och fyra decimaler.'
+                                    );
+                                },
                             })}
                         />
 
@@ -188,6 +214,10 @@ export function DetailsForm({
                             maxLength={700}
                             placeholder="Beskriv fastigheten här"
                             {...register('caption', {
+                                validate: (value, values) =>
+                                    !needsPublicationDetails(values) ||
+                                    !!value.trim() ||
+                                    'Beskriv fastigheten innan du publicerar den.',
                                 maxLength: {
                                     value: 700,
                                     message: 'Beskrivningen får innehålla högst 700 tecken.',

@@ -17,21 +17,20 @@ adds the manifest, theme color and Apple icon.
 
 ## Cache and update behavior
 
-The build generates an exact allowlist of compiled `assets/` files and the five
-icon files. Installation caches these files without credentials. The cache name
-is a hash of the worker, compiled assets and icon contents. Only query-free,
+The build lists the entry script, its CSS and five icons. Installation caches
+these files without credentials. Lazy map and admin bundles load on demand.
+The cache name is a hash of the worker and the listed files. Only query-free,
 same-origin GET requests on this allowlist can use the cache. Requests carrying
 an Authorization header also bypass it. Cache misses use the network.
 
 HTML navigation, manifest requests, backend JSON, admin/property data, uploaded
-media, third-party resources and all mutations remain network-only. Static admin
-JavaScript is cached, but contains no fetched admin data. There is deliberately
-no offline HTML fallback; launching or refreshing requires a connection.
+media, third-party resources and all mutations bypass the worker cache.
+Launching or refreshing requires a connection.
 
-Registration runs once from `src/main.tsx`, only in production on secure origins.
-Failures do not prevent app startup. New workers wait for existing tabs/windows
-to close; there is no forced activation or reload prompt. Activation deletes only
-older `skogsbyran-static-` caches.
+Registration runs from `src/main.tsx` in standalone mode on secure production
+origins. New workers wait for existing windows to close. Activation removes
+older `skogsbyran-static-` caches. The previous browser-wide registration
+unregisters itself on update.
 
 ## Hosting and verification
 

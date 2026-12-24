@@ -71,6 +71,7 @@ html:has(.site-header) {
     font: 600 2.25rem/1 var(--heading-font);
     letter-spacing: -0.035em;
 }
+.site-brand > svg { transform: scale(1.32); }
 
 .site-brand small {
     display: block;
@@ -138,5 +139,30 @@ html:has(.site-header) {
         justify-content: space-around;
         font-size: 0.8125rem;
         gap: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+        .nav-contact {
+            background-image: linear-gradient(110deg, var(--forest-950) 28%, #4c7658 50%, var(--forest-950) 72%);
+            background-size: 360% 100%;
+            background-repeat: no-repeat;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration-color: var(--forest-950);
+            animation: nav-contact-wave 4.8s ease-in-out infinite;
+        }
+    }
+}
+
+@keyframes nav-contact-wave {
+    0% {
+        background-position: 100% 50%;
+    }
+
+    85%, 100% {
+        background-position: 0% 50%;
     }
 }

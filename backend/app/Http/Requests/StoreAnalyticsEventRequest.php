@@ -14,11 +14,6 @@ use Illuminate\Validation\Validator;
 
 final class StoreAnalyticsEventRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /** @return array<string, list<string|Enum|Exists>> */
     public function rules(): array
     {
@@ -29,7 +24,7 @@ final class StoreAnalyticsEventRequest extends FormRequest
                 'prohibited_if:event_type,visitor',
                 'nullable',
                 'integer',
-                Rule::exists('properties', 'id')->where('is_visible', true)
+                Rule::exists('properties', 'id')->withoutTrashed()->where('is_visible', true)
             ],
             // The image lookup is scoped to the submitted property.
             'image_id' => [

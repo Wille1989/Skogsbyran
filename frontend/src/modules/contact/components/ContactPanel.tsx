@@ -34,7 +34,12 @@ function ContactDetails() {
 
 export function ContactPanel({ page }: { page: ContactPage }) {
     return (
-        <section id="kontakt" className="inline-contact" aria-labelledby="inline-contact-title">
+        <section
+            id="kontakt"
+            tabIndex={-1}
+            className="inline-contact"
+            aria-labelledby="inline-contact-title"
+        >
             <div className="inline-contact-info">
                 <h2 id="inline-contact-title">Kontakta mig</h2>
 

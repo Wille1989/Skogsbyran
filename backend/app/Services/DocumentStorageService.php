@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Infrastructure\Storage\ObjectStorage;
+use App\Infrastructure\Storage\TransactionalStorage;
 use App\Modules\Document\Enums\DocumentVariantName;
 
 use Illuminate\Http\UploadedFile;
@@ -14,64 +15,36 @@ use RuntimeException;
 final class DocumentStorageService
 {
     public function __construct(
-        private readonly ObjectStorage $objectStorage
+        private readonly TransactionalStorage $storage
     ) {
     }
 
     public function upload(UploadedFile $file, int $propertyId, ?string $type): array
     {
-        $storageKey = $this->createStorageKey(
-            $file,
-            $propertyId,
-            $type
-        );
-
+        $storageKey = $this->createStorageKey($file, $propertyId, $type);
         $path = $file->getRealPath();
 
-        if (
-            !is_string($path)
-            || $path === ''
-        ) {
-            throw new RuntimeException(
-                'Document path is not readable.'
-            );
+        if ($path === false || $path === '') {
+            throw new RuntimeException('Document path is not readable.');
         }
 
-        $contents = file_get_contents($path);
-
-        if ($contents === false) {
-            throw new RuntimeException(
-                'Failed to read document.'
-            );
-        }
-
-        $contentType =
-            $file->getMimeType()
-            ?: 'application/pdf';
-
-        $this->objectStorage->putContents(
-            ObjectStorage::DOCUMENTS_DISK,
-            $storageKey,
-            $contents
-        );
+        $this->storage->upload(ObjectStorage::DOCUMENTS_DISK, $storageKey, $path);
 
         return [
             'variants' => [
                 DocumentVariantName::Original->value => [
                     'storage_key' => $storageKey,
-                    'mime_type' => $contentType,
+                    'mime_type' => $file->getMimeType() ?: 'application/pdf',
                     'file_size' => $file->getSize() ?: null,
                 ],
             ],
         ];
     }
 
-    public function delete(string $storageKey): void
+    /** @param list<string> $storageKeys */
+    public function delete(array $storageKeys): void
     {
-        $this->objectStorage->delete(
-            ObjectStorage::DOCUMENTS_DISK,
-            $storageKey
-        );
+        $this->storage->deleteAfterCommit(ObjectStorage::DOCUMENTS_DISK, $storageKeys);
     }
 
     private function createStorageKey(UploadedFile $file, int $propertyId, ?string $type): string
@@ -89,7 +62,7 @@ final class DocumentStorageService
         $prefix = config('filesystems.object_storage_prefix');
 
         if (!is_string($prefix)) {
-            throw new \RuntimeException('Invalid object storage prefix.');
+            throw new RuntimeException('Invalid object storage prefix.');
         }
 
         return sprintf(

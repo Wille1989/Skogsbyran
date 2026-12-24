@@ -23,12 +23,7 @@ export function useAuth() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
-    const currentUserQuery = useQuery({
-        queryKey: authQueryKeys.currentUser,
-        queryFn: getCurrentUser,
-        retry: false,
-        staleTime: 1000 * 60 * 5,
-    });
+    const currentUserQuery = useCurrentUserQuery();
 
     const [form, setForm] = useState<User>({
         email: '',
@@ -112,10 +107,11 @@ export function useAuth() {
     };
 }
 
-export function useCurrentUserQuery() {
+export function useCurrentUserQuery(enabled = true) {
     const { getCurrentUser } = AuthService();
 
     return useQuery({
+        enabled,
         queryKey: authQueryKeys.currentUser,
         queryFn: getCurrentUser,
         retry: false,

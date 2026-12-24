@@ -6,7 +6,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { IconCoins, IconTrees, IconMapPin, IconTag } from '@tabler/icons-react';
 
-import { usePropertyByIdQuery } from '../hooks/queries';
+import { propertyUnavailable, usePropertyByIdQuery } from '../hooks/queries';
 
 import { ImageViewer } from '@/modules/image/components/ImageViewer';
 import { Documents } from '@/modules/document/components/Documents';
@@ -29,11 +29,11 @@ const PropertyMapView = lazy(() =>
 export function ShowPage() {
     const { propertyId = '' } = useParams<{ propertyId: string }>();
     const [mapFor, setMapFor] = useState<string>();
-    const { data, isPending, error } = usePropertyByIdQuery(propertyId);
+    const { data, isPending, error } = usePropertyByIdQuery(propertyId, 'public');
 
     if (isPending) return <LoadingSpinner />;
 
-    if (error || !data?.property)
+    if (propertyUnavailable(error) || !data?.property)
         return (
             <section className="property-detail-page">
                 <Breadcrumbs current="Fastighet" property />
@@ -95,6 +95,8 @@ export function ShowPage() {
     return (
         <article className="property-detail-page">
             <Breadcrumbs current={details.title} property />
+
+            {error && <p role="status">Uppdateringen misslyckades. Senast hämtade uppgifter visas.</p>}
 
             <header className="detail-heading">
                 <h1>{details.title}</h1>

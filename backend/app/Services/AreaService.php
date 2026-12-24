@@ -135,7 +135,7 @@ class AreaService
         $area->loadMissing(['location', 'points']);
 
         $polygon = $this->polygon($area);
-        $areaSquareMeters = $this->areaSquareMeters($area);
+        $areaSquareMeters = $this->calculateAreaSquareMeters($polygon);
 
         return [
             'id' => (string) $area->id,
@@ -166,13 +166,20 @@ class AreaService
     {
         $area->points()->delete();
 
+        $rows = [];
+
         foreach ($this->withoutClosingPoint($polygon) as $index => $point) {
-            AreaPoint::query()->create([
+            $rows[] = [
                 'area_id' => $area->id,
                 'latitude' => $point['lat'],
                 'longitude' => $point['lng'],
                 'sort_order' => $index,
-            ]);
+            ];
+        }
+
+        // Six parameters per point including timestamps, within older SQLite limits.
+        foreach (array_chunk($rows, 150) as $batch) {
+            AreaPoint::query()->fillAndInsert($batch);
         }
     }
 

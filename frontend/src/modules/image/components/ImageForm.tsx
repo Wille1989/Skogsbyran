@@ -1,8 +1,7 @@
-import { useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { type ImageFormValues } from '../types/types.ts';
-import { PreviewCanvas } from './PreviewCanvas.tsx';
+import { imageFilter } from '../helpers/imageFilter';
 
 import './ImageForm.css';
 
@@ -13,20 +12,11 @@ type FormProps = {
 };
 
 export function ImageForm({ onSubmit, initialValues, imageUrl }: FormProps) {
-    const imageRef = useRef<HTMLImageElement>(null);
-
     const { register, handleSubmit, reset, watch } = useForm<ImageFormValues>({
         defaultValues: initialValues,
     });
 
-    useEffect(() => {
-        reset(initialValues);
-    }, [initialValues, reset]);
-
-    const brightness = watch('brightness');
-    const contrast = watch('contrast');
-    const gamma = watch('gamma');
-    const saturation = watch('saturation');
+    const filter = imageFilter(watch());
 
     return (
         <form
@@ -39,17 +29,7 @@ export function ImageForm({ onSubmit, initialValues, imageUrl }: FormProps) {
             onSubmit={handleSubmit(onSubmit)}
         >
             <div className="image-form-preview">
-                <img ref={imageRef} src={imageUrl} alt="" hidden />
-
-                <PreviewCanvas
-                    imageRef={imageRef}
-                    adjustments={{
-                        brightness,
-                        contrast,
-                        gamma,
-                        saturation,
-                    }}
-                />
+                <img src={imageUrl} alt="Förhandsvisning" style={{ filter }} />
             </div>
 
             <div className="image-form-details">
@@ -60,6 +40,7 @@ export function ImageForm({ onSubmit, initialValues, imageUrl }: FormProps) {
                         type="text"
                         id="caption"
                         placeholder="Ex. Vy från väst"
+                        maxLength={255}
                         {...register('caption')}
                     />
                 </div>
@@ -71,6 +52,7 @@ export function ImageForm({ onSubmit, initialValues, imageUrl }: FormProps) {
                         type="text"
                         id="altText"
                         placeholder="Ex. Vy över en skogsfastighet"
+                        maxLength={255}
                         {...register('altText')}
                     />
                 </div>
@@ -102,21 +84,6 @@ export function ImageForm({ onSubmit, initialValues, imageUrl }: FormProps) {
                         max="5"
                         step="0.01"
                         {...register('contrast', {
-                            valueAsNumber: true,
-                        })}
-                    />
-                </div>
-
-                <div className="form-field">
-                    <label htmlFor="gamma">Gamma</label>
-
-                    <input
-                        type="range"
-                        id="gamma"
-                        min="0"
-                        max="5"
-                        step="0.01"
-                        {...register('gamma', {
                             valueAsNumber: true,
                         })}
                     />

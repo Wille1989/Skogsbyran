@@ -53,7 +53,7 @@ export const createDefaultLocationDraft = (): PropertyLocationDraft => ({
     pois: [],
 });
 
-export function buildLocationPayload(draft: PropertyLocationDraft): PropertyLocationPayload | null {
+export function buildLocationPayload(draft: PropertyLocationPayload): PropertyLocationPayload | null {
     if (
         (draft.latitude === null) !== (draft.longitude === null) ||
         (draft.latitude !== null &&

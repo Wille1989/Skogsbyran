@@ -35,13 +35,6 @@
     margin: 0;
 }
 
-.hero-eyebrow {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: .22em;
-    text-transform: uppercase;
-}
-
 .home-hero h1 {
     margin: 12px 0 16px;
     font-size: clamp(2.85rem, 6vw, 5.7rem);
@@ -147,11 +140,6 @@
 }
 
 @media (max-width: 760px) {
-    .hero-eyebrow {
-        font-size: .75rem;
-        letter-spacing: .15em;
-    }
-
     .home-services {
         grid-template-columns: 1fr;
     }

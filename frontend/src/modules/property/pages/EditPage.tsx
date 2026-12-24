@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useAdminNotification } from '@/modules/admin/hooks/useAdminNotification';
 
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 
 import { preparingProgress, PropertySaveError } from '../services/saveProgress';
 import type { SavePropertyProgress } from '../types/types';
@@ -37,19 +37,19 @@ import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog';
 
 import { PropertyForm } from '@/modules/property/components/PropertyForm';
 
-function initialDetails(property: ResponseProperty | undefined): FormDetails | null {
-    return property?.details ?? null;
+export function EditPage() {
+    const { propertyId = '' } = useParams<{ propertyId: string }>();
+
+    return <PropertyEditor key={propertyId} propertyId={propertyId} />;
 }
 
-export function EditPage() {
+function PropertyEditor({ propertyId }: { propertyId: string }) {
     const [dirtyFields, setDirtyFields] = useState<string[]>([]);
     const notify = useAdminNotification();
-    const { propertyId = '' } = useParams<{ propertyId: string }>();
-    const { data, isPending, error } = usePropertyByIdQuery(propertyId);
+    const { data, isFetchedAfterMount, error, refetch } = usePropertyByIdQuery(propertyId);
     const saveChanges = useSavePropertyChangesMutation();
     const saveMap = useSavePropertyChangesMutation();
     const deleteProperty = useDeletePropertyMutation();
-    const navigate = useNavigate();
     const deleteDialog = useRef<HTMLDialogElement>(null);
     const deleting = useRef(false);
     const saving = useRef(false);
@@ -66,32 +66,32 @@ export function EditPage() {
     const { images, initializeImages } = imageFiles;
 
     const [editingImageId, setEditingImageId] = useState<string | null>(null);
-    const [loadedPropertyId, setLoadedPropertyId] = useState<string | null>(null);
+    const [property, setBaseline] = useState<ResponseProperty | null>(null);
     const [location, setLocation] = useState<PropertyLocationDraft>(createDefaultLocationDraft);
     const [areas, setAreas] = useState<EditableAreaDraft[]>([]);
     const [documents, setDocuments] = useState<EditableDocumentDraft[]>([]);
     const [pendingDocuments, setPendingDocuments] = useState<PendingDocument[]>([]);
 
-    const property = data?.property;
-
+    // Compare edits only to the version the user opened or explicitly saved.
     useEffect(() => {
-        if (!property || loadedPropertyId === property.propertyId) {
-            return;
-        }
+        const loaded = data?.property;
 
-        initializeImages(property.images);
-        setLocation(locationDraftFromProperty(property));
-        setAreas(areaDraftsFromProperty(property));
-        setDocuments(documentDraftsFromProperty(property));
+        if (property || !loaded || !isFetchedAfterMount || error) return;
+
+        initializeImages(loaded.images);
+        setLocation(locationDraftFromProperty(loaded));
+        setAreas(areaDraftsFromProperty(loaded));
+        setDocuments(documentDraftsFromProperty(loaded));
         setPendingDocuments([]);
-        setLoadedPropertyId(property.propertyId);
-    }, [initializeImages, loadedPropertyId, property]);
+        setBaseline(loaded);
+    }, [data, error, initializeImages, isFetchedAfterMount, property]);
 
-    if (isPending || (property && loadedPropertyId !== property.propertyId)) {
-        return <LoadingSpinner />;
-    }
+    // Unmount the unsaved-changes guard before redirecting after a confirmed deletion.
+    if (deleteProperty.isSuccess) return <Navigate to="/admin" replace />;
 
-    if (error || !property) {
+    if (!property && !error) return <LoadingSpinner />;
+
+    if (!property) {
         return (
             <section className="property-detail-shell-section">
                 <h1>Redigering kunde inte öppnas</h1>
@@ -99,6 +99,10 @@ export function EditPage() {
                 <p role="alert">
                     {error instanceof Error ? error.message : 'Fastigheten gick inte att läsa in.'}
                 </p>
+
+                <button type="button" className="admin-button" onClick={() => void refetch()}>
+                    Försök igen
+                </button>
             </section>
         );
     }
@@ -161,7 +165,7 @@ export function EditPage() {
                         setAreas(areaDraftsFromProperty(savedProperty));
                         setDocuments(documentDraftsFromProperty(savedProperty));
                         setPendingDocuments([]);
-                        setLoadedPropertyId(savedProperty.propertyId);
+                        setBaseline(savedProperty);
                         notify('Ändringarna har sparats.');
                     },
                 }
@@ -179,9 +183,8 @@ export function EditPage() {
         deleting.current = true;
 
         deleteProperty.mutate(property.propertyId, {
-            onSuccess: () => {
-                notify(`Fastigheten ”${property.details.title}” har raderats.`);
-                navigate('/admin', { replace: true });
+            onSuccess: (pendingMessage) => {
+                notify(pendingMessage ?? `Fastigheten ”${property.details.title}” har raderats.`);
             },
 
             onError: () => {
@@ -225,6 +228,7 @@ export function EditPage() {
                     ),
             });
 
+            setBaseline({ ...property, location: savedProperty.location, areas: savedProperty.areas });
             setLocation(locationDraftFromProperty(savedProperty));
             setAreas(areaDraftsFromProperty(savedProperty));
         } catch (error) {
@@ -242,6 +246,15 @@ export function EditPage() {
 
     return (
         <>
+            {error && (
+                <p className="admin-error" role="alert">
+                    Fastigheten kunde inte hämtas på nytt. Ditt utkast finns kvar.{' '}
+                    <button type="button" onClick={() => void refetch()}>
+                        Försök igen
+                    </button>
+                </p>
+            )}
+
             <UnsavedChangesDialog
                 fields={dirtyFields}
                 mapDirty={mapDirty}
@@ -254,7 +267,6 @@ export function EditPage() {
                         (document) => document.isRemoved || document.title !== document.originalTitle
                     )
                 }
-                disabled={deleteProperty.isSuccess}
             />
 
             <PropertyForm
@@ -262,7 +274,7 @@ export function EditPage() {
                 title="Redigera fastighet"
                 subtitle={property.details.title}
                 submitLabel="Spara ändringar"
-                initialDetails={initialDetails(property) ?? undefined}
+                initialDetails={property.details}
                 onSubmit={handleSave}
                 imageFiles={imageFiles}
                 onEditImage={setEditingImageId}
@@ -367,6 +379,7 @@ export function EditPage() {
                 <ImageEditDialog
                     propertyId={property.propertyId}
                     image={editingImage}
+                    onSaved={imageFiles.imageSaved}
                     onClose={() => setEditingImageId(null)}
                 />
             ) : null}

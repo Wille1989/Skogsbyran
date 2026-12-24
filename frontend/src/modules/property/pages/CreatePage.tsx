@@ -22,14 +22,9 @@ import type { SavePropertyProgress } from '../types/types';
 import { preparingProgress, PropertySaveError } from '../services/saveProgress';
 import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog';
 
-import { useQueryClient } from '@tanstack/react-query';
-
-import { propertyQueryKeys } from '../api/queryKeys';
-
 import { PropertyForm } from '@/modules/property/components/PropertyForm';
 
 export function CreatePage() {
-    const queryClient = useQueryClient();
     const valuesRef = useRef<(() => FormDetails) | null>(null);
     const [dirtyFields, setDirtyFields] = useState<string[]>([]);
     const [savingDraft, setSavingDraft] = useState(false);
@@ -116,7 +111,6 @@ export function CreatePage() {
             });
 
             setCreatedId(result.property.propertyId);
-            await queryClient.invalidateQueries({ queryKey: propertyQueryKeys.all });
             notify('Utkastet är sparat som en dold fastighet. Du hittar det i översikten.');
 
             return true;

@@ -1,7 +1,8 @@
 import { useEffect, useReducer, useRef } from 'react';
 
-import { imageReducer, type EditableImage } from '../state/imageReducer.ts';
+import { imageReducer } from '../state/imageReducer.ts';
 import {
+    type EditableImage,
     type ImageAdjustments,
     type ImageChanges,
     type ImageDetails,
@@ -37,14 +38,6 @@ function buildUpdate(original: ImageFile, current: ImageFile): UpdateImageInput 
         update.isPrimary = current.isPrimary;
     }
 
-    if (JSON.stringify(original.details) !== JSON.stringify(current.details)) {
-        update.details = current.details;
-    }
-
-    if (JSON.stringify(original.adjustments) !== JSON.stringify(current.adjustments)) {
-        update.adjustments = current.adjustments;
-    }
-
     return Object.keys(update).length > 1 ? update : null;
 }
 
@@ -69,7 +62,7 @@ export function useImageFiles() {
         });
 
         previewUrlsRef.current.clear();
-        initialImagesRef.current = structuredClone(existingImages);
+        initialImagesRef.current = existingImages;
 
         dispatch({
             type: 'INITIALIZE',
@@ -124,36 +117,30 @@ export function useImageFiles() {
         });
     }
 
-    function clearImages(): void {
-        images.filter(isNewImage).forEach((image) => {
-            URL.revokeObjectURL(image.previewUrl);
-            previewUrlsRef.current.delete(image.previewUrl);
-        });
-
-        dispatch({
-            type: 'CLEAR',
-        });
+    function imageSaved(image: ImageFile): void {
+        dispatch({ type: 'IMAGE_SAVED', image });
     }
 
     function buildChanges(): ImageChanges {
         const newImages = images.filter(isNewImage);
-        const existingImages = images.filter((image): image is ImageFile => !isNewImage(image));
+        const remaining = new Map(initialImagesRef.current.map((image) => [image.imageId, image]));
 
-        const removedImageIds = initialImagesRef.current
-            .filter((original) => !existingImages.some((image) => image.imageId === original.imageId))
-            .map((image) => image.imageId);
+        // Metadata is saved directly in the image dialog. Only compare order and cover here.
+        const updatedImages = images.flatMap((image) => {
+            if (isNewImage(image)) return [];
 
-        const updatedImages = existingImages.flatMap((image) => {
-            const original = initialImagesRef.current.find((item) => item.imageId === image.imageId);
+            const original = remaining.get(image.imageId);
 
             if (!original) return [];
+
+            remaining.delete(image.imageId);
 
             const update = buildUpdate(original, image);
 
             return update ? [update] : [];
         });
 
-        return { newImages, updatedImages, removedImageIds };
+        return { newImages, updatedImages, removedImageIds: [...remaining.keys()] };
     }
 
     function reorderImages(from: number, to: number): void {
@@ -176,7 +163,7 @@ export function useImageFiles() {
         initializeImages,
         addFiles,
         removeImage,
-        clearImages,
+        imageSaved,
         reorderImages,
         setPrimaryImage,
         buildChanges,

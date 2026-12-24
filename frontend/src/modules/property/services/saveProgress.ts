@@ -1,5 +1,9 @@
 import { ApiError } from '@/shared/api/apiFetch';
 
+import { uploadImages } from '@/modules/image/api/api';
+import { validateImages } from '@/modules/image/helpers/validateImages';
+import type { NewImageFile } from '@/modules/image/types/types';
+
 import type { SavePropertyProgress } from '../types/types';
 
 export type SaveStep = {
@@ -32,6 +36,32 @@ export const preparingProgress = (creating: boolean): SavePropertyProgress => ({
     title: creating ? 'Förbereder fastigheten' : 'Förbereder ändringarna',
     detail: 'Kontrollerar uppgifterna inför sparning.',
 });
+
+export function addImageUpload(steps: SaveStep[], images: NewImageFile[], propertyId: () => string) {
+    if (!images.length) return;
+
+    // Validate the entire selection before the first write, including property creation.
+    steps.unshift({
+        phase: 'images',
+        title: 'Kontrollerar bilderna',
+        write: false,
+        run: () => validateImages(images),
+    });
+
+    steps.push({
+        phase: 'images',
+        title: 'Laddar upp bilder',
+        weight: 75,
+
+        run: (report, acknowledge) =>
+            uploadImages({
+                propertyId: propertyId(),
+                images,
+                onProgress: (progress) => report(progress.fraction, progress.detail, progress.title),
+                onBatchSaved: acknowledge,
+            }),
+    });
+}
 
 // Only completed requests and measured upload bytes advance this weighted plan.
 export async function runSaveSteps(
@@ -130,8 +160,8 @@ export async function runSaveSteps(
 
                         if (labels[name]) {
                             const guidance: Record<string, string> = {
-                                price: 'Skriv ett pris i hela kronor, till exempel 3 500 000.',
-                                size: 'Skriv arealen i hektar, till exempel 12,5.',
+                                price: 'Skriv priset i hela kronor, högst 9 999 999 999 kr.',
+                                size: 'Skriv arealen i hektar med högst sex heltalssiffror och fyra decimaler.',
                                 title: 'Skriv en titel med högst 150 tecken.',
                                 caption: 'Beskrivningen får innehålla högst 700 tecken.',
                             };
@@ -173,6 +203,7 @@ export async function runSaveSteps(
                 step.title + '.',
                 detail,
                 reason,
+                !onProgress ? issues.join(' ') : '',
                 saved,
                 uncertain ? 'Det senaste steget kan ha sparats trots att bekräftelsen saknas.' : '',
                 guidance,

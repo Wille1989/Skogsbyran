@@ -23,7 +23,7 @@ export const business = {
     },
 };
 
-export function pageMetadata(path: string, property?: ResponseProperty, missing = false) {
+export function pageMetadata(path: string, property?: ResponseProperty, status = 200) {
     const canonicalPath = path === '/om-oss' ? '/' : path.replace(/\/+$/, '') || '/';
     let title = 'Sidan hittades inte | Skogsbyrån';
     let description = 'Adressen finns inte eller är inte tillgänglig.';
@@ -58,7 +58,7 @@ export function pageMetadata(path: string, property?: ResponseProperty, missing 
             'Se aktuella, kommande och sålda skogs- och lantbruksfastigheter i södra Sverige.';
 
         index = true;
-    } else if (/^\/property\/[^/]+$/.test(canonicalPath) && !missing) {
+    } else if (/^\/property\/[^/]+$/.test(canonicalPath) && status === 200) {
         const place = [
             ...new Set([property?.location?.city, property?.location?.municipality].filter(Boolean)),
         ].join(', ');
@@ -77,7 +77,12 @@ export function pageMetadata(path: string, property?: ResponseProperty, missing 
         description = 'Administration för Skogsbyrån.';
     }
 
-    return { title, description, canonical: `${siteUrl}${canonicalPath}`, index };
+    if (status === 503) {
+        title = 'Tillfälligt otillgänglig | Skogsbyrån';
+        description = 'Försök igen om en liten stund.';
+    }
+
+    return { title, description, canonical: `${siteUrl}${canonicalPath}`, index: index && status === 200 };
 }
 
 export function escapeHtml(value: string) {

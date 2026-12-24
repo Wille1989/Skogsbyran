@@ -1,5 +1,5 @@
 import { baseURL } from '@/shared/config/baseURL';
-import { apiFetch } from '@/shared/api/apiFetch';
+import { ApiError, apiFetch } from '@/shared/api/apiFetch';
 import { type ResponseGetProperty, type ResponseGetProperties } from '@/modules/property/types/types';
 
 import { type CreatePropertyInput } from '../types/types';
@@ -40,10 +40,26 @@ export function create(
     });
 }
 
-export function remove(propertyId: string): Promise<void> {
-    return apiFetch<void>(`${baseURL}/property/${propertyId}`, {
-        method: 'DELETE',
-    });
+export async function remove(propertyId: string): Promise<string | null> {
+    try {
+        await apiFetch<void>(`${baseURL}/property/${propertyId}`, { method: 'DELETE' });
+
+        return null;
+    } catch (error) {
+        // The property is already hidden and the server will retry the cleanup.
+        if (
+            error instanceof ApiError &&
+            error.status === 500 &&
+            error.details !== null &&
+            typeof error.details === 'object' &&
+            'code' in error.details &&
+            error.details.code === 'deletion_pending'
+        ) {
+            return error.message;
+        }
+
+        throw error;
+    }
 }
 
 export function getAdminProperties(): Promise<ResponseGetProperties> {

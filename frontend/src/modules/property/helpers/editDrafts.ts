@@ -1,5 +1,6 @@
 import type { ResponseProperty } from '@/modules/property/types/types';
 import type { PendingDocument } from '@/modules/document/types/types';
+import type { ImageChanges } from '@/modules/image/types/types';
 import type { PropertyLocationDraft, PropertyLocationPayload } from '@/modules/location/types/types';
 import { buildLocationPayload, createDefaultLocationDraft } from '@/modules/location/types/types';
 import type {
@@ -23,15 +24,10 @@ export type EditableDocumentDraft = {
 };
 
 export type EditPropertyInput = {
-    scope?: 'map';
     propertyId: string;
     details: ResponseProperty['details'];
     initialDetails: ResponseProperty['details'];
-    imageChanges: {
-        newImages: import('@/modules/image/types/types').NewImageFile[];
-        updatedImages: import('@/modules/image/types/types').UpdateImageInput[];
-        removedImageIds: string[];
-    };
+    imageChanges: ImageChanges;
     location: PropertyLocationDraft;
     initialLocation: ResponseProperty['location'];
     areas: EditableAreaDraft[];
@@ -49,7 +45,6 @@ export function mapSaveInput(
     areas: EditableAreaDraft[]
 ): EditPropertyInput {
     return {
-        scope: 'map',
         propertyId: property.propertyId,
         details: property.details,
         initialDetails: property.details,
@@ -134,37 +129,13 @@ export function changedLocationPayload(
 ): PropertyLocationPayload | null {
     const currentPayload = buildLocationPayload(currentLocation);
 
-    const initialPayload = initialLocation
-        ? {
-              ...initialLocation,
-
-              pois: initialLocation.pois.map((poi) => ({
-                  id: poi.id,
-                  name: poi.name,
-                  description: poi.description,
-                  latitude: poi.latitude,
-                  longitude: poi.longitude,
-              })),
-          }
-        : null;
+    const initialPayload = initialLocation ? buildLocationPayload(initialLocation) : null;
 
     if (JSON.stringify(initialPayload) === JSON.stringify(currentPayload)) {
         return null;
     }
 
-    return (
-        currentPayload ?? {
-            address: '',
-            postalCode: '',
-            city: '',
-            municipality: '',
-            countryCode: 'SE',
-            latitude: null,
-            longitude: null,
-            googlePlaceId: '',
-            pois: [],
-        }
-    );
+    return currentPayload ?? createDefaultLocationDraft();
 }
 
 export function areaChanges(

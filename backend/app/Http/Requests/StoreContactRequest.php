@@ -11,11 +11,6 @@ use Illuminate\Validation\Rule;
 
 class StoreContactRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /** @return array<string, array<int, string|\Illuminate\Validation\Rules\In>> */
     public function rules(): array
     {

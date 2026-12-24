@@ -5,7 +5,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+    build: { copyPublicDir: !isSsrBuild },
+
     plugins: [
         react(),
         {
@@ -21,7 +23,13 @@ export default defineConfig({
                     'apple-touch-icon.png',
                 ];
 
-                const assets = Object.keys(bundle)
+                // Keep lazy maps and administration out of the installation download.
+                const assets = Object.values(bundle)
+                    .flatMap((file) =>
+                        file.type === 'chunk' && file.isEntry
+                            ? [file.fileName, ...(file.viteMetadata?.importedCss ?? [])]
+                            : []
+                    )
                     .filter((path) => path.startsWith('assets/'))
                     .sort();
 
@@ -60,4 +68,4 @@ export default defineConfig({
             '@': fileURLToPath(new URL('./src', import.meta.url)),
         },
     },
-});
+}));

@@ -51,13 +51,8 @@ function Navbar({ showContact }: { showContact: boolean }) {
                     <NavLink to="/fastigheter">Fastigheter</NavLink>
 
                     <Link to="/#om-skogsbyran">Om oss</Link>
+                    {showContact && <Link className="nav-contact" to="/#kontakt">Kontakt</Link>}
                 </nav>
-
-                {showContact && (
-                    <Link to="/#kontakt" className="site-action">
-                        Kontakta mig
-                    </Link>
-                )}
             </div>
         </header>
     );

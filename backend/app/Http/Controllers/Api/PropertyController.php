@@ -6,12 +6,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePropertyRequest;
+use App\Models\User;
 use App\Modules\Location\Data\AreaData;
 use App\Modules\Location\Data\LocationData;
 use App\Modules\Property\Models\Property;
 use App\Services\PropertyService;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class PropertyController extends Controller
 {
@@ -32,9 +34,14 @@ class PropertyController extends Controller
         return response()->json($this->propertyService->collection(includeUnpublished: true));
     }
 
-    public function show(Property $property): JsonResponse
+    public function show(Request $request, Property $property): JsonResponse
     {
-        return response()->json($this->propertyService->find($property));
+        $user = $request->user();
+
+        return response()->json($this->propertyService->find(
+            $property,
+            includeSchedules: $user instanceof User && $user->admin,
+        ));
     }
 
     public function store(StorePropertyRequest $request): JsonResponse
@@ -59,7 +66,12 @@ class PropertyController extends Controller
 
     public function destroy(Property $property): JsonResponse
     {
-        $this->propertyService->delete($property);
+        if (! $this->propertyService->delete($property)) {
+            return response()->json([
+                'code' => 'deletion_pending',
+                'message' => 'Fastigheten är dold. Alla filer kunde inte tas bort just nu. Raderingen fortsätter automatiskt.',
+            ], 500);
+        }
 
         return response()->json([], 204);
     }

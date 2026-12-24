@@ -39,7 +39,6 @@ type Props = {
     submitLabel: string;
     error?: string | null;
     progress?: SavePropertyProgress | null;
-    saved?: boolean;
     saveBlocked?: boolean;
     reviewUrl?: string;
     fieldErrors?: Record<string, string>;
@@ -98,12 +97,6 @@ export function PropertyForm(props: Props) {
             {props.error && (
                 <p className="admin-error" role="alert">
                     {props.error}
-                </p>
-            )}
-
-            {props.saved && (
-                <p className="admin-notice" role="status">
-                    Förändringarna är sparade.
                 </p>
             )}
 

@@ -10,6 +10,7 @@ import {
 } from '../types/types.ts';
 
 const IMAGE_UPLOAD_BATCH_MAX_BYTES = 6 * 1024 * 1024;
+const IMAGE_UPLOAD_BATCH_MAX_FILES = 50;
 
 function batchImages(images: NewImageFile[]): NewImageFile[][] {
     const batches: NewImageFile[][] = [];
@@ -17,7 +18,10 @@ function batchImages(images: NewImageFile[]): NewImageFile[][] {
     let bytes = 0;
 
     for (const image of images) {
-        if (batch.length > 0 && bytes + image.file.size > IMAGE_UPLOAD_BATCH_MAX_BYTES) {
+        if (
+            batch.length === IMAGE_UPLOAD_BATCH_MAX_FILES ||
+            (batch.length > 0 && bytes + image.file.size > IMAGE_UPLOAD_BATCH_MAX_BYTES)
+        ) {
             batches.push(batch);
             batch = [];
             bytes = 0;
@@ -51,23 +55,7 @@ export async function uploadImages({
     images,
     onProgress,
     onBatchSaved,
-}: UploadImagesInput): Promise<ImageFile[]> {
-    // Matches upload_max_filesize in backend/Dockerfile; check all files before sending a batch.
-    const oversized = images.filter((image) => image.file.size > 20 * 1024 * 1024);
-
-    if (oversized.length) {
-        throw new ApiError('Bilderna är för stora.', 422, {
-            errors: Object.fromEntries(
-                oversized.map((image) => [
-                    image.file.name,
-                    [
-                        `Bilden är ${(image.file.size / (1024 * 1024)).toLocaleString('sv-SE', { maximumFractionDigits: 1 })} MB. Högst 20 MB per bild tillåts. Minska bildens storlek och välj den igen.`,
-                    ],
-                ])
-            ),
-        });
-    }
-
+}: UploadImagesInput): Promise<void> {
     onProgress?.({
         fraction: 0,
         title: 'Förbereder ' + images.length + ' bilder',
@@ -78,7 +66,6 @@ export async function uploadImages({
     const totalBytes = images.reduce((sum, image) => sum + image.file.size, 0);
     let confirmedBytes = 0;
     let confirmedImages = 0;
-    let uploaded: ImageFile[] = [];
 
     const megabytes = (bytes: number) =>
         (bytes / (1024 * 1024)).toLocaleString('sv-SE', { maximumFractionDigits: 1 });
@@ -103,7 +90,7 @@ export async function uploadImages({
 
         // Multipart progress includes field overhead; map its fraction onto the
         // batch's file bytes. Reserve 5% for server acknowledgement per batch.
-        uploaded = await apiUpload<ImageFile[]>(
+        const uploaded = await apiUpload<ImageFile[]>(
             baseURL + '/property/' + propertyId + '/images',
             body,
             (progress) => {
@@ -174,7 +161,9 @@ export async function uploadImages({
             });
         });
 
-        if (!Array.isArray(uploaded)) throw new Error('Invalid image collection response');
+        if (!Array.isArray(uploaded) || uploaded.length !== batch.length) {
+            throw new Error('Alla bilder kunde inte bekräftas. Kontrollera vilka bilder som sparats.');
+        }
 
         confirmedBytes += batchBytes;
         confirmedImages += batch.length;
@@ -195,8 +184,6 @@ export async function uploadImages({
             detail: confirmedImages + ' av ' + images.length + ' bilder sparade',
         });
     }
-
-    return uploaded;
 }
 
 export function updateImages({ propertyId, images }: UpdateImagesInput): Promise<ImageFile[]> {

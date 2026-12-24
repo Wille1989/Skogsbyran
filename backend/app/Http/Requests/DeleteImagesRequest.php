@@ -11,11 +11,6 @@ use Illuminate\Validation\Rule;
 
 final class DeleteImagesRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         $property = $this->route('property');

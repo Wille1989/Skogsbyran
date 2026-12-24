@@ -29,7 +29,9 @@ final class ObjectStorage
      */
     public function putStream(string $disk, string $storageKey, $stream): void
     {
-        $this->disk($disk)->put($storageKey, $stream);
+        if (! $this->disk($disk)->put($storageKey, $stream)) {
+            throw new \RuntimeException('Storage upload failed.');
+        }
     }
 
     /**

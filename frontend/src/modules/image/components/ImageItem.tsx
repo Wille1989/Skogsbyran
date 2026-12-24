@@ -2,6 +2,7 @@ import type { DragEvent } from 'react';
 import { IconCrown, IconPencil, IconTrash } from '@tabler/icons-react';
 
 import type { EditableImage } from '../types/types';
+import { imageFilter } from '../helpers/imageFilter';
 
 type ImageItemProps = {
     image: EditableImage;
@@ -37,6 +38,7 @@ export function ImageItem({
             <div className="admin-image-preview">
                 <img
                     src={source}
+                    style={{ filter: imageFilter(image.adjustments) }}
                     alt={image.details.altText || `Förhandsvisning av bild ${index + 1}`}
                     loading="lazy"
                     decoding="async"

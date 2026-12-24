@@ -3,6 +3,7 @@ import './ImageViewer.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { imageFilter } from '../helpers/imageFilter';
 import { calculateImageIndex } from '../helpers/calculateIndex';
 import type { ImageFile } from '../types/types';
 
@@ -212,6 +213,7 @@ export function ImageViewer({ propertyId, images, propertyTitle }: ImageViewerPr
                                   >
                                       <img
                                           src={image.urls.thumbnail}
+                                          style={{ filter: imageFilter(image.adjustments) }}
                                           alt=""
                                           loading="lazy"
                                           decoding="async"
@@ -231,6 +233,7 @@ export function ImageViewer({ propertyId, images, propertyTitle }: ImageViewerPr
                                   <img
                                       className="property-gallery-image"
                                       src={activeImage.urls.large}
+                                      style={{ filter: imageFilter(activeImage.adjustments) }}
                                       alt={activeImage.details.altText || propertyTitle}
                                       decoding="async"
                                   />
@@ -286,6 +289,7 @@ export function ImageViewer({ propertyId, images, propertyTitle }: ImageViewerPr
                 >
                     <img
                         src={images[0].urls.large}
+                        style={{ filter: imageFilter(images[0].adjustments) }}
                         alt={images[0].details.altText || propertyTitle}
                         decoding="async"
                     />
@@ -310,6 +314,7 @@ export function ImageViewer({ propertyId, images, propertyTitle }: ImageViewerPr
                             >
                                 <img
                                     src={image.urls.medium}
+                                    style={{ filter: imageFilter(image.adjustments) }}
                                     alt={image.details.altText || propertyTitle + ' bild ' + (index + 2)}
                                     loading="lazy"
                                     decoding="async"

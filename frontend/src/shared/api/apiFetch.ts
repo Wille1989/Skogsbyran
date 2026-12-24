@@ -69,6 +69,16 @@ function shouldSendXsrfHeader(method: string | undefined): boolean {
     return ['POST', 'PUT', 'PATCH', 'DELETE'].includes(normalizedMethod);
 }
 
+export function mayHaveSession(apiUrl: string): boolean {
+    if (typeof window === 'undefined') return false;
+
+    // Only the same host can reliably see the SPA's CSRF cookie.
+    return (
+        new URL(apiUrl, window.location.href).hostname !== window.location.hostname ||
+        getCookie('XSRF-TOKEN') !== null
+    );
+}
+
 function getCookie(name: string): string | null {
     if (typeof document === 'undefined') {
         return null;

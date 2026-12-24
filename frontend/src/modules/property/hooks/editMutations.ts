@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { patchDetails } from '../details/api/api';
 
 import { deleteDocument, updateDocumentTitle, uploadDocument } from '@/modules/document/api/api';
-import { deleteImages, updateImages, uploadImages } from '@/modules/image/api/api';
+import { deleteImages, updateImages } from '@/modules/image/api/api';
 import { updateLocation } from '@/modules/location/api/api';
 import { createArea, deleteArea, updateArea } from '@/modules/location/map/api/api';
 import type {
@@ -13,7 +13,7 @@ import type {
 } from '@/modules/property/types/types';
 import type { PropertyArea } from '@/modules/location/map/types/types';
 
-import { runSaveSteps, type SaveStep } from '../services/saveProgress';
+import { addImageUpload, runSaveSteps, type SaveStep } from '../services/saveProgress';
 import { getById, remove } from '../api/api';
 import { propertyQueryKeys } from '../api/queryKeys';
 import {
@@ -100,13 +100,7 @@ export function useSavePropertyChangesMutation() {
             const add = (phase: SaveStep['phase'], title: string, run: SaveStep['run']) =>
                 steps.push({ phase, title, run });
 
-            if (input.imageChanges.removedImageIds.length)
-                add('images', 'Tar bort ' + input.imageChanges.removedImageIds.length + ' bilder', () =>
-                    deleteImages({
-                        propertyId: input.propertyId,
-                        imageIds: input.imageChanges.removedImageIds,
-                    })
-                );
+            addImageUpload(steps, input.imageChanges.newImages, () => input.propertyId);
 
             if (input.imageChanges.updatedImages.length) {
                 const updates = input.imageChanges.updatedImages;
@@ -114,8 +108,6 @@ export function useSavePropertyChangesMutation() {
                 const changes = [
                     updates.some((image) => image.position !== undefined) ? 'bildordning' : '',
                     updates.some((image) => image.isPrimary !== undefined) ? 'huvudbild' : '',
-                    updates.some((image) => image.details !== undefined) ? 'bildtexter' : '',
-                    updates.some((image) => image.adjustments !== undefined) ? 'bildjusteringar' : '',
                 ].filter(Boolean);
 
                 add('images', 'Sparar bildändringar', (report) => {
@@ -124,22 +116,6 @@ export function useSavePropertyChangesMutation() {
                     return updateImages({ propertyId: input.propertyId, images: updates });
                 });
             }
-
-            if (input.imageChanges.newImages.length)
-                steps.push({
-                    phase: 'images',
-                    title: 'Laddar upp nya bilder',
-                    weight: 75,
-
-                    run: (report, acknowledge) =>
-                        uploadImages({
-                            propertyId: input.propertyId,
-                            images: input.imageChanges.newImages,
-                            onProgress: (progress) =>
-                                report(progress.fraction, progress.detail, progress.title),
-                            onBatchSaved: acknowledge,
-                        }),
-                });
 
             if (locationPatch)
                 add('location', 'Sparar adress och kartpunkter', () =>
@@ -167,11 +143,6 @@ export function useSavePropertyChangesMutation() {
                     rememberArea(saved.id, saved);
                 });
 
-            for (const documentId of documents.removedDocumentIds)
-                add('documents', 'Tar bort dokument', () =>
-                    deleteDocument(input.propertyId, documentId)
-                );
-
             for (const document of documents.renamedDocuments)
                 add('documents', 'Sparar dokumentnamn', () =>
                     updateDocumentTitle(input.propertyId, document.documentId, document.title)
@@ -187,6 +158,20 @@ export function useSavePropertyChangesMutation() {
             if (hasObjectKeys(detailsPatch))
                 add('details', 'Sparar fastighetsinformation', () =>
                     patchDetails(input.propertyId, detailsPatch)
+                );
+
+            // Only remove originals after replacements and other changes have been accepted.
+            for (const documentId of documents.removedDocumentIds)
+                add('documents', 'Tar bort dokument', () =>
+                    deleteDocument(input.propertyId, documentId)
+                );
+
+            if (input.imageChanges.removedImageIds.length)
+                add('images', 'Tar bort ' + input.imageChanges.removedImageIds.length + ' bilder', () =>
+                    deleteImages({
+                        propertyId: input.propertyId,
+                        imageIds: input.imageChanges.removedImageIds,
+                    })
                 );
 
             let refreshed: ResponseProperty | undefined;
@@ -215,34 +200,12 @@ export function useSavePropertyChangesMutation() {
         },
 
         onSuccess: async (property, variables) => {
-            if (variables.scope === 'map') {
-                // Preserve the other sections' baseline and unsaved form values.
-                queryClient.setQueryData<ResponseGetProperty>(
-                    propertyQueryKeys.byId(variables.propertyId),
-                    (current) =>
-                        current
-                            ? {
-                                  ...current,
-
-                                  property: {
-                                      ...current.property,
-                                      location: property.location,
-                                      areas: property.areas,
-                                  },
-                              }
-                            : { property }
-                );
-
-                await queryClient.invalidateQueries({ queryKey: propertyQueryKeys.all });
-
-                return;
-            }
-
+            await queryClient.cancelQueries({ queryKey: propertyQueryKeys.byId(variables.propertyId) });
             queryClient.setQueryData(propertyQueryKeys.byId(variables.propertyId), { property });
 
             await Promise.all([
                 queryClient.invalidateQueries({
-                    queryKey: propertyQueryKeys.byId(variables.propertyId),
+                    queryKey: propertyQueryKeys.publicById(variables.propertyId),
                 }),
                 queryClient.invalidateQueries({
                     queryKey: propertyQueryKeys.all,

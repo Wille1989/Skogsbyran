@@ -15,4 +15,8 @@ On a deployed server configure the standard Laravel minute cron entry from the b
 * * * * * cd /path/to/backend && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Deployments must run the new migration before using the updated API. No existing property's visibility is changed by the migration.
+## Deletion and retries
+
+Run the migrations for `pending_file_deletions` and `properties.deleted_at` before serving the updated API. They preserve existing listings. The standard Docker startup already runs migrations.
+
+Property deletion first hides the listing. If file removal fails, the API reports `deletion_pending` and retains the hidden record until cleanup succeeds. Standalone file removals use the pending file table. The same Laravel scheduler retries both kinds of work every five minutes once they are at least five minutes old.

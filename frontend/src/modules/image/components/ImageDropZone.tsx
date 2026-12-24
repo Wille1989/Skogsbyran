@@ -3,6 +3,7 @@ import { IconPlus } from '@tabler/icons-react';
 
 import { useImageFiles } from '../hooks/useImageFiles';
 import { useFileDropContainer } from '../hooks/useFileDropContainer';
+import { imageTypes } from '../helpers/validateImages';
 
 import { ImageItem } from './ImageItem';
 
@@ -36,7 +37,7 @@ export function ImageDropZone({ imageFiles, onEditExistingImage }: DropZoneProps
 
                     <p>
                         Lägg till bilder och dra dem för att ändra ordningen. Välj omslagsbild med
-                        knappen på bilden.
+                        knappen på bilden. JPG, PNG eller WebP, högst 20 MB och 6 000 pixlar per sida.
                     </p>
                 </div>
 
@@ -53,7 +54,7 @@ export function ImageDropZone({ imageFiles, onEditExistingImage }: DropZoneProps
             <input
                 ref={inputRef}
                 type="file"
-                accept="image/*"
+                accept={imageTypes.join(',')}
                 multiple
                 hidden
                 aria-label="Välj bilder"

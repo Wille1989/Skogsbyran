@@ -1,25 +1,21 @@
 import { renderToString } from 'react-dom/server';
-import { StaticRouter, Routes, Route } from 'react-router-dom';
+import { StaticRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, dehydrate } from '@tanstack/react-query';
 
 import Layout from './shared/components/Layout';
-import { IndexPage } from './modules/property/pages/IndexPage';
-import { HomePage } from './modules/content/pages/HomePage';
-import { PrivacyPage, CookiesPage } from './modules/content/pages/PolicyPages';
-import { AccountingPage } from './modules/content/pages/AccountingPage';
+import App from './app/App';
 import { siteTextsKey } from './modules/content/hooks/useSiteTexts';
 import { baseURL } from './shared/config/baseURL';
-import { ShowPage } from './modules/property/pages/ShowPage';
 import { propertyQueryKeys } from './modules/property/api/queryKeys';
 import type { ResponseGetProperties, ResponseGetProperty } from './modules/property/types/types';
 import { business, escapeHtml, metadataHtml, pageMetadata, siteUrl } from './shared/seo';
 
-async function publicData(path: string) {
+async function publicData(path: string, timeout = 15_000) {
     const origin = baseURL.startsWith('http') ? baseURL : 'https://skogsbyran.onrender.com';
 
     const response = await fetch(origin + path, {
         headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(timeout),
     });
 
     if (response.status === 404) return null;
@@ -29,11 +25,11 @@ async function publicData(path: string) {
     return response.json();
 }
 
-export async function renderPage(path: string, template: string) {
+export async function renderPage(path: string, template: string, filter?: string) {
     const client = new QueryClient(); // Never share visitor data between requests.
     let status = 200;
     let property: ResponseGetProperty['property'] | undefined;
-    let page;
+    const search = path === '/fastigheter' && filter ? '?' + new URLSearchParams({ status: filter }) : '';
 
     try {
         if (path === '/robots.txt')
@@ -66,25 +62,19 @@ export async function renderPage(path: string, template: string) {
 
         const propertyPath = /^\/property\/[^/]+$/.test(path);
 
-        const texts =
-            propertyPath || ['/', '/redovisning', '/fastigheter', '/om-oss', '/integritetspolicy', '/cookies'].includes(path)
-                ? publicData('/site-texts').catch(() => null)
-                : null;
+        const knownPage =
+            propertyPath ||
+            ['/', '/redovisning', '/fastigheter', '/om-oss', '/integritetspolicy', '/cookies'].includes(path);
 
-        if (path === '/' || path === '/om-oss') {
-            page = <HomePage />;
-        } else if (path === '/integritetspolicy') {
-            page = <PrivacyPage />;
-        } else if (path === '/cookies') {
-            page = <CookiesPage />;
-        } else if (path === '/fastigheter') {
+        // Default copy is available locally even when the API is starting up.
+        const texts = knownPage ? publicData('/site-texts', 1_500).catch(() => null) : null;
+
+        if (path === '/fastigheter') {
             const data = await publicData('/properties');
 
-            if (data) client.setQueryData(propertyQueryKeys.all, data);
+            if (!data) throw new Error('Missing property list');
 
-            page = <IndexPage />;
-        } else if (path === '/redovisning') {
-            page = <AccountingPage />;
+            client.setQueryData(propertyQueryKeys.all, data);
         } else if (propertyPath) {
             const id = decodeURIComponent(path.split('/')[2]);
 
@@ -94,10 +84,9 @@ export async function renderPage(path: string, template: string) {
 
             if (data?.property.details.isVisible) {
                 property = data.property;
-                client.setQueryData(propertyQueryKeys.byId(id), data);
-                page = <ShowPage />;
+                client.setQueryData(propertyQueryKeys.publicById(id), data);
             } else status = 404;
-        } else status = 404;
+        } else if (!knownPage) status = 404;
 
         const copy = await texts;
 
@@ -105,51 +94,41 @@ export async function renderPage(path: string, template: string) {
     } catch {
         // An unavailable API must not turn a valid property into a permanent 404.
         status = 503;
-
-        page = (
-            <section>
-                <h1>Sidan kunde inte hämtas just nu</h1>
-
-                <p>Försök igen om en liten stund.</p>
-            </section>
-        );
     }
 
-    if (status === 404)
-        page = (
-            <section>
-                <h1>Sidan hittades inte</h1>
-
-                <p>Adressen finns inte eller är inte tillgänglig.</p>
-                <a href="/">Till startsidan</a>
-            </section>
-        );
-
-    const metadata = pageMetadata(path, property, status !== 200);
-
-    if (status !== 200) metadata.index = false;
-
-    if (status === 503) {
-        metadata.title = 'Tillfälligt otillgänglig | Skogsbyrån';
-        metadata.description = 'Försök igen om en liten stund.';
-    }
+    const metadata = pageMetadata(path, property, status);
+    const location = path === '/om-oss' ? '/' : path + search;
 
     const content = renderToString(
-        <StaticRouter location={path}>
-            <QueryClientProvider client={client}>
-                <Layout>
-                    <Routes>
-                        <Route path="/property/:propertyId" element={page} />
-                        <Route path="*" element={page} />
-                    </Routes>
-                </Layout>
-            </QueryClientProvider>
+        <StaticRouter location={location}>
+            {status === 200 ? (
+                <App queryClient={client} />
+            ) : (
+                <QueryClientProvider client={client}>
+                    <Layout>
+                        {status === 503 ? (
+                            <section>
+                                <h1>Sidan kunde inte hämtas just nu</h1>
+                                <p>Försök igen om en liten stund.</p>
+                            </section>
+                        ) : (
+                            <section>
+                                <h1>Sidan hittades inte</h1>
+                                <p>Adressen finns inte eller är inte tillgänglig.</p>
+                                <a href="/">Till startsidan</a>
+                            </section>
+                        )}
+                    </Layout>
+                </QueryClientProvider>
+            )}
         </StaticRouter>
     );
 
     const state = JSON.stringify(dehydrate(client)).replace(/</g, '\\u003c');
 
     client.clear();
+
+    const hydrate = status === 200 && path !== '/om-oss';
 
     const schema =
         status === 200
@@ -165,7 +144,7 @@ export async function renderPage(path: string, template: string) {
             .replace(
                 '<div id="root"></div>',
                 () =>
-                    `<div id="root">${content}</div><script id="page-data" type="application/json">${state}</script>`
+                    `<div id="root">${content}</div><script id="page-data" type="application/json" data-hydrate="${hydrate}">${state}</script>`
             ),
     };
 }

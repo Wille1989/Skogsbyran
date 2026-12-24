@@ -7,42 +7,23 @@
     height: 30px;
     margin-inline-start: 6px;
     border-radius: 10px;
-    background-color: var(--sage-200);
     color: var(--forest-950);
 }
 
-.contact-arrow:is(:hover, :focus-visible) {
-    background-color: #b7cbb4;
-    color: var(--forest-950);
-}
 
 .contact-arrow:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 4px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .contact-arrow {
-        background-image: linear-gradient(
-            110deg,
-            transparent 28%,
-            rgb(113 158 130 / 42%) 44%,
-            rgb(245 249 221 / 80%) 56%,
-            transparent 72%
-        );
-        background-size: 360% 100%;
-        background-repeat: no-repeat;
-        animation: contact-wave 4.8s ease-in-out infinite;
-        transition: background-color 300ms ease;
-    }
-}
 
 @keyframes contact-wave {
     0% {
         background-position: 100% 50%;
     }
 
-    85%, 100% {
+    85%,
+    100% {
         background-position: 0% 50%;
     }
 }
@@ -52,5 +33,35 @@
         content: '';
         position: absolute;
         inset: -7px 0;
+    }
+}
+
+.contact-arrow,
+.contact-arrow:is(:hover, :focus-visible) {
+    background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (mask-image: linear-gradient(#000, #000)) or (-webkit-mask-image: linear-gradient(#000, #000)) {
+        .contact-arrow svg {
+            visibility: hidden;
+        }
+
+        .contact-arrow::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+            background: linear-gradient(110deg, var(--forest-950) 28%, #719e82 44%, #b5c9a5 56%, var(--forest-950) 72%);
+            background-size: 360% 100%;
+            background-repeat: no-repeat;
+            animation: contact-wave 4.8s ease-in-out infinite;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M18 13l-6 6M6 13l6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M18 13l-6 6M6 13l6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+
     }
 }

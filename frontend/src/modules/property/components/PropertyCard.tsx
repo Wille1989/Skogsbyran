@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 
+import { imageFilter } from '@/modules/image/helpers/imageFilter';
 import { recordEvent } from '@/modules/analytics/api/api';
 import { type PropertyListingItem } from '@/modules/property/types/types';
 
@@ -42,6 +43,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
                     {primaryImage ? (
                         <img
                             src={primaryImage.urls.medium || primaryImage.urls.large}
+                            style={{ filter: imageFilter(primaryImage.adjustments) }}
                             srcSet={
                                 primaryImage.urls.medium
                                     ? `${primaryImage.urls.medium} 800w, ${primaryImage.urls.large} 1600w`

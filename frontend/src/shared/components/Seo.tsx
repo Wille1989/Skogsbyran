@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation, matchPath } from 'react-router-dom';
 
-import { usePropertyByIdQuery } from '@/modules/property/hooks/queries';
+import { propertyUnavailable, usePropertyByIdQuery } from '@/modules/property/hooks/queries';
 
 import { pageMetadata } from '../seo';
 
@@ -10,9 +10,10 @@ export function Seo() {
 
     const id = matchPath('/property/:propertyId', pathname)?.params.propertyId || '';
 
-    const { data, error } = usePropertyByIdQuery(id);
+    const { data, error } = usePropertyByIdQuery(id, 'public');
 
-    const metadata = pageMetadata(pathname, data?.property, Boolean(error));
+    const status = propertyUnavailable(error) ? 404 : error && !data ? 503 : 200;
+    const metadata = pageMetadata(pathname, data?.property, status);
 
     useEffect(() => {
         document.title = metadata.title;

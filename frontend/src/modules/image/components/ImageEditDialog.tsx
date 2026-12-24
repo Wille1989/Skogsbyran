@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 
 import './ImageEditDialog.css';
 
-import { useEffect, useRef, useId, useMemo } from 'react';
+import { useEffect, useRef, useId } from 'react';
 
 import { ImageForm } from './ImageForm';
 import { useUpdateImagesMutation } from '../hooks/mutations.ts';
@@ -11,10 +11,11 @@ import { type ImageFile, type ImageFormValues } from '../types/types.ts';
 type ImageEditDialogProps = {
     propertyId: string;
     image: ImageFile;
+    onSaved: (image: ImageFile) => void;
     onClose: () => void;
 };
 
-export function ImageEditDialog({ propertyId, image, onClose }: ImageEditDialogProps) {
+export function ImageEditDialog({ propertyId, image, onSaved, onClose }: ImageEditDialogProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -36,39 +37,30 @@ export function ImageEditDialog({ propertyId, image, onClose }: ImageEditDialogP
     const dialogTitleId = useId();
     const updateImages = useUpdateImagesMutation();
 
-    const initialValues = useMemo<ImageFormValues>(
-        () => ({
-            ...image.details,
-            ...image.adjustments,
-        }),
-        [image.details, image.adjustments]
-    );
+    const initialValues = { ...image.details, ...image.adjustments };
 
     const handleSubmit = (values: ImageFormValues): void => {
+        const changed = Object.entries(values).filter(
+            ([key, value]) => initialValues[key as keyof ImageFormValues] !== value
+        );
+
+        if (!changed.length) return onClose();
+
+        const { caption, altText, ...adjustments } =
+            Object.fromEntries(changed) as Partial<ImageFormValues>;
+
         updateImages.mutate(
             {
                 propertyId,
-
-                images: [
-                    {
-                        imageId: image.imageId,
-
-                        details: {
-                            caption: values.caption,
-                            altText: values.altText,
-                        },
-
-                        adjustments: {
-                            brightness: values.brightness,
-                            saturation: values.saturation,
-                            contrast: values.contrast,
-                            gamma: values.gamma,
-                        },
-                    },
-                ],
+                images: [{ imageId: image.imageId, details: { caption, altText }, adjustments }],
             },
             {
-                onSuccess: onClose,
+                onSuccess: (images) => {
+                    const saved = images.find((item) => item.imageId === image.imageId);
+
+                    if (saved) onSaved(saved);
+                    onClose();
+                },
             }
         );
     };

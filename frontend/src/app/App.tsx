@@ -9,7 +9,7 @@ import { LoadingSpinner } from '@/shared/components/LoadingSpinner.tsx';
 /**
  * REACT SPECIFIK
  */
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Routes, Route, Outlet, Link, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 
@@ -47,9 +47,7 @@ const OverviewPage = lazy(() =>
     import('@/modules/admin/pages/OverviewPage').then((module) => ({ default: module.OverviewPage }))
 );
 
-const clientQuery = new QueryClient();
-
-function App({ queryClient = clientQuery }: { queryClient?: QueryClient }) {
+function App({ queryClient }: { queryClient: QueryClient }) {
     return (
         <>
             <QueryClientProvider client={queryClient}>

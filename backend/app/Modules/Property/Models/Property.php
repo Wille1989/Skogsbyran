@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 /**
@@ -27,6 +28,7 @@ use Illuminate\Support\Str;
 class Property extends Model
 {
     use HasFactory;
+    use SoftDeletes;
 
     protected $fillable = [
         'title',
@@ -78,7 +80,7 @@ class Property extends Model
         $slug = $base;
         $suffix = 2;
 
-        while (self::query()->where('slug', $slug)->exists()) {
+        while (self::withTrashed()->where('slug', $slug)->exists()) {
             $slug = "{$base}-{$suffix}";
 
             $suffix++;

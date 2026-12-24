@@ -6,7 +6,8 @@ const template = readFileSync(new URL('../dist/index.html', import.meta.url), 'u
 
 export default async function handler(request, response) {
     const path = '/' + String(request.query.path || '').replace(/^\/+|\/+$/g, '');
-    const result = await renderPage(path, template);
+    const filter = request.query.status;
+    const result = await renderPage(path, template, Array.isArray(filter) ? filter[0] : filter);
 
     response.setHeader('Content-Type', `${result.type}; charset=utf-8`);
     response.setHeader('Cache-Control', 'private, no-store');

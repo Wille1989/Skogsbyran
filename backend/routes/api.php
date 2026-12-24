@@ -59,7 +59,7 @@ Route::middleware(['auth:web', 'admin'])->group(function (): void {
     Route::get('/activity', [ActivityController::class, 'index']);
 
     Route::post('/property', [PropertyController::class, 'store']);
-    Route::delete('/property/{property}', [PropertyController::class, 'destroy']);
+    Route::delete('/property/{property}', [PropertyController::class, 'destroy'])->withTrashed();
 
     /*
     |--------------------------------------------------------------------------

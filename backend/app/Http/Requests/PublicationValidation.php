@@ -26,17 +26,32 @@ final class PublicationValidation
         ];
     }
 
-    /** Validate the paired schedule fields after ordinary field validation. */
+    /** A partial update must account for fields already stored on the property. */
     public static function validate(FormRequest $request, Validator $validator, string $prefix = ''): void
     {
         if ($validator->errors()->isNotEmpty()) {
             return;
         }
 
-        $property = $request->route('property');
+        $routeProperty = $request->route('property');
+        $property = $routeProperty instanceof Property ? $routeProperty : null;
         $visible = $request->exists($prefix.'is_visible')
             ? $request->boolean($prefix.'is_visible')
-            : ($property instanceof Property ? $property->is_visible : true);
+            : ($property->is_visible ?? true);
+
+        if ($visible || $request->input($prefix.'publish_at', $property?->publish_at) !== null) {
+            $stored = [
+                'caption' => $property?->caption,
+                'price' => $property->price_whole_units ?? $property?->price,
+                'size' => $property->size_hectares ?? $property?->size,
+            ];
+
+            foreach ($stored as $field => $value) {
+                if (blank($request->input($prefix.$field, $value))) {
+                    $validator->errors()->add($prefix.$field, 'Fältet krävs för att publicera fastigheten.');
+                }
+            }
+        }
 
         if ($visible && $request->filled($prefix.'publish_at')) {
             $validator->errors()->add($prefix.'publish_at', 'En publicerad fastighet kan inte schemaläggas för publicering.');
@@ -56,9 +71,9 @@ final class PublicationValidation
             if (! $request->filled($prefix.$field)) {
                 continue;
             }
-            
+
             $date = CarbonImmutable::parse($request->string($prefix.$field)->toString());
-            $existing = $property instanceof Property ? $property->getAttribute($field) : null;
+            $existing = $property?->getAttribute($field);
 
             // An unchanged schedule may already be due while the scheduler catches up.
             if ($date->isPast() && ! ($existing instanceof CarbonImmutable && $date->equalTo($existing))) {
