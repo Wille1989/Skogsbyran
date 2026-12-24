@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Services\ContactService;
+
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreContactRequest extends FormRequest
 {
@@ -13,10 +16,11 @@ class StoreContactRequest extends FormRequest
         return true;
     }
 
-    /** @return array<string, array<int, string>> */
+    /** @return array<string, array<int, string|\Illuminate\Validation\Rules\In>> */
     public function rules(): array
     {
         return [
+            'form_id' => ['sometimes', 'required', 'string', Rule::in(array_keys(ContactService::FORMS))],
             'name' => ['required', 'string', 'max:120', 'not_regex:/[\r\n]/'],
             'email' => ['nullable', 'required_without:phone', 'string', 'email:rfc', 'max:254', 'not_regex:/[\r\n]/'],
             'phone' => ['nullable', 'required_without:email', 'string', 'max:50', 'regex:/^[0-9+() .\-]{5,50}$/'],

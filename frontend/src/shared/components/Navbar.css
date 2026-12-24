@@ -46,6 +46,7 @@ html:has(.site-header) {
 }
 
 .site-header nav a {
+    white-space: nowrap;
     padding-block: 9px;
 }
 

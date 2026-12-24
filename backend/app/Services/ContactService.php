@@ -10,8 +10,19 @@ use RuntimeException;
 
 class ContactService
 {
-    public function send(string $name, string $email, string $phone, string $message): void
-    {
+    public const FORMS = [
+        'kontakt-startsida' => 'Startsidan',
+        'kontakt-redovisning' => 'Redovisning',
+        'kontakt-fastigheter' => 'Fastigheter',
+    ];
+
+    public function send(
+        string $name,
+        string $email,
+        string $phone,
+        string $message,
+        string $formId = '',
+    ): void {
         $key = config('services.resend.key');
         $from = config('contact.from_email');
         $to = config('contact.to_email');
@@ -22,11 +33,15 @@ class ContactService
             throw new RuntimeException('Contact mail configuration is missing or invalid.');
         }
 
+        // Older clients may still submit without a form ID.
+        $source = self::FORMS[$formId] ?? null;
+        $origin = $source ? "Formulär: {$source}\nFormulär-ID: {$formId}\n\n" : '';
+
         $payload = [
             'from' => $from,
             'to' => [$to],
-            'subject' => 'Ny kontakt från Skogsbyråns webbplats',
-            'text' => "Namn: {$name}\nE-post: {$email}\nTelefon: {$phone}\n\nMeddelande:\n{$message}",
+            'subject' => $source ? "Ny kontakt från Skogsbyrån – {$source}" : 'Ny kontakt från Skogsbyråns webbplats',
+            'text' => $origin."Namn: {$name}\nE-post: {$email}\nTelefon: {$phone}\n\nMeddelande:\n{$message}",
         ];
 
         if ($email !== '') {

@@ -21,7 +21,7 @@ import { AdminRoute } from '@/modules/auth/components/AdminRoute.tsx';
 import { IndexPage } from '@/modules/property/pages/IndexPage.tsx';
 import { ShowPage } from '@/modules/property/pages/ShowPage.tsx';
 import { AccountingPage } from '@/modules/content/pages/AccountingPage';
-import { AboutPage } from '@/modules/about/pages/AboutPage.tsx';
+import { HomePage } from '@/modules/content/pages/HomePage';
 import { Seo } from '@/shared/components/Seo';
 
 const AuthPage = lazy(() =>
@@ -78,9 +78,10 @@ function App({ queryClient = clientQuery }: { queryClient?: QueryClient }) {
                                 </Layout>
                             }
                         >
-                            <Route path="/" element={<IndexPage />} />
+                            <Route path="/" element={<HomePage />} />
                             <Route path="/redovisning" element={<AccountingPage />} />
-                            <Route path="/om-oss" element={<AboutPage />} />
+                            <Route path="/fastigheter" element={<IndexPage />} />
+                            <Route path="/om-oss" element={<Navigate to="/#om-skogsbyran" replace />} />
                             <Route path="/property/:propertyId" element={<ShowPage />} />
 
                             {adminLoginPath && (

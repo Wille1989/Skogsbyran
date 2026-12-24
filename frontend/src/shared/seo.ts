@@ -24,7 +24,7 @@ export const business = {
 };
 
 export function pageMetadata(path: string, property?: ResponseProperty, missing = false) {
-    const canonicalPath = path.replace(/\/+$/, '') || '/';
+    const canonicalPath = path === '/om-oss' ? '/' : path.replace(/\/+$/, '') || '/';
     let title = 'Sidan hittades inte | Skogsbyrån';
     let description = 'Adressen finns inte eller är inte tillgänglig.';
     let index = false;
@@ -43,11 +43,11 @@ export function pageMetadata(path: string, property?: ResponseProperty, missing 
             'Personlig hjälp med löpande bokföring för företagare, lantbrukare och skogsägare. Kontakta Skogsbyrån i Månsarp utanför Jönköping.';
 
         index = true;
-    } else if (canonicalPath === '/om-oss') {
-        title = 'Om Skogsbyrån i Jönköping – redovisning och förmedling';
+    } else if (canonicalPath === '/fastigheter') {
+        title = 'Fastigheter till salu | Skogsbyrån';
 
         description =
-            'Lär känna Skogsbyrån i Jönköping och ta kontakt om bokföring, rådgivning eller fastighetsförmedling.';
+            'Se aktuella, kommande och sålda skogs- och lantbruksfastigheter i södra Sverige.';
 
         index = true;
     } else if (/^\/property\/[^/]+$/.test(canonicalPath) && !missing) {

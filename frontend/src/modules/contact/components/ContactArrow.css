@@ -1,0 +1,56 @@
+.contact-arrow {
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+    position: relative;
+    width: 56px;
+    height: 30px;
+    margin-inline-start: 6px;
+    border-radius: 10px;
+    background-color: var(--sage-200);
+    color: var(--forest-950);
+}
+
+.contact-arrow:is(:hover, :focus-visible) {
+    background-color: #b7cbb4;
+    color: var(--forest-950);
+}
+
+.contact-arrow:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .contact-arrow {
+        background-image: linear-gradient(
+            110deg,
+            transparent 28%,
+            rgb(113 158 130 / 42%) 44%,
+            rgb(245 249 221 / 80%) 56%,
+            transparent 72%
+        );
+        background-size: 360% 100%;
+        background-repeat: no-repeat;
+        animation: contact-wave 4.8s ease-in-out infinite;
+        transition: background-color 300ms ease;
+    }
+}
+
+@keyframes contact-wave {
+    0% {
+        background-position: 100% 50%;
+    }
+
+    85%, 100% {
+        background-position: 0% 50%;
+    }
+}
+
+@media (pointer: coarse) {
+    .contact-arrow::after {
+        content: '';
+        position: absolute;
+        inset: -7px 0;
+    }
+}

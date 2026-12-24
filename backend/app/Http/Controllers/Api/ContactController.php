@@ -23,6 +23,7 @@ class ContactController extends Controller
                 $request->string('email')->toString(),
                 $request->string('phone')->toString(),
                 $request->string('message')->toString(),
+                $request->string('form_id')->toString(),
             );
         } catch (Throwable $exception) {
             Log::error('Contact email could not be sent.', ['exception_type' => $exception::class]);

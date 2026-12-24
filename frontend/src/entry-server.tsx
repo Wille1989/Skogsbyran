@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider, dehydrate } from '@tanstack/react-que
 
 import Layout from './shared/components/Layout';
 import { IndexPage } from './modules/property/pages/IndexPage';
-import { AboutPage } from './modules/about/pages/AboutPage';
+import { HomePage } from './modules/content/pages/HomePage';
 import { AccountingPage } from './modules/content/pages/AccountingPage';
 import { siteTextsKey } from './modules/content/hooks/useSiteTexts';
 import { baseURL } from './shared/config/baseURL';
@@ -48,7 +48,7 @@ export async function renderPage(path: string, template: string) {
             const paths = [
                 '/',
                 '/redovisning',
-                '/om-oss',
+                '/fastigheter',
                 ...data.properties
                     .filter((p) => p.details.isVisible)
                     .map((p) => `/property/${encodeURIComponent(p.propertyId)}`),
@@ -64,21 +64,21 @@ export async function renderPage(path: string, template: string) {
         const propertyPath = /^\/property\/[^/]+$/.test(path);
 
         const texts =
-            propertyPath || ['/', '/redovisning', '/om-oss'].includes(path)
+            propertyPath || ['/', '/redovisning', '/fastigheter', '/om-oss'].includes(path)
                 ? publicData('/site-texts').catch(() => null)
                 : null;
 
-        if (path === '/') {
-            // The accounting section remains available if listings are temporarily offline.
-            const data = await publicData('/properties').catch(() => null);
+        if (path === '/' || path === '/om-oss') {
+            page = <HomePage />;
+        } else if (path === '/fastigheter') {
+            const data = await publicData('/properties');
 
             if (data) client.setQueryData(propertyQueryKeys.all, data);
 
             page = <IndexPage />;
         } else if (path === '/redovisning') {
             page = <AccountingPage />;
-        } else if (path === '/om-oss') page = <AboutPage />;
-        else if (propertyPath) {
+        } else if (propertyPath) {
             const id = decodeURIComponent(path.split('/')[2]);
 
             const data = (await publicData(

@@ -1,8 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { IconChristmasTree } from '@tabler/icons-react';
 
-import { ContactButton } from '@/modules/contact/components/ContactButton';
-
 import './Navbar.css';
 
 function Navbar({ showContact }: { showContact: boolean }) {
@@ -20,11 +18,16 @@ function Navbar({ showContact }: { showContact: boolean }) {
                 <nav aria-label="Huvudmeny">
                     <NavLink to="/redovisning">Redovisning</NavLink>
 
-                    <Link to="/#fastigheter">Fastigheter</Link>
-                    <NavLink to="/om-oss">Om oss</NavLink>
+                    <NavLink to="/fastigheter">Fastigheter</NavLink>
+
+                    <Link to="/#om-skogsbyran">Om oss</Link>
                 </nav>
 
-                {showContact && <ContactButton className="site-action">Kontakta mig</ContactButton>}
+                {showContact && (
+                    <Link to="/#kontakt" className="site-action">
+                        Kontakta mig
+                    </Link>
+                )}
             </div>
         </header>
     );

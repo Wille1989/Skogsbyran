@@ -3,6 +3,7 @@
         "api/page.js": { "includeFiles": "{dist/index.html,dist-ssr/**}", "maxDuration": 30 }
     },
     "routes": [
+        { "src": "/om-oss/?", "status": 308, "headers": { "Location": "/#om-skogsbyran" } },
         { "src": "/index.html", "status": 308, "headers": { "Location": "/" } },
         { "src": "/backend/(.*)", "dest": "https://skogsbyran.onrender.com/$1" },
         {

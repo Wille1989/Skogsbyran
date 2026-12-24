@@ -1,6 +1,9 @@
 import { apiFetch } from '@/shared/api/apiFetch';
 import { baseURL } from '@/shared/config/baseURL';
 
+export type ContactPage = 'startsida' | 'redovisning' | 'fastigheter';
+export type ContactFormId = `kontakt-${ContactPage}`;
+
 export type ContactValues = {
     name: string;
     email: string;
@@ -9,11 +12,11 @@ export type ContactValues = {
     website: string;
 };
 
-export function sendContact(values: ContactValues): Promise<{ message: string }> {
+export function sendContact(values: ContactValues, formId: ContactFormId): Promise<{ message: string }> {
     return apiFetch(`${baseURL}/contact`, {
         method: 'POST',
         credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, form_id: formId }),
     });
 }

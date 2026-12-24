@@ -46,7 +46,7 @@ export function HomeIntro() {
 
                     <p className="site-copy">{text('propertyIntro')}</p>
 
-                    <Link to="/#fastigheter" className="property-link">
+                    <Link to="/fastigheter" className="property-link">
                         Se fastigheter <IconArrowRight size={20} aria-hidden="true" />
                     </Link>
                 </section>

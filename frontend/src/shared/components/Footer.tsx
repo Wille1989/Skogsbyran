@@ -41,7 +41,7 @@ function Footer() {
                 </div>
 
                 <p className="footer-copyright">
-                    <Link to="/om-oss">Om Skogsbyrån &amp; kontakt</Link>
+                    <Link to="/#om-skogsbyran">Om Skogsbyrån &amp; kontakt</Link>
                     <br />© {new Date().getFullYear()} Skogsbyrån i Jönköping
                 </p>
             </div>

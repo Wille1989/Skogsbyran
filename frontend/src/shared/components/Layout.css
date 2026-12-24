@@ -98,3 +98,32 @@ body {
     background: var(--accent);
     color: var(--white-warm);
 }
+
+.breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.breadcrumbs a {
+    color: var(--forest-900);
+    font-weight: 600;
+    padding-block: 6px;
+}
+
+.breadcrumbs a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.breadcrumbs svg {
+    flex-shrink: 0;
+}
+
+.breadcrumbs span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}

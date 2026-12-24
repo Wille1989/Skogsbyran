@@ -1,34 +1,47 @@
+import { IconMail, IconMapPin, IconPhone } from '@tabler/icons-react';
+
+import type { ContactPage } from '../api/api';
+
 import { ContactForm } from './ContactForm';
 
 import './ContactPanel.css';
 
-export function ContactPanel() {
+function ContactDetails() {
     return (
-        <dialog id="contact-panel" className="contact-panel" aria-labelledby="contact-panel-title">
-            <div className="contact-panel-heading">
-                <h2 id="contact-panel-title">Kontakta mig</h2>
+        <section className="contact-details" aria-label="Kontaktuppgifter">
+            <address>
+                <div>
+                    <IconMapPin size={21} aria-hidden="true" />
+                    <span>Tranhult 11, 562 91 Månsarp</span>
+                </div>
 
-                <form method="dialog">
-                    <button className="contact-close" autoFocus>
-                        Stäng <span aria-hidden="true">×</span>
-                    </button>
-                </form>
+                <div>
+                    <IconPhone size={21} aria-hidden="true" />
+                    <a href="tel:+46761354649">0761-35 46 49</a>
+                </div>
+
+                <div>
+                    <IconMail size={21} aria-hidden="true" />
+                    <span>
+                        <a href="mailto:skogsbyran.jonkoping@telia.com">skogsbyran.jonkoping@telia.com</a>
+                        <a href="mailto:magnustrana@gmail.com">magnustrana@gmail.com</a>
+                    </span>
+                </div>
+            </address>
+        </section>
+    );
+}
+
+export function ContactPanel({ page }: { page: ContactPage }) {
+    return (
+        <section id="kontakt" className="inline-contact" aria-labelledby="inline-contact-title">
+            <div className="inline-contact-info">
+                <h2 id="inline-contact-title">Kontakta mig</h2>
+
+                <ContactDetails />
             </div>
 
-            <ContactForm />
-
-            <section className="contact-details" aria-labelledby="contact-details-title">
-                <h3 id="contact-details-title">Du kan också kontakta mig direkt</h3>
-
-                <address>
-                    Tranhult 11
-                    <br />
-                    562 91 Månsarp
-                    <a href="tel:+46761354649">0761-35 46 49</a>
-                    <a href="mailto:skogsbyran.jonkoping@telia.com">skogsbyran.jonkoping@telia.com</a>
-                    <a href="mailto:magnustrana@gmail.com">magnustrana@gmail.com</a>
-                </address>
-            </section>
-        </dialog>
+            <ContactForm formId={`kontakt-${page}`} />
+        </section>
     );
 }

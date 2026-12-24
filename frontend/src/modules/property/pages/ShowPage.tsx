@@ -1,9 +1,10 @@
+import { Breadcrumbs } from '@/shared/components/Breadcrumbs';
 import './ShowPage.css';
 import './PropertyDetail.css';
 
 import { lazy, Suspense } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { IconArrowLeft, IconCoins, IconTrees, IconMapPin, IconTag } from '@tabler/icons-react';
+import { useParams } from 'react-router-dom';
+import { IconCoins, IconTrees, IconMapPin, IconTag } from '@tabler/icons-react';
 
 import { usePropertyByIdQuery } from '../hooks/queries';
 
@@ -34,7 +35,7 @@ export function ShowPage() {
     if (error || !data?.property)
         return (
             <section className="property-detail-page">
-                <Link to="/">Tillbaka</Link>
+                <Breadcrumbs current="Fastighet" property />
 
                 <h1>Fastigheten kunde inte hämtas</h1>
 
@@ -92,10 +93,7 @@ export function ShowPage() {
 
     return (
         <article className="property-detail-page">
-            <Link to="/" className="detail-pill detail-back">
-                <IconArrowLeft size={19} aria-hidden="true" />
-                Tillbaka
-            </Link>
+            <Breadcrumbs current={details.title} property />
 
             <header className="detail-heading">
                 <h1>{details.title}</h1>

@@ -3,9 +3,9 @@ import { useForm } from 'react-hook-form';
 
 import { ApiError } from '@/shared/api/apiFetch';
 
-import { sendContact, type ContactValues } from '../api/api';
+import { sendContact, type ContactFormId, type ContactValues } from '../api/api';
 
-export function ContactForm() {
+export function ContactForm({ formId }: { formId: ContactFormId }) {
     const confirmation = useRef<HTMLDialogElement>(null);
     const [feedback, setFeedback] = useState<{ message: string; failed: boolean } | null>(null);
     const sending = useRef(false);
@@ -30,7 +30,7 @@ export function ContactForm() {
         setFeedback(null);
 
         try {
-            const response = await sendContact(values);
+            const response = await sendContact(values, formId);
 
             reset();
             setFeedback({ message: response.message, failed: false });
@@ -75,6 +75,7 @@ export function ContactForm() {
 
     return (
         <form
+            id={formId}
             className="form contact-form"
             noValidate
             aria-busy={isSubmitting}
@@ -82,41 +83,45 @@ export function ContactForm() {
             onSubmit={handleSubmit(submit)}
         >
             <div className="form-field">
-                <label htmlFor="contact-name">Namn (obligatoriskt)</label>
+                <label htmlFor={`${formId}-name`}>Namn (obligatoriskt)</label>
 
                 <input
                     maxLength={120}
                     readOnly={isSubmitting}
-                    id="contact-name"
+                    id={`${formId}-name`}
                     autoComplete="name"
                     required
                     aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                    aria-describedby={errors.name ? `${formId}-name-error` : undefined}
                     {...register('name', {
                         validate: (value) => Boolean(value.trim()) || 'Ange ditt namn.',
                     })}
                 />
 
                 {errors.name && (
-                    <p id="contact-name-error" className="form-error" role="alert">
+                    <p id={`${formId}-name-error`} className="form-error" role="alert">
                         {errors.name.message}
                     </p>
                 )}
             </div>
 
-            <p id="contact-method-hint">Ange e-postadress och/eller telefonnummer.</p>
+            <p id={`${formId}-method-hint`}>Ange e-postadress eller telefonnummer så att jag kan svara dig.</p>
 
-            <div className="form-field">
-                <label htmlFor="contact-email">E-postadress</label>
+            <div className="form-field contact-method">
+                <label htmlFor={`${formId}-email`}>E-postadress</label>
 
                 <input
                     maxLength={254}
                     readOnly={isSubmitting}
-                    id="contact-email"
+                    id={`${formId}-email`}
                     type="email"
                     autoComplete="email"
                     aria-invalid={Boolean(errors.email)}
-                    aria-describedby={`contact-method-hint${errors.email ? ' contact-email-error' : ''}`}
+                    aria-describedby={
+                        errors.email
+                            ? `${formId}-method-hint ${formId}-email-error`
+                            : `${formId}-method-hint`
+                    }
                     {...register('email', {
                         deps: ['phone'],
 
@@ -134,23 +139,27 @@ export function ContactForm() {
                 />
 
                 {errors.email && (
-                    <p id="contact-email-error" className="form-error" role="alert">
+                    <p id={`${formId}-email-error`} className="form-error" role="alert">
                         {errors.email.message}
                     </p>
                 )}
             </div>
 
-            <div className="form-field">
-                <label htmlFor="contact-phone">Telefon</label>
+            <div className="form-field contact-method">
+                <label htmlFor={`${formId}-phone`}>Telefon</label>
 
                 <input
                     maxLength={50}
                     readOnly={isSubmitting}
-                    id="contact-phone"
+                    id={`${formId}-phone`}
                     type="tel"
                     autoComplete="tel"
                     aria-invalid={Boolean(errors.phone)}
-                    aria-describedby={`contact-method-hint${errors.phone ? ' contact-phone-error' : ''}`}
+                    aria-describedby={
+                        errors.phone
+                            ? `${formId}-method-hint ${formId}-phone-error`
+                            : `${formId}-method-hint`
+                    }
                     {...register('phone', {
                         deps: ['email'],
 
@@ -166,25 +175,29 @@ export function ContactForm() {
                         },
                     })}
                 />
+
+                {errors.phone && (
+                    <p id={`${formId}-phone-error`} className="form-error" role="alert">
+                        {errors.phone.message}
+                    </p>
+                )}
             </div>
 
-            {errors.phone && (
-                <p id="contact-phone-error" className="form-error" role="alert">
-                    {errors.phone.message}
-                </p>
-            )}
-
             <div className="form-field">
-                <label htmlFor="contact-message">Meddelande (obligatoriskt)</label>
+                <label htmlFor={`${formId}-message`}>Meddelande (obligatoriskt)</label>
 
                 <textarea
-                    id="contact-message"
+                    id={`${formId}-message`}
                     rows={4}
                     maxLength={5000}
                     required
                     readOnly={isSubmitting}
                     aria-invalid={Boolean(errors.message)}
-                    aria-describedby={`contact-message-count${errors.message ? ' contact-message-error' : ''}`}
+                    aria-describedby={
+                        errors.message
+                            ? `${formId}-message-count ${formId}-message-error`
+                            : `${formId}-message-count`
+                    }
                     {...register('message', {
                         validate: (value) =>
                             (value.match(/\p{L}/gu)?.length ?? 0) >= 10 ||
@@ -197,7 +210,7 @@ export function ContactForm() {
                     })}
                 />
 
-                <small id="contact-message-count" className="contact-message-count" role="status">
+                <small id={`${formId}-message-count`} className="contact-message-count" role="status">
                     {lettersRemaining > 0
                         ? `${lettersRemaining} bokstäver kvar innan du kan skicka`
                         : 'Minst 10 bokstäver – klart att skicka'}
@@ -205,14 +218,14 @@ export function ContactForm() {
             </div>
 
             {errors.message && (
-                <p id="contact-message-error" className="form-error" role="alert">
+                <p id={`${formId}-message-error`} className="form-error" role="alert">
                     {errors.message.message}
                 </p>
             )}
 
             <div className="contact-honeypot" aria-hidden="true">
-                <label htmlFor="contact-website">Lämna detta fält tomt</label>
-                <input id="contact-website" tabIndex={-1} autoComplete="off" {...register('website')} />
+                <label htmlFor={`${formId}-website`}>Lämna detta fält tomt</label>
+                <input id={`${formId}-website`} tabIndex={-1} autoComplete="off" {...register('website')} />
             </div>
 
             <div className="form-actions">
@@ -233,17 +246,17 @@ export function ContactForm() {
             <dialog
                 ref={confirmation}
                 className="contact-confirmation"
-                aria-labelledby="contact-confirmation-title"
-                aria-describedby="contact-confirmation-description"
+                aria-labelledby={`${formId}-confirmation-title`}
+                aria-describedby={`${formId}-confirmation-description`}
                 onClose={(event) => event.stopPropagation()}
             >
                 <span className="contact-confirmation-icon" aria-hidden="true">
                     ✓
                 </span>
 
-                <h2 id="contact-confirmation-title">Tack för ditt meddelande!</h2>
+                <h2 id={`${formId}-confirmation-title`}>Tack för ditt meddelande!</h2>
 
-                <p id="contact-confirmation-description">
+                <p id={`${formId}-confirmation-description`}>
                     Ditt meddelande har skickats. Jag återkommer så snart jag kan.
                 </p>
 

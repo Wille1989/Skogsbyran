@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 import { recordEvent } from '@/modules/analytics/api/api';
 import { type PropertyListingItem } from '@/modules/property/types/types';
@@ -17,6 +17,7 @@ import './PropertyCard.css';
 type PropertyCardProps = { property: PropertyListingItem };
 
 export function PropertyCard({ property }: PropertyCardProps) {
+    const { search } = useLocation();
     const primaryImage = property.primaryImage;
     const location = locationLabel(property);
 
@@ -24,6 +25,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
         <article className="property-card">
             <Link
                 to={`/property/${property.propertyId}`}
+                state={{ listingSearch: search }}
                 onClick={() =>
                     recordEvent({ event_type: 'property_click', property_id: property.propertyId })
                 }
