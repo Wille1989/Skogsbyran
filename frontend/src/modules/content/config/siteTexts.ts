@@ -11,6 +11,10 @@ function propertyGroup(group: string) {
         field('Fastigheter', label, limit, initial, group);
 }
 
+function serviceName(name: string) {
+    return field('Tjänster', name, 60, name, 'Tjänsteöversikt');
+}
+
 const listingField = propertyGroup('Filter och försäljningsstatus');
 const factField = propertyGroup('Fastighetsfakta och beskrivning');
 const mediaField = propertyGroup('Bilder och dokument');
@@ -160,8 +164,19 @@ export const siteFields = {
         'Tjänster',
         'Inledning',
         600,
-        'Jag hjälper företagare, lantbrukare och skogsägare med både den löpande ekonomin och de större besluten om gården. Du har kontakt med mig från första samtalet.'
+        'Jag hjälper dig med bokföringen i vardagen och med större beslut om företaget, gården och skogen.'
     ),
+
+    financeService: serviceName('Företagsekonomi'),
+    taxService: serviceName('Deklarationer'),
+    successionService: serviceName('Generationsväxling'),
+    familyService: serviceName('Familjerätt'),
+    probateService: serviceName('Bouppteckningar'),
+    transferService: serviceName('Fastighetsöverlåtelser'),
+    valuationService: serviceName('Värdering av fastigheter'),
+    propertyLawService: serviceName('Fastighetsrätt'),
+    compensationService: serviceName('Intrång och skadereglering'),
+    farmingService: serviceName('EU-stöd för jordbruket'),
 
     bookkeepingTitle: field('Tjänster', 'Rubrik för bokföring', 80, 'Bokföring och företagsekonomi'),
 
@@ -169,25 +184,43 @@ export const siteFields = {
         'Tjänster',
         'Text om bokföring och deklarationer',
         800,
-        'Jag sköter din löpande bokföring, stämmer av konton och hjälper dig med deklarationen. Funderar du på att köpa en maskin eller bygga ut? Då går vi igenom hur investeringen skulle påverka företagets ekonomi.'
+        'Jag sköter din löpande bokföring och stämmer av kontona. När det är dags att deklarera går vi igenom underlagen och jag hjälper dig med deklarationen.\n\nFunderar du på att köpa en maskin eller bygga ut? Vi räknar på hur investeringen skulle påverka företagets ekonomi.'
     ),
 
-    familyTitle: field('Tjänster', 'Rubrik för familjerätt', 80, 'Generationsskifte och familjerätt'),
+    successionTitle: field('Tjänster', 'Rubrik för generationsväxling', 80, 'Generationsväxling'),
+
+    successionBody: field(
+        'Tjänster',
+        'Text om generationsväxling',
+        800,
+        'Ska nästa generation ta över gården? Vi börjar med att prata om vad ni i familjen vill, vem som ska ta över och när. Jag hjälper er att gå igenom gårdens ekonomi och planera överlåtelsen så att både den som lämnar över och den som tar vid vet vad den innebär.'
+    ),
+
+    familyTitle: field('Tjänster', 'Rubrik för familjerätt', 80, 'Familjerätt och bouppteckningar'),
 
     familyBody: field(
         'Tjänster',
-        'Text om generationsskifte och familjerätt',
+        'Text om familjerätt och bouppteckningar',
         800,
-        'Ska nästa generation ta över gården? Jag hjälper er att planera överlåtelsen utifrån familjens önskemål och gårdens ekonomi. Jag ger också råd i familjerättsliga frågor och hjälper till med bouppteckningar.'
+        'Jag ger råd i familjerättsliga frågor, till exempel när flera i familjen äger en fastighet tillsammans.\n\nEfter ett dödsfall hjälper jag er med bouppteckningen. Vi går igenom vilka handlingar som behövs och sammanställer dödsboets tillgångar och skulder.'
     ),
 
-    landTitle: field('Tjänster', 'Rubrik för fastigheter och mark', 80, 'Fastigheter och mark'),
+    landTitle: field('Tjänster', 'Rubrik för fastighetsaffärer', 80, 'Fastighetsaffärer'),
 
     landBody: field(
         'Tjänster',
-        'Text om fastigheter och mark',
+        'Text om värdering och fastighetsöverlåtelser',
         800,
-        'Jag värderar fastigheter och hjälper dig med fastighetsöverlåtelser och frågor om fastighetsrätt. Om en ny väg eller ledning ska dras över din mark kan jag ge råd om intrång och skadereglering.'
+        'Vad är gården värd? Jag värderar skogs- och lantbruksfastigheter och går igenom hur skog, mark och byggnader påverkar värdet.\n\nJag hjälper dig också med fastighetsöverlåtelser, både när du säljer till en ny ägare och när fastigheten ska stanna inom familjen.'
+    ),
+
+    propertyLawTitle: field('Tjänster', 'Rubrik för fastighetsrätt', 80, 'Fastighetsrätt'),
+
+    propertyLawBody: field(
+        'Tjänster',
+        'Text om fastighetsrätt, intrång och skadereglering',
+        800,
+        'Ska en väg byggas eller en ledning dras över din mark? Jag hjälper dig att förstå vad intrånget innebär för din fastighet och hur det påverkar din möjlighet att bruka marken.\n\nJag ger också råd om skadereglering. Vi går igenom vilka skador som har uppstått och underlaget för ersättningen.'
     ),
 
     farmingTitle: field('Tjänster', 'Rubrik för EU-stöd', 80, 'EU-stöd för jordbruket'),

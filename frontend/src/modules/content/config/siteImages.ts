@@ -4,8 +4,10 @@ export const siteImages = {
     woodland: 'Om oss – den lilla bilden',
     office: 'Tjänster – inledning',
     receipts: 'Tjänster – löpande bokföring',
-    meeting: 'Tjänster – generationsskifte och familjerätt',
-    estate: 'Tjänster – fastigheter och mark',
+    homestead: 'Tjänster – generationsväxling',
+    meeting: 'Tjänster – familjerätt och bouppteckningar',
+    estate: 'Tjänster – fastighetsaffärer',
+    forest: 'Tjänster – fastighetsrätt',
     pasture: 'Tjänster – EU-stöd för jordbruket',
     propertyMeeting: 'Fastigheter – bilden inför kontakt',
 };

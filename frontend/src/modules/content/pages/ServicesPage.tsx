@@ -6,18 +6,35 @@ import { useSiteTexts } from '../hooks/useSiteTexts';
 
 import './ServicesPage.css';
 
+const overview = [
+    'financeService',
+    'taxService',
+    'successionService',
+    'familyService',
+    'probateService',
+    'transferService',
+    'valuationService',
+    'propertyLawService',
+    'compensationService',
+    'farmingService',
+] as const;
+
 const services = [
     { title: 'bookkeepingTitle', body: 'bookkeepingBody', image: 'receipts' },
+    { title: 'successionTitle', body: 'successionBody', image: 'homestead' },
     { title: 'familyTitle', body: 'familyBody', image: 'meeting' },
     { title: 'landTitle', body: 'landBody', image: 'estate' },
+    { title: 'propertyLawTitle', body: 'propertyLawBody', image: 'forest' },
     { title: 'farmingTitle', body: 'farmingBody', image: 'pasture' },
 ] as const;
 
 const photos = {
     office: 'accounting-office',
     receipts: 'accounting-receipts',
+    homestead: 'services-homestead',
     meeting: 'accounting-meeting',
     estate: 'services-estate',
+    forest: 'services-forest',
     pasture: 'services-pasture',
 };
 
@@ -48,6 +65,12 @@ export function ServicesPage() {
                     <h1>{copy('serviceTitle')}</h1>
 
                     <p className="site-copy">{copy('serviceIntro')}</p>
+
+                    <ul className="service-overview">
+                        {overview.map((key) => (
+                            <li key={key}>{copy(key)}</li>
+                        ))}
+                    </ul>
                 </div>
 
                 <ServiceImage image="office" />
