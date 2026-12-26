@@ -59,7 +59,7 @@ export function IndexPage() {
                                     setParams(filter === filters[0] ? {} : { status: filter.title })
                                 }
                             >
-                                {copy(filter.label)} ({count})
+                                {copy(filter.label, 'control')} ({count})
                             </button>
                         );
                     })}
@@ -117,7 +117,7 @@ export function IndexPage() {
                     <h2>{copy('teaserTitle')}</h2>
 
                     <p className="site-copy">
-                        {copy('teaserBody', true)}&nbsp;<ContactArrow />
+                        {copy('teaserBody', 'trimEnd')}&nbsp;<ContactArrow />
                     </p>
                 </section>
 

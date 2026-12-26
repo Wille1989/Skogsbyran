@@ -1,4 +1,5 @@
 .site-canvas {
+    position: relative;
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
@@ -22,10 +23,10 @@
 .site-canvas :is([data-edit-text], [data-edit-image]) {
     cursor: pointer;
     outline-offset: 3px;
-    border-radius: 4px;
 }
 
 .site-canvas [data-edit-text] {
+    border-radius: 4px;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
 }
@@ -36,7 +37,7 @@
 }
 
 .site-canvas [data-edit-text]:is(:hover, :focus-visible, [data-chosen]),
-.site-canvas [data-edit-image]:is(:hover, :focus-visible) {
+.site-canvas [data-edit-image]:is(:hover, :focus-visible, [data-chosen]) {
     outline: 2px solid #337958;
     background: #bad1ae50;
 }

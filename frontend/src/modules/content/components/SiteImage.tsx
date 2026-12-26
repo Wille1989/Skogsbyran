@@ -28,6 +28,7 @@ export function SiteImage({ imageKey, src, srcSet, ...props }: Props) {
                 role: 'button',
                 tabIndex: 0,
                 'data-edit-image': imageKey,
+                'data-chosen': preview.selectedImage === imageKey || undefined,
                 'aria-label': 'Byt bild – ' + siteImages[imageKey],
                 onClick: () => edit(imageKey),
                 onKeyDown: (event) => {

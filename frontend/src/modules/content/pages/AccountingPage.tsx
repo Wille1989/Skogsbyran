@@ -57,7 +57,7 @@ export function AccountingPage() {
                     <p className="site-copy">{copy('startBody')}</p>
 
                     <p className="accounting-contact">
-                        {copy('accountingInvitation', true)}&nbsp;<ContactArrow />
+                        {copy('accountingInvitation', 'trimEnd')}&nbsp;<ContactArrow />
                     </p>
                 </div>
 

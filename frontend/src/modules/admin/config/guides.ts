@@ -4,7 +4,7 @@ export const guides = {
         intro: 'Här sköter du annonserna och texterna på webbplatsen.',
         steps: [
             'Under Fastighetsöversikt kan du skapa en annons eller ändra en befintlig.',
-            'Välj Sidtexter i menyn för att ändra till exempel presentationen av dina tjänster.',
+            'Välj Texter och bilder i menyn för att ändra hur du presenterar dina tjänster.',
             'Tryck på ett i vid en rubrik för att få hjälp med just den delen.',
         ],
     },

@@ -48,14 +48,25 @@ export function SiteCanvas({ page, texts, images, selection, onSelect }: Props) 
         target?.scrollIntoView({ block: 'nearest' });
     }, [selection]);
 
-    function renderText(key: TextKey, value: string) {
+    function renderText(key: TextKey, value: string, inControl: boolean) {
+        const chosen = selection && 'text' in selection && selection.text === key;
+
+        // Menu items, links and filters already have a focusable control.
+        if (inControl) {
+            return (
+                <span data-edit-text={key} data-chosen={chosen || undefined}>
+                    {value || siteFields[key].label}
+                </span>
+            );
+        }
+
         return (
             <span
                 data-edit-text={key}
-                data-chosen={selection && 'text' in selection && selection.text === key || undefined}
+                data-chosen={chosen || undefined}
                 role="button"
                 tabIndex={0}
-                aria-label={'Redigera ' + siteFields[key].label}
+                aria-label={'Redigera ' + siteFields[key].label + ' – ' + siteFields[key].section}
                 onClick={() => onSelect?.({ text: key })}
                 onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
@@ -75,6 +86,7 @@ export function SiteCanvas({ page, texts, images, selection, onSelect }: Props) 
             images,
             renderText: onSelect && renderText,
             editImage: onSelect && ((image) => onSelect({ image })),
+            selectedImage: selection && 'image' in selection ? selection.image : undefined,
         }}>
             <div className="site-canvas" ref={canvas}>
                 <div

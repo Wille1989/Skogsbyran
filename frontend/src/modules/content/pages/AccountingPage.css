@@ -74,6 +74,6 @@
 
     .accounting-page img {
         width: 100%;
-        aspect-ratio: auto;
+        aspect-ratio: 1024 / 504;
     }
 }

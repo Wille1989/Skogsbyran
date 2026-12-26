@@ -82,6 +82,8 @@
 }
 
 .site-studio {
+    position: fixed;
+    inset: 0;
     height: 100dvh;
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -129,6 +131,10 @@
     background: white;
 }
 
+.site-studio .site-toolbar select {
+    width: auto;
+}
+
 .studio-modes {
     gap: 3px;
     padding: 3px;
@@ -161,6 +167,7 @@
 }
 
 .studio-message p {
+    max-width: none;
     margin: 0;
     padding: 6px 14px;
 }

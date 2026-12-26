@@ -9,13 +9,13 @@ export function Breadcrumbs({ current, property = false }: { current: string; pr
 
     return (
         <nav className="breadcrumbs" aria-label="Brödsmulor">
-            <Link to="/">{copy('breadcrumbHome')}</Link>
+            <Link to="/">{copy('breadcrumbHome', 'control')}</Link>
             <IconChevronRight size={14} aria-hidden="true" />
 
             {property && (
                 <>
                     <Link to={{ pathname: '/fastigheter', search: state?.listingSearch }}>
-                        {copy('propertyNav')}
+                        {copy('propertyNav', 'control')}
                     </Link>
                     <IconChevronRight size={14} aria-hidden="true" />
                 </>

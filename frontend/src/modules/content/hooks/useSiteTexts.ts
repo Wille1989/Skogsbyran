@@ -14,8 +14,9 @@ type TextResponse = { texts: SiteTexts; images?: PublishedImages };
 export const SitePreview = createContext<{
     texts: SiteTexts;
     images: ImageDraft;
-    renderText?: (key: TextKey, value: string) => ReactNode;
+    renderText?: (key: TextKey, value: string, inControl: boolean) => ReactNode;
     editImage?: (slot: ImageSlot) => void;
+    selectedImage?: ImageSlot;
 } | null>(null);
 
 export function useSiteTexts() {
@@ -31,10 +32,10 @@ export function useSiteTexts() {
     const text = (key: TextKey) =>
         preview?.texts[key] ?? query.data?.texts?.[key] ?? siteFields[key].initial;
 
-    function copy(key: TextKey, trimEnd = false) {
-        const value = trimEnd ? text(key).trimEnd() : text(key);
+    function copy(key: TextKey, mode?: 'trimEnd' | 'control') {
+        const value = mode === 'trimEnd' ? text(key).trimEnd() : text(key);
 
-        return preview?.renderText?.(key, value) ?? value;
+        return preview?.renderText?.(key, value, mode === 'control') ?? value;
     }
 
     return { text, copy, query, preview };

@@ -447,8 +447,8 @@
     max-width: 80px;
 }
 
-.admin-layout input,
-.admin-layout textarea,
+.admin-layout input:not(:where(.site-canvas *)),
+.admin-layout textarea:not(:where(.site-canvas *)),
 .admin-layout select {
     min-height: 38px;
     width: 100%;

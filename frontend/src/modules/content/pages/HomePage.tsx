@@ -27,7 +27,7 @@ export function HomePage() {
                         <h2 id="home-about-title">{copy('aboutTitle')}</h2>
 
                         <p className="site-copy">
-                            {copy('aboutBody', true)}&nbsp;<ContactArrow />
+                            {copy('aboutBody', 'trimEnd')}&nbsp;<ContactArrow />
                         </p>
                     </div>
 

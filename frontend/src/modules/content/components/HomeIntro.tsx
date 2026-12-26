@@ -35,7 +35,7 @@ export function HomeIntro() {
                     <p className="site-copy">{copy('accountingIntro')}</p>
 
                     <Link to="/redovisning" className="site-action">
-                        {copy('accountingLink')} <IconArrowRight size={20} aria-hidden="true" />
+                        {copy('accountingLink', 'control')} <IconArrowRight size={20} aria-hidden="true" />
                     </Link>
                 </section>
 
@@ -47,7 +47,7 @@ export function HomeIntro() {
                     <p className="site-copy">{copy('propertyIntro')}</p>
 
                     <Link to="/fastigheter" className="property-link">
-                        {copy('propertyLink')} <IconArrowRight size={20} aria-hidden="true" />
+                        {copy('propertyLink', 'control')} <IconArrowRight size={20} aria-hidden="true" />
                     </Link>
                 </section>
             </div>
