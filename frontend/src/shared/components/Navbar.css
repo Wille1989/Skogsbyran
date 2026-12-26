@@ -139,8 +139,8 @@ html:has(.site-header) {
         order: 1;
         width: 100%;
         justify-content: space-around;
-        font-size: 0.8125rem;
-        gap: 6px;
+        font-size: clamp(0.75rem, 3.5vw, 0.8125rem);
+        gap: 4px;
     }
 }
 

@@ -49,11 +49,12 @@ function Navbar({ showContact }: { showContact: boolean }) {
                 )}
 
                 <nav aria-label="Huvudmeny">
-                    <NavLink to="/redovisning">{copy('accountingNav', 'control')}</NavLink>
+                    <Link to="/#om-skogsbyran">{copy('aboutNav', 'control')}</Link>
+
+                    <NavLink to="/tjanster">{copy('accountingNav', 'control')}</NavLink>
 
                     <NavLink to="/fastigheter">{copy('propertyNav', 'control')}</NavLink>
 
-                    <Link to="/#om-skogsbyran">{copy('aboutNav', 'control')}</Link>
                     {showContact && <Link className="nav-contact" to="/#kontakt">Kontakt</Link>}
                 </nav>
             </div>

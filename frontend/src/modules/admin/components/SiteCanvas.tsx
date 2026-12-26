@@ -4,7 +4,7 @@ import { ContactPanel } from '@/modules/contact/components/ContactPanel';
 import type { ImageDraft, ImageSlot } from '@/modules/content/config/siteImages';
 import { siteFields, siteTextKeys, type SiteTexts, type TextKey } from '@/modules/content/config/siteTexts';
 import { SitePreview } from '@/modules/content/hooks/useSiteTexts';
-import { AccountingPage } from '@/modules/content/pages/AccountingPage';
+import { ServicesPage } from '@/modules/content/pages/ServicesPage';
 import { HomePage } from '@/modules/content/pages/HomePage';
 import { IndexPage } from '@/modules/property/pages/IndexPage';
 import Footer from '@/shared/components/Footer';
@@ -12,7 +12,7 @@ import Navbar from '@/shared/components/Navbar';
 
 import './SiteCanvas.css';
 
-export type CanvasPage = 'Startsida' | 'Om oss' | 'Ekonomi' | 'Fastigheter';
+export type CanvasPage = 'Startsida' | 'Om oss' | 'Tjänster' | 'Fastigheter';
 
 export type Selection = { text: TextKey } | { image: ImageSlot };
 
@@ -27,7 +27,7 @@ type Props = {
 export function SiteCanvas({ page, texts, images, selection, onSelect }: Props) {
     const canvas = useRef<HTMLDivElement>(null);
     const home = page === 'Startsida' || page === 'Om oss';
-    const contact = home ? 'startsida' : page === 'Ekonomi' ? 'redovisning' : 'fastigheter';
+    const contact = home ? 'startsida' : page === 'Tjänster' ? 'redovisning' : 'fastigheter';
 
     useLayoutEffect(() => {
         if (page === 'Om oss') {
@@ -112,7 +112,7 @@ export function SiteCanvas({ page, texts, images, selection, onSelect }: Props) 
                     <Navbar showContact />
 
                     <div className="main-content">
-                        {home ? <HomePage /> : page === 'Ekonomi' ? <AccountingPage /> : <IndexPage />}
+                        {home ? <HomePage /> : page === 'Tjänster' ? <ServicesPage /> : <IndexPage />}
                         <ContactPanel key={contact} page={contact} />
                     </div>
 

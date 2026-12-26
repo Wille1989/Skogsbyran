@@ -2,9 +2,11 @@ export const siteImages = {
     hero: 'Startsidans toppbild',
     landscape: 'Om oss – den stora bilden',
     woodland: 'Om oss – den lilla bilden',
-    office: 'Ekonomi – inledning',
-    receipts: 'Ekonomi – löpande bokföring',
-    meeting: 'Ekonomi – så kommer vi igång',
+    office: 'Tjänster – inledning',
+    receipts: 'Tjänster – löpande bokföring',
+    meeting: 'Tjänster – generationsskifte och familjerätt',
+    estate: 'Tjänster – fastigheter och mark',
+    pasture: 'Tjänster – EU-stöd för jordbruket',
     propertyMeeting: 'Fastigheter – bilden inför kontakt',
 };
 

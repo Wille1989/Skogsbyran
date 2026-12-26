@@ -112,7 +112,7 @@ export default function SiteTextsPage() {
                     >
                         <option>Startsida</option>
                         <option>Om oss</option>
-                        <option>Ekonomi</option>
+                        <option>Tjänster</option>
                         <option>Fastigheter</option>
                     </select>
                 )}

@@ -12,7 +12,7 @@ class ContactService
 {
     public const FORMS = [
         'kontakt-startsida' => 'Startsidan',
-        'kontakt-redovisning' => 'Redovisning',
+        'kontakt-redovisning' => 'Tjänster',
         'kontakt-fastigheter' => 'Fastigheter',
     ];
 

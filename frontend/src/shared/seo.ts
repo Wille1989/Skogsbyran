@@ -30,10 +30,10 @@ export function pageMetadata(path: string, property?: ResponseProperty, status =
     let index = false;
 
     if (canonicalPath === '/') {
-        title = 'Skogsbyrån i Jönköping – redovisning och fastigheter';
+        title = 'Skogsbyrån i Jönköping – bokföring, rådgivning och fastigheter';
 
         description =
-            'Få hjälp med bokföring och redovisning i Jönköping eller hitta skogs- och lantbruksfastigheter till salu i södra Sverige.';
+            'Få hjälp med bokföring, generationsskifte och värdering i Jönköping eller hitta skogs- och lantbruksfastigheter till salu i södra Sverige.';
 
         index = true;
     } else if (canonicalPath === '/integritetspolicy') {
@@ -44,11 +44,11 @@ export function pageMetadata(path: string, property?: ResponseProperty, status =
         title = 'Kakor och lokal lagring | Skogsbyrån';
         description = 'Läs om kakor, besöksstatistik och lokal lagring på Skogsbyråns webbplats.';
         index = true;
-    } else if (canonicalPath === '/redovisning') {
-        title = 'Bokföring och redovisning i Jönköping | Skogsbyrån';
+    } else if (canonicalPath === '/tjanster') {
+        title = 'Tjänster för företagare, lantbrukare och skogsägare | Skogsbyrån';
 
         description =
-            'Personlig hjälp med löpande bokföring för företagare, lantbrukare och skogsägare. Kontakta Skogsbyrån i Månsarp utanför Jönköping.';
+            'Skogsbyrån i Jönköping hjälper dig med bokföring, deklarationer, generationsskifte, familjerätt, fastighetsvärdering och EU-stöd för jordbruket.';
 
         index = true;
     } else if (canonicalPath === '/fastigheter') {

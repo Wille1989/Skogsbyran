@@ -1,3 +1,5 @@
+import { captionLimitLabel } from '@/modules/property/details/config/caption';
+
 export const guides = {
     overview: {
         title: 'Kom igång i admin',
@@ -89,7 +91,7 @@ export const guides = {
         steps: [
             'Skriv en tydlig titel, till exempel ”Skogsgård i Månsarp”.',
             'Ange priset i hela kronor, till exempel 3 500 000, och arealen i hektar, till exempel 12,5.',
-            'Beskriv läget och vad som ingår i köpet. Håll dig inom 700 tecken.',
+            `Beskriv läget och vad som ingår i köpet. Du kan skriva upp till ${captionLimitLabel} tecken.`,
         ],
         tip: 'För att publicera direkt eller senare behöver du fylla i titel, pris, areal och beskrivning.',
     },

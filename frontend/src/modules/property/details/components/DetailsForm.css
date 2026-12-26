@@ -16,3 +16,16 @@
 .details-form select {
     min-height: 42px;
 }
+
+.details-form .caption-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 12px;
+}
+
+.caption-heading small {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+}

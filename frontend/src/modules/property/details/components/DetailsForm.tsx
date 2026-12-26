@@ -1,8 +1,9 @@
 import { PublicationFields } from './PublicationFields';
+import { captionLimit, captionLimitLabel, captionLimitMessage } from '../config/caption';
 import { localDateTime, publicationPayload } from '../helpers/publication';
 
 import { useEffect, useImperativeHandle, type Ref, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { type FormDetails } from '../types/types';
 
@@ -56,6 +57,7 @@ export function DetailsForm({
 
     useImperativeHandle(valuesRef, () => getValues, [getValues]);
 
+    const caption = useWatch({ control, name: 'caption' });
     const dirtyKeys = JSON.stringify(Object.keys(dirtyFields));
 
     useEffect(() => {
@@ -206,27 +208,32 @@ export function DetailsForm({
                     </div>
 
                     <div className="form-field">
-                        <label htmlFor="caption">Fastighetsbeskrivning</label>
+                        <div className="caption-heading">
+                            <label htmlFor="caption">Fastighetsbeskrivning</label>
+
+                            <small id="caption-count">
+                                {caption.length.toLocaleString('sv-SE')} / {captionLimitLabel} tecken
+                            </small>
+                        </div>
 
                         <textarea
                             id="caption"
                             rows={15}
-                            maxLength={700}
+                            maxLength={captionLimit}
+                            aria-invalid={!!errors.caption}
+                            aria-describedby={errors.caption ? 'caption-count caption-error' : 'caption-count'}
                             placeholder="Beskriv fastigheten här"
                             {...register('caption', {
                                 validate: (value, values) =>
                                     !needsPublicationDetails(values) ||
                                     !!value.trim() ||
                                     'Beskriv fastigheten innan du publicerar den.',
-                                maxLength: {
-                                    value: 700,
-                                    message: 'Beskrivningen får innehålla högst 700 tecken.',
-                                },
+                                maxLength: { value: captionLimit, message: captionLimitMessage },
                             })}
                         />
 
                         {errors.caption && (
-                            <p className="form-error" role="alert">
+                            <p id="caption-error" className="form-error" role="alert">
                                 {errors.caption.message}
                             </p>
                         )}

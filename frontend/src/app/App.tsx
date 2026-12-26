@@ -10,7 +10,7 @@ import { LoadingSpinner } from '@/shared/components/LoadingSpinner.tsx';
  * REACT SPECIFIK
  */
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Routes, Route, Outlet, Link, Navigate } from 'react-router-dom';
+import { Routes, Route, Outlet, Link, Navigate, useLocation } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 
 /**
@@ -21,7 +21,7 @@ import { AdminRoute } from '@/modules/auth/components/AdminRoute.tsx';
 import { IndexPage } from '@/modules/property/pages/IndexPage.tsx';
 import { ShowPage } from '@/modules/property/pages/ShowPage.tsx';
 import { PrivacyPage, CookiesPage } from '@/modules/content/pages/PolicyPages';
-import { AccountingPage } from '@/modules/content/pages/AccountingPage';
+import { ServicesPage } from '@/modules/content/pages/ServicesPage';
 import { HomePage } from '@/modules/content/pages/HomePage';
 import { Seo } from '@/shared/components/Seo';
 
@@ -46,6 +46,12 @@ const SiteTextsPage = lazy(() => import('@/modules/admin/pages/SiteTextsPage'));
 const OverviewPage = lazy(() =>
     import('@/modules/admin/pages/OverviewPage').then((module) => ({ default: module.OverviewPage }))
 );
+
+function ServicesRedirect() {
+    const { search, hash } = useLocation();
+
+    return <Navigate to={{ pathname: '/tjanster', search, hash }} replace />;
+}
 
 function App({ queryClient }: { queryClient: QueryClient }) {
     return (
@@ -80,7 +86,8 @@ function App({ queryClient }: { queryClient: QueryClient }) {
                             <Route path="/" element={<HomePage />} />
                             <Route path="/integritetspolicy" element={<PrivacyPage />} />
                             <Route path="/cookies" element={<CookiesPage />} />
-                            <Route path="/redovisning" element={<AccountingPage />} />
+                            <Route path="/tjanster" element={<ServicesPage />} />
+                            <Route path="/redovisning" element={<ServicesRedirect />} />
                             <Route path="/fastigheter" element={<IndexPage />} />
                             <Route path="/om-oss" element={<Navigate to="/#om-skogsbyran" replace />} />
                             <Route path="/property/:propertyId" element={<ShowPage />} />

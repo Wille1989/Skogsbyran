@@ -1,4 +1,4 @@
-export const sections = ['Startsida', 'Om oss', 'Ekonomi', 'Fastigheter', 'Sidfot och kontakt'] as const;
+export const sections = ['Startsida', 'Om oss', 'Tjänster', 'Fastigheter', 'Sidfot och kontakt'] as const;
 
 type Section = (typeof sections)[number];
 
@@ -17,29 +17,29 @@ const mediaField = propertyGroup('Bilder och dokument');
 const mapField = propertyGroup('Karta i annonsen');
 
 export const siteFields = {
-    homeTitle: field('Startsida', 'Huvudrubrik', 80, 'Redovisning och fastigheter'),
+    homeTitle: field('Startsida', 'Huvudrubrik', 80, 'Bokföring, rådgivning och fastigheter'),
 
     homeIntro: field(
         'Startsida',
         'Inledning',
         240,
-        'Hjälper dig med företagets bokföring och ger råd när du vill köpa eller sälja skog och mark.'
+        'Jag hjälper dig med allt från den löpande bokföringen till att värdera, sälja eller lämna över gården till nästa generation.'
     ),
 
     breadcrumbHome: field('Startsida', 'Länk till startsidan i brödsmulorna', 22, 'Start'),
 
-    accountingTitle: field('Startsida', 'Rubrik för ekonomi', 60, 'Bokföring och redovisning'),
+    accountingTitle: field('Startsida', 'Rubrik för tjänster', 60, 'Våra tjänster'),
 
     accountingIntro: field(
         'Startsida',
-        'Presentation av ekonomitjänster',
+        'Presentation av tjänster',
         240,
-        'Få hjälp med den löpande bokföringen och en tydlig bild av hur det går för ditt företag.'
+        'Få hjälp med bokföring, deklarationer, generationsskiften och frågor om fastigheter och EU-stöd.'
     ),
 
-    accountingLink: field('Startsida', 'Knapp till ekonomisidan', 40, 'Se ekonomitjänster'),
+    accountingLink: field('Startsida', 'Knapp till tjänstesidan', 40, 'Se alla tjänster'),
 
-    propertyTitle: field('Startsida', 'Rubrik för fastigheter', 60, 'Fastigheter'),
+    propertyTitle: field('Startsida', 'Rubrik för fastigheter', 60, 'Fastigheter till salu'),
 
     propertyIntro: field(
         'Startsida',
@@ -50,7 +50,7 @@ export const siteFields = {
 
     propertyLink: field('Startsida', 'Länk till fastighetssidan', 40, 'Se fastigheter'),
 
-    propertyNav: field('Fastigheter', 'Namn i meny och brödsmulor', 20, 'Fastigheter'),
+    propertyNav: field('Fastigheter', 'Namn i meny och brödsmulor', 24, 'Fastigheter till salu'),
     listingTitle: field('Fastigheter', 'Huvudrubrik', 100, 'Fastigheter till salu'),
 
     listingIntro: field(
@@ -152,43 +152,70 @@ export const siteFields = {
     mapPoints: mapField('Filter för intressepunkter', 24, 'POI'),
     mapAll: mapField('Filter för hela kartan', 24, 'Allt'),
 
-    accountingNav: field('Ekonomi', 'Namn i meny och brödsmulor', 20, 'Redovisning'),
+    accountingNav: field('Tjänster', 'Namn i meny och brödsmulor', 20, 'Tjänster'),
 
-    serviceTitle: field('Ekonomi', 'Huvudrubrik', 100, 'Bokföring och redovisning'),
+    serviceTitle: field('Tjänster', 'Huvudrubrik', 100, 'Våra tjänster'),
 
     serviceIntro: field(
-        'Ekonomi',
+        'Tjänster',
         'Inledning',
         600,
-        'Vill du lägga mer tid på ditt företag och mindre på att hålla ordning på kvitton och fakturor? Jag hjälper dig med bokföringen, oavsett om du driver ett skogsbruk, ett lantbruk eller ett annat mindre företag.'
+        'Jag hjälper företagare, lantbrukare och skogsägare med både den löpande ekonomin och de större besluten om gården. Du har kontakt med mig från första samtalet.'
     ),
 
-    bookkeepingTitle: field('Ekonomi', 'Första rubriken', 80, 'Löpande bokföring'),
+    bookkeepingTitle: field('Tjänster', 'Rubrik för bokföring', 80, 'Bokföring och företagsekonomi'),
 
     bookkeepingBody: field(
-        'Ekonomi',
-        'Beskrivning av tjänsten',
+        'Tjänster',
+        'Text om bokföring och deklarationer',
         800,
-        'Jag bokför dina inkomster och utgifter och stämmer av dem mot kontot. Vi går igenom siffrorna tillsammans så att du kan följa företagets resultat.'
+        'Jag sköter din löpande bokföring, stämmer av konton och hjälper dig med deklarationen. Funderar du på att köpa en maskin eller bygga ut? Då går vi igenom hur investeringen skulle påverka företagets ekonomi.'
     ),
 
-    startTitle: field('Ekonomi', 'Andra rubriken', 80, 'Så kommer vi igång'),
+    familyTitle: field('Tjänster', 'Rubrik för familjerätt', 80, 'Generationsskifte och familjerätt'),
+
+    familyBody: field(
+        'Tjänster',
+        'Text om generationsskifte och familjerätt',
+        800,
+        'Ska nästa generation ta över gården? Jag hjälper er att planera överlåtelsen utifrån familjens önskemål och gårdens ekonomi. Jag ger också råd i familjerättsliga frågor och hjälper till med bouppteckningar.'
+    ),
+
+    landTitle: field('Tjänster', 'Rubrik för fastigheter och mark', 80, 'Fastigheter och mark'),
+
+    landBody: field(
+        'Tjänster',
+        'Text om fastigheter och mark',
+        800,
+        'Jag värderar fastigheter och hjälper dig med fastighetsöverlåtelser och frågor om fastighetsrätt. Om en ny väg eller ledning ska dras över din mark kan jag ge råd om intrång och skadereglering.'
+    ),
+
+    farmingTitle: field('Tjänster', 'Rubrik för EU-stöd', 80, 'EU-stöd för jordbruket'),
+
+    farmingBody: field(
+        'Tjänster',
+        'Text om EU-stöd',
+        800,
+        'Vilka EU-stöd kan vara aktuella för din gård? Vi går igenom hur du använder din åker- och betesmark och vilka villkor du behöver ta hänsyn till när du söker stöd.'
+    ),
+
+    startTitle: field('Tjänster', 'Rubrik inför kontakt', 80, 'Så kommer vi igång'),
 
     startBody: field(
-        'Ekonomi',
+        'Tjänster',
         'Så går det till',
         800,
-        'Berätta hur du sköter bokföringen i dag och vad du vill ha hjälp med. Tillsammans bestämmer vi vad du gör själv, vad jag tar hand om och hur du lämnar dina underlag.'
+        'Berätta kort i formuläret nedan vad du vill ha hjälp med. Jag hör av mig så att vi kan prata igenom din situation och bestämma nästa steg tillsammans.'
     ),
 
     accountingInvitation: field(
-        'Ekonomi',
+        'Tjänster',
         'Text vid pilen till kontaktformuläret',
         100,
         'Välkommen att höra av dig!'
     ),
 
-    accountingContact: field('Ekonomi', 'Rubrik vid kontaktformuläret', 60, 'Kontakta mig'),
+    accountingContact: field('Tjänster', 'Rubrik vid kontaktformuläret', 60, 'Kontakta mig'),
 
     aboutNav: field('Om oss', 'Namn i menyn', 20, 'Om oss'),
     aboutEyebrow: field('Om oss', 'Liten rubrik ovanför presentationen', 60, 'Om Skogsbyrån'),
@@ -209,7 +236,7 @@ export const siteFields = {
         'Sidfot och kontakt',
         'Rubrik för tjänster i sidfoten',
         60,
-        'Redovisning och fastigheter'
+        'Bokföring, rådgivning och fastigheter'
     ),
 
     footerAccounting: field(

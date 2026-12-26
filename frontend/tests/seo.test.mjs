@@ -61,7 +61,7 @@ try {
     const home = await renderPage('/', template);
 
     assert.equal(home.status, 200);
-    assert.match(home.body, /href="\/redovisning"/);
+    assert.match(home.body, /href="\/tjanster"/);
     assert.match(home.body, /href="\/fastigheter"/);
     assert.match(home.body, /id="om-skogsbyran"/);
     assert.match(home.body, /id="kontakt"/);
@@ -74,13 +74,15 @@ try {
 
     assert.equal(listings.status, 200);
     assert.match(listings.body, /href="\/property\/42"/);
-    assert.match(listings.body, /aria-current="page">Fastigheter/);
+    assert.match(listings.body, /aria-current="page">Fastigheter till salu</);
     assert.match(listings.body, /rel="canonical" href="https:\/\/skogsbyran.vercel.app\/fastigheter"/);
 
-    const accounting = await renderPage('/redovisning', template);
+    const services = await renderPage('/tjanster', template);
 
-    assert.equal(accounting.status, 200);
-    assert.match(accounting.body, /aria-current="page">Redovisning/);
+    assert.equal(services.status, 200);
+    assert.match(services.body, /aria-current="page">Tjänster</);
+    assert.match(services.body, /<h1>Våra tjänster<\/h1>/);
+    assert.match(services.body, /rel="canonical" href="https:\/\/skogsbyran.vercel.app\/tjanster"/);
 
     const detail = await renderPage('/property/42', template);
 
@@ -89,7 +91,7 @@ try {
 
     assert.ok(breadcrumbs);
     assert.match(breadcrumbs, /href="\/"/);
-    assert.match(breadcrumbs, /href="\/fastigheter"[^>]*>Fastigheter/);
+    assert.match(breadcrumbs, /href="\/fastigheter"[^>]*>Fastigheter till salu</);
     assert.match(detail.body, /Skog &amp; mark \$&amp;/);
     assert.match(detail.body, /name="robots" content="index,follow"/);
     assert.match(detail.body, /rel="canonical" href="https:\/\/skogsbyran.vercel.app\/property\/42"/);
@@ -100,6 +102,8 @@ try {
 
     assert.equal(sitemap.type, 'application/xml');
     assert.match(sitemap.body, /\/fastigheter</);
+    assert.match(sitemap.body, /\/tjanster</);
+    assert.doesNotMatch(sitemap.body, /\/redovisning</);
     assert.doesNotMatch(sitemap.body, /\/om-oss/);
     assert.match(sitemap.body, /\/property\/42/);
     assert.ok(!sitemap.body.includes('hidden'));

@@ -4,6 +4,7 @@ import { uploadImages } from '@/modules/image/api/api';
 import { validateImages } from '@/modules/image/helpers/validateImages';
 import type { NewImageFile } from '@/modules/image/types/types';
 
+import { captionLimitMessage } from '../details/config/caption';
 import type { SavePropertyProgress } from '../types/types';
 
 export type SaveStep = {
@@ -163,7 +164,7 @@ export async function runSaveSteps(
                                 price: 'Skriv priset i hela kronor, högst 9 999 999 999 kr.',
                                 size: 'Skriv arealen i hektar med högst sex heltalssiffror och fyra decimaler.',
                                 title: 'Skriv en titel med högst 150 tecken.',
-                                caption: 'Beskrivningen får innehålla högst 700 tecken.',
+                                caption: captionLimitMessage,
                             };
 
                             fieldErrors[name] =

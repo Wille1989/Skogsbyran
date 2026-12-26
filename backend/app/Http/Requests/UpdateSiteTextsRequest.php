@@ -21,7 +21,7 @@ final class UpdateSiteTextsRequest extends FormRequest
         'propertyTitle' => 60,
         'propertyIntro' => 240,
         'propertyLink' => 40,
-        'propertyNav' => 20,
+        'propertyNav' => 24,
         'listingTitle' => 100,
         'listingIntro' => 600,
         'emptyListing' => 240,
@@ -70,6 +70,12 @@ final class UpdateSiteTextsRequest extends FormRequest
         'serviceIntro' => 600,
         'bookkeepingTitle' => 80,
         'bookkeepingBody' => 800,
+        'familyTitle' => 80,
+        'familyBody' => 800,
+        'landTitle' => 80,
+        'landBody' => 800,
+        'farmingTitle' => 80,
+        'farmingBody' => 800,
         'startTitle' => 80,
         'startBody' => 800,
         'accountingInvitation' => 100,
@@ -88,7 +94,7 @@ final class UpdateSiteTextsRequest extends FormRequest
     ];
 
     private const IMAGE_SLOTS = [
-        'hero', 'landscape', 'woodland', 'office', 'receipts', 'meeting', 'propertyMeeting',
+        'hero', 'landscape', 'woodland', 'office', 'receipts', 'meeting', 'estate', 'pasture', 'propertyMeeting',
     ];
 
     /** @return array<string, list<string|ArrayRule|In>> */

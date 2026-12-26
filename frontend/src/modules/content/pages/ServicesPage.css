@@ -1,55 +1,56 @@
-.accounting-page {
+.services-page {
     width: min(1200px, 100%);
     margin: 0 auto;
     padding: 24px 0 clamp(40px, 6vw, 80px);
     color: var(--forest-950);
 }
 
-.accounting-row {
+.service-row {
     display: flex;
     align-items: center;
     gap: clamp(36px, 6vw, 96px);
     margin-top: 24px;
 }
 
-.accounting-row + .accounting-row {
+.service-row + .service-row {
     margin-top: clamp(40px, 5vw, 72px);
 }
 
-.accounting-row-reverse {
+section.service-row:nth-of-type(odd) {
     flex-direction: row-reverse;
 }
 
-.accounting-row > div {
+.service-row > div {
     flex: 1;
     min-width: 0;
 }
 
-.accounting-page h1 {
+.services-page h1 {
     font-size: clamp(2.8rem, 5vw, 4.7rem);
     line-height: 1.03;
     text-wrap: balance;
     margin: 0 0 22px;
 }
 
-.accounting-page h2 {
+.services-page h2 {
     margin: 0 0 12px;
     line-height: 1.1;
-    font-size: 2.15rem;
+    font-size: clamp(1.875rem, 3vw, 2.15rem);
+    text-wrap: balance;
 }
 
-.accounting-page p {
+.services-page p {
     margin: 0;
     font-size: 0.9375rem;
     line-height: 1.7;
 }
 
-.accounting-page h1 + p {
+.services-page h1 + p {
     font-size: 1.0625rem;
     color: var(--text-primary);
 }
 
-.accounting-page img {
+.services-page img {
     width: 40%;
     height: auto;
     aspect-ratio: 1.8;
@@ -57,22 +58,30 @@
     border-radius: 10px;
 }
 
-.accounting-page .accounting-contact {
+.services-contact {
+    max-width: 62ch;
+    margin: clamp(40px, 5vw, 72px) auto 0;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.services-contact p + p {
     margin-top: 20px;
 }
 
 @media (max-width: 800px) {
-    .accounting-page {
+    .services-page {
         width: calc(100% - 40px);
     }
 
-    .accounting-row {
+    .service-row,
+    section.service-row:nth-of-type(odd) {
         flex-direction: column;
         align-items: stretch;
         gap: 20px;
     }
 
-    .accounting-page img {
+    .services-page img {
         width: 100%;
         aspect-ratio: 1024 / 504;
     }

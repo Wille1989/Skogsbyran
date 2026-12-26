@@ -18,7 +18,7 @@ import { ContactPanel } from '@/modules/contact/components/ContactPanel';
 
 function contactPageFor(pathname: string): ContactPage | undefined {
     if (pathname === '/' || pathname === '/om-oss') return 'startsida';
-    if (pathname === '/redovisning') return 'redovisning';
+    if (pathname === '/tjanster') return 'redovisning';
     if (pathname === '/fastigheter') return 'fastigheter';
 }
 

@@ -44,7 +44,7 @@ export async function renderPage(path: string, template: string, filter?: string
 
             const paths = [
                 '/',
-                '/redovisning',
+                '/tjanster',
                 '/fastigheter',
                 '/integritetspolicy',
                 '/cookies',
@@ -64,7 +64,7 @@ export async function renderPage(path: string, template: string, filter?: string
 
         const knownPage =
             propertyPath ||
-            ['/', '/redovisning', '/fastigheter', '/om-oss', '/integritetspolicy', '/cookies'].includes(path);
+            ['/', '/tjanster', '/fastigheter', '/om-oss', '/integritetspolicy', '/cookies'].includes(path);
 
         // Default copy is available locally even when the API is starting up.
         const texts = knownPage ? publicData('/site-texts', 1_500).catch(() => null) : null;

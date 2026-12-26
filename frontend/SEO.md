@@ -3,7 +3,8 @@
 ## Implementerat
 
 - Publika sidor renderas med sina befintliga React-komponenter i en Vercel Function. Fastighetens text, länkar och metadata finns i första HTML-svaret.
-- Unika titlar, beskrivningar, canonical och Open Graph för startsidan, Om oss och fastigheter. Metadata uppdateras även vid navigering utan sidladdning.
+- Unika titlar, beskrivningar, canonical och Open Graph för startsidan, tjänster och fastigheter. Metadata uppdateras även vid navigering utan sidladdning.
+- Tjänster finns på `/tjanster`. Vercel omdirigerar gamla länkar från `/redovisning` med status 308.
 - LocalBusiness med samma kontaktuppgifter som sajten visar.
 - Favicons i 48×48 och 192×192 på stabila, publika adresser. Google avgör när ikonen visas efter nästa genomsökning.
 - `/sitemap.xml` hämtar publicerade objekt från det publika API:et vid anrop. Sålda objekt behåller sina adresser så länge de är publicerade. Inga admin- eller opublicerade objekt inkluderas.
@@ -27,7 +28,6 @@ I väntan på one.com kan Vercel-adressen verifieras gratis som en **URL-prefix-
 
 ## Återstår separat
 
-- Egna tjänstesidor och tillägg om bouppteckning, generationsskifte och bokföring avvaktar enligt önskemål.
 - Ägarens namn, foto, meriter och referenser behöver bekräftat material.
 - Bilderna använder fortfarande tidsbegränsade lagringslänkar från backend. Stabil offentlig bildleverans behöver en separat backendändring som behåller skyddet för opublicerade objekt; lagringsbehörigheter har inte ändrats här.
 - Faktisk Core Web Vitals och Google-indexering måste mätas efter publicering; ett godkänt bygge är inte ett mätresultat eller en garanti för placering.

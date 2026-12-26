@@ -74,7 +74,7 @@ final class PropertyDetailsValidation
         return [
             ...PublicationValidation::rules($prefix),
             $prefix.'title' => [...$required, 'string', 'max:150'],
-            $prefix.'caption' => ['nullable', 'string', 'max:700'],
+            $prefix.'caption' => ['nullable', 'string', 'max:2500'],
             $prefix.'price' => ['nullable', 'string', 'regex:/\A[0-9]{1,10}\z/'],
             $prefix.'price_whole_units' => ['same:'.$prefix.'price'],
             $prefix.'size' => ['nullable', 'string', 'regex:/\A[0-9]{1,6}(?:\.[0-9]{1,4})?\z/'],
