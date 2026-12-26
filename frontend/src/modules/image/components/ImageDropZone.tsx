@@ -40,8 +40,9 @@ export function ImageDropZone({ imageFiles, onEditExistingImage }: DropZoneProps
                     </h2>
 
                     <p>
-                        Lägg till bilder och dra dem för att ändra ordningen. Välj omslagsbild med
-                        knappen på bilden. JPG, PNG eller WebP, högst 20 MB och 6 000 pixlar per sida.
+                        Lägg till foton och skärmdumpar av kartan här. Dra bilderna för att ändra ordningen.
+                        Välj omslagsbild med knappen på bilden. JPG, PNG eller WebP, högst 20 MB och
+                        6 000 pixlar per sida.
                     </p>
                 </div>
 

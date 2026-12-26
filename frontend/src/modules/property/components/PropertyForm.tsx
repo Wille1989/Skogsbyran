@@ -1,6 +1,6 @@
 import { PropertyProgressDialog } from './PropertyProgressDialog';
 
-import { type Ref, type ReactNode } from 'react';
+import { lazy, type Ref, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { IconArrowLeft, IconDeviceFloppy, IconMapPin } from '@tabler/icons-react';
 
@@ -9,11 +9,20 @@ import { DetailsForm } from '@/modules/property/details/components/DetailsForm';
 import type { FormDetails } from '@/modules/property/details/types/types';
 import { ImageDropZone } from '@/modules/image/components/ImageDropZone';
 import type { useImageFiles } from '@/modules/image/hooks/useImageFiles';
-import { PropertyMapEditor } from '@/modules/location/map/components/PropertyMapEditor';
+import { AddressFields } from '@/modules/location/components/LocationEditor';
+import { interactiveMaps } from '@/modules/location/config/interactiveMaps';
 
 import type { EditableAreaDraft } from '@/modules/property/helpers/editDrafts';
 import type { PropertyLocationDraft } from '@/modules/location/types/types';
 import type { SavePropertyProgress } from '@/modules/property/types/types';
+
+const PropertyMapEditor = interactiveMaps
+    ? lazy(() =>
+          import('@/modules/location/map/components/PropertyMapEditor').then((module) => ({
+              default: module.PropertyMapEditor,
+          }))
+      )
+    : null;
 
 type Props = {
     title: string;
@@ -156,34 +165,46 @@ export function PropertyForm(props: Props) {
                     />
                 </section>
 
-                <section className="admin-card admin-map-section">
-                    <div className="admin-card-heading">
-                        <div>
-                            <h2>
-                                <IconMapPin size={23} />
-                                Karta och områden
-                                <AdminHelp topic="map" />
-                            </h2>
+                {PropertyMapEditor ? (
+                    <section className="admin-card admin-map-section">
+                        <div className="admin-card-heading">
+                            <div>
+                                <h2>
+                                    <IconMapPin size={23} />
+                                    Karta och områden
+                                    <AdminHelp topic="map" />
+                                </h2>
 
-                            <p>Markera fastighetens gränser och lägg till eventuella delområden.</p>
+                                <p>Markera fastighetens gränser och lägg till eventuella delområden.</p>
+                            </div>
                         </div>
-                    </div>
 
-                    <PropertyMapEditor
-                        location={props.location}
-                        onLocationChange={props.onLocationChange}
-                        areas={props.areas}
-                        onAreasChange={props.onAreasChange}
-                        disabled={props.isSaving || props.saveBlocked}
-                        onSave={props.onSaveMap}
-                        saving={props.isMapSaving}
-                        saveStatus={props.mapSaveStatus}
-                        saveError={props.mapSaveError}
-                        saveBlocked={props.mapSaveBlocked}
-                        dirty={props.mapDirty}
-                        reviewUrl={props.mapReviewUrl}
-                    />
-                </section>
+                        <PropertyMapEditor
+                            location={props.location}
+                            onLocationChange={props.onLocationChange}
+                            areas={props.areas}
+                            onAreasChange={props.onAreasChange}
+                            disabled={props.isSaving || props.saveBlocked}
+                            onSave={props.onSaveMap}
+                            saving={props.isMapSaving}
+                            saveStatus={props.mapSaveStatus}
+                            saveError={props.mapSaveError}
+                            saveBlocked={props.mapSaveBlocked}
+                            dirty={props.mapDirty}
+                            reviewUrl={props.mapReviewUrl}
+                        />
+                    </section>
+                ) : (
+                    <section className="admin-card admin-address">
+                        <h2>
+                            <IconMapPin size={23} aria-hidden="true" />
+                            Fastighetens adress
+                            <AdminHelp topic="address" />
+                        </h2>
+
+                        <AddressFields value={props.location} onChange={props.onLocationChange} />
+                    </section>
+                )}
             </div>
         </div>
     );

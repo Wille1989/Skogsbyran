@@ -58,7 +58,7 @@ export const guides = {
         intro: 'Du kan börja med en titel och göra klart resten senare.',
         steps: [
             'Fyll i grundinformationen och låt Publicering stå på Dold medan du arbetar.',
-            'Lägg till bilder, dokument och karta när du har materialet.',
+            'Fyll i adressen och lägg till bilder och dokument. Kartbilder laddar du upp tillsammans med övriga bilder.',
             'Välj Skapa fastighet högst upp. Öppna den sedan via Redigera i översikten.',
         ],
         tip: 'Vill du publicera direkt? Välj Publicerad innan du skapar fastigheten.',
@@ -127,11 +127,22 @@ export const guides = {
         ],
     },
 
+    address: {
+        title: 'Ange fastighetens adress',
+        intro: 'Fyll i de uppgifter du vill visa i annonsen.',
+        steps: [
+            'Skriv in adress, postnummer, ort och kommun. Lämna fält tomma om uppgifter saknas.',
+            'Lägg eventuella skärmdumpar av kartan under Bilder.',
+            'Spara fastigheten för att spara adressen.',
+        ],
+    },
+
     images: {
         title: 'Välj och ordna bilder',
         intro: 'Omslagsbilden är den första bilden som besökaren ser i fastighetslistan.',
         steps: [
             'Välj Lägg till bilder eller dra in filerna. Använd JPG, PNG eller WebP.',
+            'Lägg in skärmdumpar av kartan här också. Kontrollera att gränser och ortsnamn går att läsa.',
             'Dra bilderna i önskad ordning. Välj Omslagsbild på den bild du vill visa i listan.',
             'Spara fastigheten. På sparade bilder kan du sedan välja Redigera för att ändra bildtext och färger.',
         ],

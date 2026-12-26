@@ -1,5 +1,16 @@
 # Map module — frontend
 
+## Current site configuration
+
+Interactive maps are off by default. Enter the address manually and upload map
+screenshots alongside the property photos. Address edits preserve stored coordinates,
+points of interest and polygons. With maps disabled the API omits their values
+and rejects new map geometry.
+
+To restore the tools, set `INTERACTIVE_MAPS=true` on the Laravel server and
+`VITE_INTERACTIVE_MAPS=true` for the frontend build. Restart the backend and
+rebuild the frontend. The existing map tests run with the backend feature enabled.
+
 ## Reading the module
 
 Start at `../sitemap.xml` for the frontend module index, then follow

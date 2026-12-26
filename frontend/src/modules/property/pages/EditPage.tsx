@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import { useAdminNotification } from '@/modules/admin/hooks/useAdminNotification';
+import { interactiveMaps } from '@/modules/location/config/interactiveMaps';
 
 import { Navigate, useParams } from 'react-router-dom';
 
@@ -152,7 +153,7 @@ function PropertyEditor({ propertyId }: { propertyId: string }) {
                             setSaveProgress(null);
 
                             setValidationError(
-                                'Kontrollera kartområden, koordinater och bilduppgifter innan du sparar igen.'
+                                'Kontrollera adressen och bilduppgifterna innan du sparar igen.'
                             );
                         }
                     },
@@ -258,7 +259,8 @@ function PropertyEditor({ propertyId }: { propertyId: string }) {
 
             <UnsavedChangesDialog
                 fields={dirtyFields}
-                mapDirty={mapDirty}
+                mapDirty={interactiveMaps && mapDirty}
+                addressDirty={!interactiveMaps && mapDirty}
                 imageDirty={Object.values(imageFiles.buildChanges()).some(
                     (changes) => changes.length > 0
                 )}

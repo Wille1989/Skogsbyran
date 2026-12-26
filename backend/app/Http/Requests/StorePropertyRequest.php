@@ -68,7 +68,7 @@ final class StorePropertyRequest extends FormRequest
             'images' => ['present', 'array', 'max:50'],
             ...ImageValidation::uploadRules(),
 
-            'areas' => ['present', 'array'],
+            'areas' => config('services.interactive_maps') ? ['present', 'array'] : ['array', 'max:0'],
             'areas.*.name' => ['required', 'string'],
             'areas.*.polygon' => ['required', 'array', 'min:3'],
             ...AreaRequest::coordinateRules('areas.*.'),

@@ -10,6 +10,17 @@
     padding: clamp(24px, 4vw, 44px);
 }
 
+.admin-address .location-fields {
+    margin-top: 20px;
+}
+
+@media (min-width: 1000px) {
+    .admin-address .location-fields {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr);
+    }
+}
+
 .create-section-copy {
     display: flex;
     flex-direction: column;

@@ -19,12 +19,26 @@ final class UpdateLocationRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $address = [
             'address' => ['nullable', 'string', 'max:255'],
             'postal_code' => ['nullable', 'string', 'max:32'],
             'city' => ['nullable', 'string', 'max:120'],
             'municipality' => ['nullable', 'string', 'max:120'],
             'country_code' => ['required', 'string', 'size:2'],
+        ];
+
+        if (! config('services.interactive_maps')) {
+            return [
+                ...$address,
+                'latitude' => ['prohibited'],
+                'longitude' => ['prohibited'],
+                'google_place_id' => ['prohibited'],
+                'pois' => ['array', 'max:0'],
+            ];
+        }
+
+        return [
+            ...$address,
             'latitude' => ['required_with:longitude', 'nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['required_with:latitude', 'nullable', 'numeric', 'between:-180,180'],
             'google_place_id' => ['nullable', 'string', 'max:255'],

@@ -14,6 +14,8 @@ return [
     |
     */
 
+    'interactive_maps' => env('INTERACTIVE_MAPS', false),
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

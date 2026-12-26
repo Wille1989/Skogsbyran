@@ -17,6 +17,7 @@ const fieldLabels: Record<string, string> = {
 export function UnsavedChangesDialog({
     fields,
     mapDirty,
+    addressDirty,
     imageDirty,
     documentDirty,
     disabled,
@@ -29,6 +30,7 @@ export function UnsavedChangesDialog({
     saveDraftBlocked?: boolean;
     fields: string[];
     mapDirty: boolean;
+    addressDirty?: boolean;
     imageDirty: boolean;
     documentDirty: boolean;
     disabled?: boolean;
@@ -38,6 +40,7 @@ export function UnsavedChangesDialog({
     const changes = [
         ...fields.map((field) => fieldLabels[field] ?? field),
         ...(mapDirty ? ['Adress, kartpunkter eller områden'] : []),
+        ...(addressDirty ? ['Fastighetens adress'] : []),
         ...(imageDirty ? ['Bilder, bildordning eller omslagsbild'] : []),
         ...(documentDirty ? ['Dokument'] : []),
     ];

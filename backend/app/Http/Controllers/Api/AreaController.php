@@ -11,14 +11,27 @@ use App\Modules\Location\Models\Area;
 use App\Modules\Property\Models\Property;
 use App\Services\AreaService;
 
+use Closure;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Routing\Controllers\HasMiddleware;
 
-final class AreaController extends Controller
+final class AreaController extends Controller implements HasMiddleware
 {
     public function __construct(
         private readonly AreaService $areaService
     ) {
+    }
+
+    /** @return list<Closure> */
+    public static function middleware(): array
+    {
+        return [static function (Request $request, Closure $next) {
+            abort_unless(config('services.interactive_maps'), 404);
+
+            return $next($request);
+        }];
     }
 
     public function index(Property $property): JsonResponse

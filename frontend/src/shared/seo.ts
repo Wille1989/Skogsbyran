@@ -69,7 +69,7 @@ export function pageMetadata(path: string, property?: ResponseProperty, status =
 
         description =
             property?.details.caption.trim().replace(/\s+/g, ' ').slice(0, 160) ||
-            'Se fastighetsbeskrivning, bilder, dokument och karta hos Skogsbyrån.';
+            'Se fastighetsbeskrivning, bilder och dokument hos Skogsbyrån.';
 
         index = property?.details.isVisible === true;
     } else if (canonicalPath.startsWith('/admin')) {

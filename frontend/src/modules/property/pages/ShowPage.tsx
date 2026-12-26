@@ -1,3 +1,4 @@
+import { interactiveMaps } from '@/modules/location/config/interactiveMaps';
 import { useSiteTexts } from '@/modules/content/hooks/useSiteTexts';
 import { Breadcrumbs } from '@/shared/components/Breadcrumbs';
 import './ShowPage.css';
@@ -16,11 +17,13 @@ import { formatHectares, formatPrice, publicStatusKeys } from '../helpers/proper
 
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 
-const PropertyMapView = lazy(() =>
-    import('@/modules/location/map/components/PropertyMapView').then((module) => ({
-        default: module.PropertyMapView,
-    }))
-);
+const PropertyMapView = interactiveMaps
+    ? lazy(() =>
+          import('@/modules/location/map/components/PropertyMapView').then((module) => ({
+              default: module.PropertyMapView,
+          }))
+      )
+    : null;
 
 export function ShowPage() {
     const { propertyId = '' } = useParams<{ propertyId: string }>();
@@ -136,37 +139,39 @@ export function ShowPage() {
                 <Documents documents={property.documents} />
             </div>
 
-            <section className="detail-map-section" aria-labelledby="detail-map-title">
-                <h2 id="detail-map-title">{text('mapTitle')}</h2>
-                {!hasMap && <p>{text('noMap')}</p>}
+            {PropertyMapView && (
+                <section className="detail-map-section" aria-labelledby="detail-map-title">
+                    <h2 id="detail-map-title">{text('mapTitle')}</h2>
+                    {!hasMap && <p>{text('noMap')}</p>}
 
-                {hasMap && mapFor !== propertyId && (
-                    <>
-                        <p className="site-copy">{text('mapNotice')}</p>
+                    {hasMap && mapFor !== propertyId && (
+                        <>
+                            <p className="site-copy">{text('mapNotice')}</p>
 
-                        <button type="button" className="site-action" onClick={() => setMapFor(propertyId)}>
-                            {text('mapOpen')}
-                        </button>
-                    </>
-                )}
+                            <button type="button" className="site-action" onClick={() => setMapFor(propertyId)}>
+                                {text('mapOpen')}
+                            </button>
+                        </>
+                    )}
 
-                {hasMap && mapFor === propertyId && (
-                    <div className="detail-map-frame">
-                        <Suspense fallback={<p role="status">Kartan hämtas…</p>}>
-                            <PropertyMapView
-                                key={property.propertyId}
-                                areas={areas}
-                                locationLabel={mapLocation}
-                                data={{
-                                    polygons: areas.map((area) => area.polygon),
-                                    marker,
-                                    pois: location?.pois ?? [],
-                                }}
-                            />
-                        </Suspense>
-                    </div>
-                )}
-            </section>
+                    {hasMap && mapFor === propertyId && (
+                        <div className="detail-map-frame">
+                            <Suspense fallback={<p role="status">Kartan hämtas…</p>}>
+                                <PropertyMapView
+                                    key={property.propertyId}
+                                    areas={areas}
+                                    locationLabel={mapLocation}
+                                    data={{
+                                        polygons: areas.map((area) => area.polygon),
+                                        marker,
+                                        pois: location?.pois ?? [],
+                                    }}
+                                />
+                            </Suspense>
+                        </div>
+                    )}
+                </section>
+            )}
         </article>
     );
 }

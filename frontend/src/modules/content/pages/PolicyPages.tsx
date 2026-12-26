@@ -1,3 +1,4 @@
+import { interactiveMaps } from '@/modules/location/config/interactiveMaps';
 import { Link } from 'react-router-dom';
 
 import { Breadcrumbs } from '@/shared/components/Breadcrumbs';
@@ -66,13 +67,17 @@ export function PrivacyPage() {
                 <Link to="/cookies">kakor och lokal lagring</Link>.
             </p>
 
-            <h2>När du öppnar en karta</h2>
+            {interactiveMaps && (
+                <>
+                    <h2>När du öppnar en karta</h2>
 
-            <p>
-                Först när du väljer ”Visa karta” hämtas kartunderlaget från externa karttjänster.
-                Leverantören får då din IP-adress och kan se vilket kartområde du begär.
-                Standardkartan kommer från OpenFreeMap. Du kan läsa annonsen utan att öppna kartan.
-            </p>
+                    <p>
+                        Först när du väljer ”Visa karta” hämtas kartunderlaget från externa karttjänster.
+                        Leverantören får då din IP-adress och kan se vilket kartområde du begär.
+                        Standardkartan kommer från OpenFreeMap. Du kan läsa annonsen utan att öppna kartan.
+                    </p>
+                </>
+            )}
 
             <h2>Dina rättigheter</h2>
 

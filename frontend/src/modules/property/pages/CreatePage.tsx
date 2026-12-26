@@ -3,6 +3,7 @@ import { draftDetails } from '../details/helpers/publication';
 import { useRef, useState } from 'react';
 
 import { useAdminNotification } from '@/modules/admin/hooks/useAdminNotification';
+import { interactiveMaps } from '@/modules/location/config/interactiveMaps';
 import { createDefaultAreaDraft, buildAreaPayload } from '@/modules/location/map/helpers/areaDraft';
 import { useImageFiles } from '@/modules/image/hooks/useImageFiles';
 
@@ -80,7 +81,7 @@ export function CreatePage() {
             );
         } catch (error) {
             saving.current = false;
-            setValidationError(error instanceof Error ? error.message : 'Kontrollera kartuppgifterna.');
+            setValidationError(error instanceof Error ? error.message : 'Kontrollera fastighetsuppgifterna.');
             setSaveProgress(null);
         }
     };
@@ -136,7 +137,8 @@ export function CreatePage() {
         <>
             <UnsavedChangesDialog
                 fields={dirtyFields}
-                mapDirty={mapDirty}
+                mapDirty={interactiveMaps && mapDirty}
+                addressDirty={!interactiveMaps && mapDirty}
                 imageDirty={imageFiles.images.length > 0}
                 documentDirty={documents.length > 0}
                 disabled={!!createdId}

@@ -35,6 +35,15 @@ final class LocationService
                 'city' => $data->city,
                 'municipality' => $data->municipality,
                 'country_code' => $data->countryCode,
+            ]);
+
+            if (! config('services.interactive_maps')) {
+                $location->save();
+
+                return $location;
+            }
+
+            $location->fill([
                 'latitude' => $data->latitude,
                 'longitude' => $data->longitude,
                 'google_place_id' => $data->googlePlaceId,

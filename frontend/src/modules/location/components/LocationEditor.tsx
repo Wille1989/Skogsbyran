@@ -12,7 +12,7 @@ type LocationEditorProps = {
     onMovePoi: (uiId: string) => void;
 };
 
-export function LocationEditor({ value, onChange, onMovePoi }: LocationEditorProps) {
+export function AddressFields({ value, onChange }: Pick<LocationEditorProps, 'value' | 'onChange'>) {
     const updateField =
         (field: keyof PropertyLocationDraft) =>
         (event: ChangeEvent<HTMLInputElement>): void => {
@@ -22,6 +22,58 @@ export function LocationEditor({ value, onChange, onMovePoi }: LocationEditorPro
             });
         };
 
+    return (
+        <div className="location-fields">
+            <div className="form-field">
+                <label htmlFor="property-address">Adress</label>
+
+                <input
+                    id="property-address"
+                    maxLength={255}
+                    value={value.address}
+                    onChange={updateField('address')}
+                />
+            </div>
+
+            <div className="location-field-row">
+                <div className="form-field">
+                    <label htmlFor="property-postal-code">Postnummer</label>
+
+                    <input
+                        id="property-postal-code"
+                        maxLength={32}
+                        value={value.postalCode}
+                        onChange={updateField('postalCode')}
+                    />
+                </div>
+
+                <div className="form-field">
+                    <label htmlFor="property-city">Ort</label>
+
+                    <input
+                        id="property-city"
+                        maxLength={120}
+                        value={value.city}
+                        onChange={updateField('city')}
+                    />
+                </div>
+            </div>
+
+            <div className="form-field">
+                <label htmlFor="property-municipality">Kommun</label>
+
+                <input
+                    id="property-municipality"
+                    maxLength={120}
+                    value={value.municipality}
+                    onChange={updateField('municipality')}
+                />
+            </div>
+        </div>
+    );
+}
+
+export function LocationEditor({ value, onChange, onMovePoi }: LocationEditorProps) {
     const updatePoi = (uiId: string, patch: Partial<LocationPoiDraft>): void => {
         onChange({
             ...value,
@@ -45,49 +97,7 @@ export function LocationEditor({ value, onChange, onMovePoi }: LocationEditorPro
             </div>
 
             <div className="location-grid">
-                <div className="location-fields">
-                    <div className="form-field">
-                        <label htmlFor="property-address">Adress</label>
-
-                        <input
-                            id="property-address"
-                            value={value.address}
-                            onChange={updateField('address')}
-                        />
-                    </div>
-
-                    <div className="location-field-row">
-                        <div className="form-field">
-                            <label htmlFor="property-postal-code">Postnummer</label>
-
-                            <input
-                                id="property-postal-code"
-                                value={value.postalCode}
-                                onChange={updateField('postalCode')}
-                            />
-                        </div>
-
-                        <div className="form-field">
-                            <label htmlFor="property-city">Ort</label>
-
-                            <input
-                                id="property-city"
-                                value={value.city}
-                                onChange={updateField('city')}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="form-field">
-                        <label htmlFor="property-municipality">Kommun</label>
-
-                        <input
-                            id="property-municipality"
-                            value={value.municipality}
-                            onChange={updateField('municipality')}
-                        />
-                    </div>
-                </div>
+                <AddressFields value={value} onChange={onChange} />
             </div>
 
             <div className="poi-list">

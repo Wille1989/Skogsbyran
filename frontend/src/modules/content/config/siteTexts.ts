@@ -1,3 +1,5 @@
+import { interactiveMaps } from '@/modules/location/config/interactiveMaps';
+
 export const sections = ['Startsida', 'Om oss', 'Tjänster', 'Fastigheter', 'Sidfot och kontakt'] as const;
 
 type Section = (typeof sections)[number];
@@ -18,7 +20,8 @@ function serviceName(name: string) {
 const listingField = propertyGroup('Filter och försäljningsstatus');
 const factField = propertyGroup('Fastighetsfakta och beskrivning');
 const mediaField = propertyGroup('Bilder och dokument');
-const mapField = propertyGroup('Karta i annonsen');
+const mapGroup = 'Karta i annonsen';
+const mapField = propertyGroup(mapGroup);
 
 export const siteFields = {
     homeTitle: field('Startsida', 'Huvudrubrik', 80, 'Bokföring, rådgivning och fastigheter'),
@@ -288,4 +291,6 @@ export type TextKey = keyof typeof siteFields;
 
 export type SiteTexts = Partial<Record<TextKey, string>>;
 
-export const siteTextKeys = Object.keys(siteFields) as TextKey[];
+export const siteTextKeys = (Object.keys(siteFields) as TextKey[]).filter(
+    (key) => interactiveMaps || siteFields[key].group !== mapGroup
+);

@@ -118,7 +118,7 @@ export function useSavePropertyChangesMutation() {
             }
 
             if (locationPatch)
-                add('location', 'Sparar adress och kartpunkter', () =>
+                add('location', 'Sparar platsuppgifter', () =>
                     updateLocation(input.propertyId, locationPatch)
                 );
 

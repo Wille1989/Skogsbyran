@@ -75,14 +75,14 @@ final class PropertyPresenter
      */
     public function property(Property $property, bool $includeSchedules = false): array
     {
+        $maps = config('services.interactive_maps');
+
         $property->loadMissing([
-            'areas.location',
-            'areas.points',
             'documents.variants',
             'images.metadata',
             'images.adjustment',
             'images.variants',
-            'location.pois',
+            ...($maps ? ['location.pois', 'areas.location', 'areas.points'] : ['location']),
         ]);
 
         return [
@@ -96,10 +96,10 @@ final class PropertyPresenter
                 ->map(fn (Document $document): array => $this->document($document))
                 ->values()
                 ->all(),
-            'areas' => $property->areas
+            'areas' => $maps ? $property->areas
                 ->map(fn (Area $area): array => $this->areaService->mapArea($area))
                 ->values()
-                ->all(),
+                ->all() : [],
             'location' => $property->location
                 ? $this->location($property->location)
                 : null,
@@ -134,14 +134,22 @@ final class PropertyPresenter
      */
     public function location(Location $location): array
     {
-        $location->loadMissing('pois');
-
-        return [
+        $address = [
             'address' => $location->address ?? '',
             'postalCode' => $location->postal_code ?? '',
             'city' => $location->city ?? '',
             'municipality' => $location->municipality ?? '',
             'countryCode' => $location->country_code,
+        ];
+
+        if (! config('services.interactive_maps')) {
+            return $address + ['latitude' => null, 'longitude' => null, 'googlePlaceId' => '', 'pois' => []];
+        }
+
+        $location->loadMissing('pois');
+
+        return [
+            ...$address,
             'latitude' => $location->latitude,
             'longitude' => $location->longitude,
             'googlePlaceId' => $location->google_place_id ?? '',
