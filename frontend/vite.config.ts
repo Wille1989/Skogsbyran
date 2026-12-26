@@ -8,6 +8,11 @@ import { readFileSync } from 'node:fs';
 export default defineConfig(({ isSsrBuild }) => ({
     build: { copyPublicDir: !isSsrBuild },
 
+    // Vercel can omit the react-router/dom entry point when tracing external dependencies.
+    ssr: {
+        noExternal: ['react-router', 'react-router-dom'],
+    },
+
     plugins: [
         react(),
         {
