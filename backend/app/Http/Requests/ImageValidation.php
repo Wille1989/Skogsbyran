@@ -6,18 +6,24 @@ namespace App\Http\Requests;
 
 final class ImageValidation
 {
+    /** @return list<string> */
+    public static function fileRules(): array
+    {
+        return [
+            'bail',
+            'required',
+            'file',
+            'max:20480',
+            'mimetypes:image/jpeg,image/png,image/webp',
+            'dimensions:max_width=6000,max_height=6000',
+        ];
+    }
+
     /** @return array<string, list<string>> */
     public static function uploadRules(): array
     {
         return [
-            'images.*.file' => [
-                'bail',
-                'required',
-                'file',
-                'max:20480',
-                'mimetypes:image/jpeg,image/png,image/webp',
-                'dimensions:max_width=6000,max_height=6000',
-            ],
+            'images.*.file' => self::fileRules(),
             ...self::metadataRules(partial: false),
         ];
     }

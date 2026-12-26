@@ -1,18 +1,21 @@
 import { IconChevronRight } from '@tabler/icons-react';
 import { Link, useLocation } from 'react-router-dom';
 
+import { useSiteTexts } from '@/modules/content/hooks/useSiteTexts';
+
 export function Breadcrumbs({ current, property = false }: { current: string; property?: boolean }) {
+    const { copy } = useSiteTexts();
     const { state } = useLocation();
 
     return (
         <nav className="breadcrumbs" aria-label="Brödsmulor">
-            <Link to="/">Start</Link>
+            <Link to="/">{copy('breadcrumbHome')}</Link>
             <IconChevronRight size={14} aria-hidden="true" />
 
             {property && (
                 <>
                     <Link to={{ pathname: '/fastigheter', search: state?.listingSearch }}>
-                        Fastigheter
+                        {copy('propertyNav')}
                     </Link>
                     <IconChevronRight size={14} aria-hidden="true" />
                 </>

@@ -1,3 +1,4 @@
+import { useSiteTexts } from '@/modules/content/hooks/useSiteTexts';
 import { Breadcrumbs } from '@/shared/components/Breadcrumbs';
 import './ShowPage.css';
 import './PropertyDetail.css';
@@ -11,12 +12,7 @@ import { propertyUnavailable, usePropertyByIdQuery } from '../hooks/queries';
 import { ImageViewer } from '@/modules/image/components/ImageViewer';
 import { Documents } from '@/modules/document/components/Documents';
 
-import {
-    formatHectares,
-    formatPrice,
-    listingStatusLabels,
-    locationLabel,
-} from '../helpers/propertyListing';
+import { formatHectares, formatPrice, publicStatusKeys } from '../helpers/propertyListing';
 
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 
@@ -28,6 +24,7 @@ const PropertyMapView = lazy(() =>
 
 export function ShowPage() {
     const { propertyId = '' } = useParams<{ propertyId: string }>();
+    const { text } = useSiteTexts();
     const [mapFor, setMapFor] = useState<string>();
     const { data, isPending, error } = usePropertyByIdQuery(propertyId, 'public');
 
@@ -50,7 +47,6 @@ export function ShowPage() {
 
     const property = data.property;
     const { details, location, areas } = property;
-    const place = locationLabel(property);
 
     const mapLocation = [location?.postalCode, location?.municipality, location?.city]
         .filter(Boolean)
@@ -67,30 +63,24 @@ export function ShowPage() {
         (a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.position - b.position
     );
 
-    const facts = [
-        ...(details.price
-            ? [{ label: 'Pris', value: formatPrice(details.price), icon: IconCoins }]
-            : []),
-        ...(details.size
-            ? [{ label: 'Areal', value: formatHectares(details.size), icon: IconTrees }]
-            : []),
-        ...(location?.address ? [{ label: 'Adress', value: location.address, icon: IconMapPin }] : []),
-        ...(location?.postalCode || location?.city
-            ? [
-                  {
-                      label: 'Postort',
-                      value: [location.postalCode, location.city].filter(Boolean).join(' '),
-                      icon: IconMapPin,
-                  },
-              ]
-            : []),
-        ...(location?.municipality
-            ? [{ label: 'Kommun', value: location.municipality, icon: IconMapPin }]
-            : place
-              ? [{ label: 'Ort', value: place, icon: IconMapPin }]
-              : []),
-        { label: 'Status', value: listingStatusLabels[details.listingStatus], icon: IconTag },
-    ];
+    const status = text(publicStatusKeys[details.listingStatus]);
+
+    const facts = ([
+        { label: 'factPrice', value: details.price && formatPrice(details.price), icon: IconCoins },
+        { label: 'factSize', value: details.size && formatHectares(details.size), icon: IconTrees },
+        { label: 'factAddress', value: location?.address, icon: IconMapPin },
+        {
+            label: 'factPostOffice',
+            value: [location?.postalCode, location?.city].filter(Boolean).join(' '),
+            icon: IconMapPin,
+        },
+        {
+            label: location?.municipality ? 'factMunicipality' : 'factCity',
+            value: location?.municipality || location?.city,
+            icon: IconMapPin,
+        },
+        { label: 'factStatus', value: status, icon: IconTag },
+    ] as const).filter(({ value }) => value);
 
     return (
         <article className="property-detail-page">
@@ -103,7 +93,7 @@ export function ShowPage() {
             </header>
 
             <div className="detail-gallery">
-                <span className="detail-status">{listingStatusLabels[details.listingStatus]}</span>
+                <span className="detail-status">{status}</span>
 
                 {images.length ? (
                     <section className="property-images">
@@ -115,19 +105,19 @@ export function ShowPage() {
                         />
                     </section>
                 ) : (
-                    <div className="detail-no-image">Det finns inga bilder för fastigheten ännu.</div>
+                    <div className="detail-no-image">{text('noPropertyImages')}</div>
                 )}
             </div>
 
-            <section className="detail-facts" aria-label="Fastighetsfakta">
-                <h2>Fastighetsfakta</h2>
+            <section className="detail-facts" aria-labelledby="property-facts-title">
+                <h2 id="property-facts-title">{text('factsHeading')}</h2>
 
                 <dl>
                     {facts.map(({ label, value, icon: Icon }) => (
                         <div key={label}>
                             <dt>
                                 <Icon size={26} stroke={1.3} aria-hidden="true" />
-                                {label}
+                                {text(label)}
                             </dt>
 
                             <dd>{value}</dd>
@@ -138,27 +128,24 @@ export function ShowPage() {
 
             <div className="detail-description-documents">
                 <section className="detail-description">
-                    <h2>Om fastigheten</h2>
+                    <h2>{text('descriptionHeading')}</h2>
 
-                    <p>{details.caption || 'Det finns ingen beskrivning av fastigheten ännu.'}</p>
+                    <p>{details.caption || text('noDescription')}</p>
                 </section>
 
                 <Documents documents={property.documents} />
             </div>
 
             <section className="detail-map-section" aria-labelledby="detail-map-title">
-                <h2 id="detail-map-title">Läge &amp; karta</h2>
-                {!hasMap && <p>Ingen kartdata har sparats för fastigheten.</p>}
+                <h2 id="detail-map-title">{text('mapTitle')}</h2>
+                {!hasMap && <p>{text('noMap')}</p>}
 
                 {hasMap && mapFor !== propertyId && (
                     <>
-                        <p>
-                            När du visar kartan hämtas kartbilder från externa leverantörer som då får
-                            din IP-adress och ser vilket område du tittar på.
-                        </p>
+                        <p className="site-copy">{text('mapNotice')}</p>
 
                         <button type="button" className="site-action" onClick={() => setMapFor(propertyId)}>
-                            Visa karta
+                            {text('mapOpen')}
                         </button>
                     </>
                 )}

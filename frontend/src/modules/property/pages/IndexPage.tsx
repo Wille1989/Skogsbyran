@@ -1,3 +1,4 @@
+import { SiteImage } from '@/modules/content/components/SiteImage';
 import { ContactArrow } from '@/modules/contact/components/ContactArrow';
 import { useSiteTexts } from '@/modules/content/hooks/useSiteTexts';
 
@@ -9,18 +10,18 @@ import { PropertyCard } from '../components/PropertyCard';
 import { Breadcrumbs } from '@/shared/components/Breadcrumbs';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 
-import { groupPropertiesByStatus } from '../helpers/propertyListing';
+import { groupPropertiesByStatus, publicStatusKeys } from '../helpers/propertyListing';
 
 import './IndexPage.css';
 
 const filters = [
-    { title: 'Aktuella fastigheter', label: 'Till salu' },
-    { title: 'Kommande', label: 'Kommande' },
-    { title: 'Förmedlade', label: 'Sålda' },
-];
+    { title: 'Aktuella fastigheter', label: 'filterAvailable' },
+    { title: 'Kommande', label: 'filterUpcoming' },
+    { title: 'Förmedlade', label: 'filterSold' },
+] as const;
 
 export function IndexPage() {
-    const { text } = useSiteTexts();
+    const { copy, text, preview } = useSiteTexts();
     const { data, isPending, error } = usePropertiesQuery();
     const [params, setParams] = useSearchParams();
     const selected = params.get('status') ?? filters[0].title;
@@ -31,11 +32,11 @@ export function IndexPage() {
     return (
         <>
             <section id="fastigheter" className="property-index" aria-labelledby="property-index-title">
-                <Breadcrumbs current="Fastigheter" />
+                <Breadcrumbs current={text('propertyNav')} />
 
-                <h1 id="property-index-title">Fastigheter till salu</h1>
+                <h1 id="property-index-title">{copy('listingTitle')}</h1>
 
-                <p className="property-intro site-copy">{text('listingIntro')}</p>
+                <p className="property-intro site-copy">{copy('listingIntro')}</p>
 
                 <div
                     className="property-filters"
@@ -51,14 +52,14 @@ export function IndexPage() {
                             <button
                                 key={filter.title}
                                 type="button"
-                                disabled={count === 0 || isPending}
+                                disabled={!preview?.renderText && (count === 0 || isPending)}
                                 aria-pressed={activeSection?.title === filter.title}
                                 aria-controls="property-results"
                                 onClick={() =>
                                     setParams(filter === filters[0] ? {} : { status: filter.title })
                                 }
                             >
-                                {filter.label} ({count})
+                                {copy(filter.label)} ({count})
                             </button>
                         );
                     })}
@@ -80,14 +81,19 @@ export function IndexPage() {
                         </div>
                     ) : activeSection ? (
                         activeSection.properties.map((property) => (
-                            <PropertyCard property={property} key={property.propertyId} />
+                            <PropertyCard
+                                property={property}
+                                key={property.propertyId}
+                                status={text(publicStatusKeys[property.details.listingStatus])}
+                                missingImage={text('noCardImage')}
+                            />
                         ))
                     ) : (
                         <div className="property-listing-state">
                             <p>
                                 {error
                                     ? 'Fastigheterna kunde inte hämtas just nu.'
-                                    : text('emptyListing')}
+                                    : copy('emptyListing')}
                             </p>
                         </div>
                     )}
@@ -96,26 +102,27 @@ export function IndexPage() {
 
             <div className="property-guide">
                 <section>
-                    <h2>{text('buyerTitle')}</h2>
+                    <h2>{copy('buyerTitle')}</h2>
 
-                    <p className="site-copy">{text('buyerBody')}</p>
+                    <p className="site-copy">{copy('buyerBody')}</p>
                 </section>
 
                 <section>
-                    <h2>{text('sellerTitle')}</h2>
+                    <h2>{copy('sellerTitle')}</h2>
 
-                    <p className="site-copy">{text('sellerBody')}</p>
+                    <p className="site-copy">{copy('sellerBody')}</p>
                 </section>
 
                 <section className="property-about">
-                    <h2>{text('teaserTitle')}</h2>
+                    <h2>{copy('teaserTitle')}</h2>
 
                     <p className="site-copy">
-                        {text('teaserBody').trimEnd()}&nbsp;<ContactArrow />
+                        {copy('teaserBody', true)}&nbsp;<ContactArrow />
                     </p>
                 </section>
 
-                <img
+                <SiteImage
+                    imageKey="propertyMeeting"
                     className="property-meeting"
                     src="/images/property-meeting-1080.webp"
                     srcSet="/images/property-meeting-540.webp 540w, /images/property-meeting-1080.webp 1080w"

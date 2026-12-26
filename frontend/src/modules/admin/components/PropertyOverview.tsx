@@ -10,6 +10,7 @@ import {
     IconChevronRight,
 } from '@tabler/icons-react';
 
+import { AdminHelp } from './AdminHelp';
 import { imageFilter } from '@/modules/image/helpers/imageFilter';
 import { useAdminPropertiesQuery } from '@/modules/property/hooks/queries';
 import { listingStatusLabels, locationLabel } from '@/modules/property/helpers/propertyListing';
@@ -32,7 +33,10 @@ export function PropertyOverview() {
         >
             <header className="admin-card-heading">
                 <div>
-                    <h2 id="property-overview-title">Fastighetsöversikt</h2>
+                    <h2 id="property-overview-title">
+                        Fastighetsöversikt
+                        <AdminHelp topic="properties" />
+                    </h2>
 
                     <p>{data && `${rows.length} fastigheter`}</p>
                 </div>

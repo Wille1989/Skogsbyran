@@ -1,3 +1,4 @@
+import { SiteImage } from '@/modules/content/components/SiteImage';
 import { ContactArrow } from '@/modules/contact/components/ContactArrow';
 import { Breadcrumbs } from '@/shared/components/Breadcrumbs';
 
@@ -9,7 +10,8 @@ function AccountingImage({ scene }: { scene: 'office' | 'receipts' | 'meeting' }
     const path = `/images/accounting-${scene}`;
 
     return (
-        <img
+        <SiteImage
+            imageKey={scene}
             src={`${path}.webp`}
             srcSet={`${path}-512.webp 512w, ${path}.webp 1024w`}
             sizes="(max-width: 800px) calc(100vw - 40px), (max-width: 1248px) 40vw, 480px"
@@ -22,17 +24,17 @@ function AccountingImage({ scene }: { scene: 'office' | 'receipts' | 'meeting' }
 }
 
 export function AccountingPage() {
-    const { text } = useSiteTexts();
+    const { copy, text } = useSiteTexts();
 
     return (
         <article className="accounting-page">
-            <Breadcrumbs current="Redovisning" />
+            <Breadcrumbs current={text('accountingNav')} />
 
             <header className="accounting-row">
                 <div>
-                    <h1>{text('serviceTitle')}</h1>
+                    <h1>{copy('serviceTitle')}</h1>
 
-                    <p className="site-copy">{text('serviceIntro')}</p>
+                    <p className="site-copy">{copy('serviceIntro')}</p>
                 </div>
 
                 <AccountingImage scene="office" />
@@ -40,9 +42,9 @@ export function AccountingPage() {
 
             <section className="accounting-row accounting-row-reverse">
                 <div>
-                    <h2>{text('bookkeepingTitle')}</h2>
+                    <h2>{copy('bookkeepingTitle')}</h2>
 
-                    <p className="site-copy">{text('bookkeepingBody')}</p>
+                    <p className="site-copy">{copy('bookkeepingBody')}</p>
                 </div>
 
                 <AccountingImage scene="receipts" />
@@ -50,12 +52,12 @@ export function AccountingPage() {
 
             <section className="accounting-row">
                 <div>
-                    <h2>{text('startTitle')}</h2>
+                    <h2>{copy('startTitle')}</h2>
 
-                    <p className="site-copy">{text('startBody')}</p>
+                    <p className="site-copy">{copy('startBody')}</p>
 
                     <p className="accounting-contact">
-                        Välkommen att höra av dig!&nbsp;<ContactArrow />
+                        {copy('accountingInvitation', true)}&nbsp;<ContactArrow />
                     </p>
                 </div>
 

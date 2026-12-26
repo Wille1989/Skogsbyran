@@ -83,13 +83,15 @@ html:has(.site-header) {
 
 .site-header nav {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: clamp(20px, 3vw, 44px);
     font-size: 0.875rem;
     font-weight: 500;
 }
 
 .site-header nav a {
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     padding-block: 9px;
 }
 

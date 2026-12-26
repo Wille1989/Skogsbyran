@@ -56,7 +56,7 @@ export function AdminLayout() {
 
                     <NavLink to="/admin/sidtexter">
                         <IconFileText size={23} />
-                        Sidtexter
+                        Texter och bilder
                     </NavLink>
 
                     <Link to="/">

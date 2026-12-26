@@ -11,6 +11,7 @@ import {
     IconDeviceFloppy,
 } from '@tabler/icons-react';
 
+import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import type { EditableAreaDraft } from '@/modules/property/helpers/editDrafts';
 
 import type { LocationPoiDraft, PropertyLocationDraft } from '../../types/types';
@@ -173,7 +174,10 @@ export function PropertyMapEditor({
                 }}
             >
                 <header className="property-area-map-modal-header">
-                    <h2 id="property-map-editor-title">Redigera karta</h2>
+                    <h2 id="property-map-editor-title">
+                        Redigera karta
+                        <AdminHelp topic={tool} />
+                    </h2>
 
                     <button
                         type="button"

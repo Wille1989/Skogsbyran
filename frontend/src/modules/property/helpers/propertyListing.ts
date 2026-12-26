@@ -21,6 +21,14 @@ export const listingStatusLabels: Record<ListingStatus, string> = {
     sold: 'Förmedlad',
 };
 
+export const publicStatusKeys = {
+    available: 'statusAvailable',
+    upcoming: 'statusUpcoming',
+    bidding: 'statusBidding',
+    reserved: 'statusReserved',
+    sold: 'statusSold',
+} as const;
+
 export function groupPropertiesByStatus(properties: PropertyListingItem[]): PropertyListingSection[] {
     return [
         {

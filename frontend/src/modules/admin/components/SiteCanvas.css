@@ -1,0 +1,65 @@
+.site-canvas {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 140px 32px;
+    background: var(--cream-100);
+}
+
+.site-canvas .home-services a::after {
+    display: none;
+}
+
+.site-canvas .home-hero::before {
+    pointer-events: none;
+}
+
+.site-canvas .footer-values [data-edit-text] {
+    display: inline;
+    padding: 0;
+}
+
+.site-canvas :is([data-edit-text], [data-edit-image]) {
+    cursor: pointer;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.site-canvas [data-edit-text] {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+.site-canvas [data-edit-image] {
+    outline: 2px dashed #ffffffbb;
+    outline-offset: -6px;
+}
+
+.site-canvas [data-edit-text]:is(:hover, :focus-visible, [data-chosen]),
+.site-canvas [data-edit-image]:is(:hover, :focus-visible) {
+    outline: 2px solid #337958;
+    background: #bad1ae50;
+}
+
+.site-canvas :is(.home-hero, .inline-contact-info, .site-action) [data-edit-text]:is(:hover, :focus-visible, [data-chosen]) {
+    outline-color: var(--white-warm);
+}
+
+.site-canvas .home-hero:has([data-edit-image])::after {
+    content: 'Byt toppbild';
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: var(--cream-50);
+    color: var(--forest-950);
+    padding: 5px 12px;
+    font: 600 .85rem/1.5 var(--body-font);
+    border-radius: 6px;
+    pointer-events: none;
+}
+
+@media (max-width: 800px) {
+    .site-canvas {
+        scroll-padding-top: 170px;
+    }
+}

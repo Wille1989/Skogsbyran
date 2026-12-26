@@ -6,7 +6,7 @@ import { ApiError } from '@/shared/api/apiFetch';
 
 import { sendContact, type ContactFormId, type ContactValues } from '../api/api';
 
-export function ContactForm({ formId }: { formId: ContactFormId }) {
+export function ContactForm({ formId, inert }: { formId: ContactFormId; inert?: boolean }) {
     const confirmation = useRef<HTMLDialogElement>(null);
     const [feedback, setFeedback] = useState<{ message: string; failed: boolean } | null>(null);
     const sending = useRef(false);
@@ -76,6 +76,7 @@ export function ContactForm({ formId }: { formId: ContactFormId }) {
 
     return (
         <form
+            inert={inert}
             id={formId}
             className="form contact-form"
             method="post"

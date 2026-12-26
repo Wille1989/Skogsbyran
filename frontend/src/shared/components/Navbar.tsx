@@ -1,9 +1,12 @@
 import { Link, NavLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { IconArrowLeft, IconChristmasTree } from '@tabler/icons-react';
 
+import { useSiteTexts } from '@/modules/content/hooks/useSiteTexts';
+
 import './Navbar.css';
 
 function Navbar({ showContact }: { showContact: boolean }) {
+    const { copy } = useSiteTexts();
     const navigate = useNavigate();
     const { pathname, hash } = useLocation();
 
@@ -46,11 +49,11 @@ function Navbar({ showContact }: { showContact: boolean }) {
                 )}
 
                 <nav aria-label="Huvudmeny">
-                    <NavLink to="/redovisning">Redovisning</NavLink>
+                    <NavLink to="/redovisning">{copy('accountingNav')}</NavLink>
 
-                    <NavLink to="/fastigheter">Fastigheter</NavLink>
+                    <NavLink to="/fastigheter">{copy('propertyNav')}</NavLink>
 
-                    <Link to="/#om-skogsbyran">Om oss</Link>
+                    <Link to="/#om-skogsbyran">{copy('aboutNav')}</Link>
                     {showContact && <Link className="nav-contact" to="/#kontakt">Kontakt</Link>}
                 </nav>
             </div>

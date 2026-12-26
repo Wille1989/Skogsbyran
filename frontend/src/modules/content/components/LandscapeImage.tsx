@@ -1,3 +1,5 @@
+import { SiteImage } from '@/modules/content/components/SiteImage';
+
 type LandscapeImageProps = {
     sizes: string;
     loading?: 'lazy' | 'eager';
@@ -5,7 +7,8 @@ type LandscapeImageProps = {
 
 export function LandscapeImage({ sizes, loading }: LandscapeImageProps) {
     return (
-        <img
+        <SiteImage
+            imageKey="landscape"
             src="/images/landscape.webp"
             srcSet="/images/landscape-480.webp 480w, /images/landscape-800.webp 800w, /images/landscape.webp 1122w"
             sizes={sizes}

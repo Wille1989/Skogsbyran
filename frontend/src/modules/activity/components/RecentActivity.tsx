@@ -9,6 +9,7 @@ import {
     IconTrash,
 } from '@tabler/icons-react';
 
+import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import { useLatestActivity } from '../hooks/queries';
 import type { ActivityEventType } from '../types/types';
 import { relativeTime } from '../helpers/relativeTime';
@@ -38,6 +39,7 @@ export function RecentActivity() {
                 <h2>
                     <IconClock />
                     Senaste aktivitet
+                    <AdminHelp topic="activity" />
                 </h2>
             </div>
 

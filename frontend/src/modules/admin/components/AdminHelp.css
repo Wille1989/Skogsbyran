@@ -1,0 +1,119 @@
+.admin-help-trigger,
+.admin-help-content button {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #e4eee6;
+    color: #245b46;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.admin-help-trigger {
+    margin-inline-start: 8px;
+}
+
+.admin-card h2 .admin-help-trigger {
+    margin-inline-start: 0;
+}
+
+.admin-help-trigger:hover,
+.admin-help-content button:hover {
+    color: white;
+    background: #245b46;
+}
+
+.admin-help-trigger:focus-visible,
+.admin-help-content button:focus-visible {
+    outline: 3px solid #245b46;
+    outline-offset: 3px;
+}
+
+html:has(.admin-help-dialog[open]) {
+    overflow: hidden;
+}
+
+.admin-help-dialog {
+    width: min(460px, calc(100vw - 32px));
+    max-height: calc(100dvh - 40px);
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    color: #24352e;
+    background: var(--cream-50);
+    box-shadow: 0 20px 70px rgb(15 41 30 / 24%);
+    overscroll-behavior: contain;
+    font: 400 1rem/1.5 var(--body-font);
+}
+
+.admin-help-dialog::backdrop {
+    background: rgb(15 40 31 / 44%);
+}
+
+.admin-help-content {
+    padding: clamp(20px, 5vw, 30px);
+}
+
+.admin-help-content header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #245b46;
+}
+
+.admin-help-content h2 {
+    margin: 8px 0;
+    font: 700 2rem/1.1 var(--heading-font);
+    color: var(--forest-950);
+}
+
+.admin-help-content p {
+    margin: 0;
+    color: #45554d;
+}
+
+.admin-help-content ol {
+    display: grid;
+    gap: 16px;
+    padding: 0;
+    margin: 24px 0 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.admin-help-content li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    counter-increment: step;
+}
+
+.admin-help-content li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    height: 28px;
+    border-radius: 50%;
+    background: #245b46;
+    color: white;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.admin-help-content .admin-help-tip {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #e4eee6;
+    color: #1d4736;
+    font-size: .9375rem;
+}

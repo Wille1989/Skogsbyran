@@ -1,3 +1,4 @@
+import { useSiteTexts } from '@/modules/content/hooks/useSiteTexts';
 import { DocumentItem } from './DocumentItem.tsx';
 import type { DocumentItem as DocumentItemType } from '../types/types.ts';
 
@@ -10,21 +11,28 @@ type DocumentsProps = {
 };
 
 export function Documents({ documents }: DocumentsProps) {
+    const { text } = useSiteTexts();
+
     if (documents.length === 0) return null;
 
     return (
-        <section className="documents" aria-label="Dokument">
+        <section className="documents" aria-labelledby="property-documents-title">
             <header className="documents-header">
-                <h2>Dokument</h2>
+                <h2 id="property-documents-title">{text('documentsTitle')}</h2>
 
-                <p>Underlag för fastigheten. Öppna en PDF i en ny flik eller ladda ner den.</p>
+                <p className="site-copy">{text('documentsIntro')}</p>
             </header>
 
             <div className="documents-list">
                 {[...documents]
                     .sort((a, b) => documentPresentation(a).order - documentPresentation(b).order)
                     .map((document) => (
-                        <DocumentItem key={document.documentId} document={document} />
+                        <DocumentItem
+                            key={document.documentId}
+                            document={document}
+                            openLabel={text('documentOpen')}
+                            downloadLabel={text('documentDownload')}
+                        />
                     ))}
             </div>
         </section>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import { useAdminNotification } from '@/modules/admin/hooks/useAdminNotification';
 
 import { Navigate, useParams } from 'react-router-dom';
@@ -333,7 +334,10 @@ function PropertyEditor({ propertyId }: { propertyId: string }) {
                     if (deleting.current) event.preventDefault();
                 }}
             >
-                <h2 id="property-delete-title">Radera fastigheten?</h2>
+                <h2 id="property-delete-title">
+                    Radera fastigheten?
+                    {!deleteProperty.isPending && <AdminHelp topic="remove" />}
+                </h2>
 
                 <p>Fastigheten samt tillhörande bilder, dokument och sparad data raderas permanent.</p>
 

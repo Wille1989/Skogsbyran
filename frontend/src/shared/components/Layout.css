@@ -75,7 +75,7 @@ body {
     white-space: pre-line;
 }
 
-.public-layout :is(h1, h2, p, .footer-values) {
+.public-layout :is(h1, h2, p, a, button, dt, .footer-values) {
     overflow-wrap: anywhere;
 }
 

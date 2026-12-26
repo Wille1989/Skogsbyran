@@ -5,9 +5,13 @@ import { documentPresentation } from '../helpers/documentPresentation';
 import { downloadDocument } from '../api/api';
 import type { DocumentItem as DocumentItemType } from '../types/types';
 
-type DocumentItemProps = { document: DocumentItemType };
+type DocumentItemProps = {
+    document: DocumentItemType;
+    openLabel: string;
+    downloadLabel: string;
+};
 
-export function DocumentItem({ document }: DocumentItemProps) {
+export function DocumentItem({ document, openLabel, downloadLabel }: DocumentItemProps) {
     const { icon: Icon, label } = documentPresentation(document);
 
     const [downloading, setDownloading] = useState(false);
@@ -55,19 +59,19 @@ export function DocumentItem({ document }: DocumentItemProps) {
                     href={document.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={'Öppna ' + (document.title || label) + ' (PDF, ny flik)'}
+                    aria-label={openLabel + ' ' + (document.title || label) + ' (ny flik)'}
                 >
-                    Öppna PDF
+                    {openLabel}
                 </a>
 
                 <button
                     type="button"
                     onClick={handleDownload}
                     disabled={downloading}
-                    aria-label={`Ladda ner ${document.title || document.originalName}`}
+                    aria-label={`${downloadLabel} ${document.title || document.originalName}`}
                 >
                     <span className="document-action-label">
-                        {downloading ? 'Hämtar…' : 'Ladda ner'}
+                        {downloading ? 'Hämtar…' : downloadLabel}
                     </span>{' '}
                     <IconDownload size={17} aria-hidden="true" />
                 </button>

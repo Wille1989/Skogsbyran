@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 
+import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import './ImageEditDialog.css';
 
 import { useEffect, useRef, useId } from 'react';
@@ -77,7 +78,10 @@ export function ImageEditDialog({ propertyId, image, onSaved, onClose }: ImageEd
             }}
         >
             <header className="image-edit-header">
-                <h2 id={dialogTitleId}>Redigera bild</h2>
+                <h2 id={dialogTitleId}>
+                    Redigera bild
+                    <AdminHelp topic="imageEdit" />
+                </h2>
 
                 <button
                     type="button"

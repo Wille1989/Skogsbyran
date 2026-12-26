@@ -15,6 +15,7 @@ import {
     IconCheck,
 } from '@tabler/icons-react';
 
+import { useSiteTexts } from '@/modules/content/hooks/useSiteTexts';
 import { recordEvent } from '@/modules/analytics/api/api';
 
 type ImageViewerProps = {
@@ -24,6 +25,7 @@ type ImageViewerProps = {
 };
 
 export function ImageViewer({ propertyId, images, propertyTitle }: ImageViewerProps) {
+    const { text } = useSiteTexts();
     const dialogTitleId = useId();
 
     const [activeIndex, setActiveIndex] = useState(0);
@@ -174,7 +176,7 @@ export function ImageViewer({ propertyId, images, propertyTitle }: ImageViewerPr
                       tabIndex={-1}
                   >
                       <header className="property-gallery-header">
-                          <h2 id={dialogTitleId}>Fastighetsbilder</h2>
+                          <h2 id={dialogTitleId}>{text('galleryTitle')}</h2>
 
                           <span
                               className="property-gallery-counter"
@@ -308,7 +310,7 @@ export function ImageViewer({ propertyId, images, propertyTitle }: ImageViewerPr
                                 onClick={() => openLightbox(index + 1)}
                                 aria-label={
                                     index === 6 && images.length > 8
-                                        ? 'Visa alla ' + images.length + ' bilder'
+                                        ? text('galleryOpen') + ' (' + images.length + ')'
                                         : 'Visa bild ' + (index + 2)
                                 }
                             >
@@ -323,7 +325,7 @@ export function ImageViewer({ propertyId, images, propertyTitle }: ImageViewerPr
                                 {index === 6 && images.length > 8 && (
                                     <span className="property-mosaic-more">
                                         <strong>+{images.length - 7}</strong>
-                                        <span>Visa alla bilder</span>
+                                        <span>{text('galleryOpen')}</span>
                                     </span>
                                 )}
                             </button>
@@ -332,7 +334,7 @@ export function ImageViewer({ propertyId, images, propertyTitle }: ImageViewerPr
                 )}
 
                 <button type="button" className="property-mosaic-all" onClick={() => openLightbox(0)}>
-                    Visa alla bilder ({images.length})
+                    {text('galleryOpen')} ({images.length})
                 </button>
             </section>
 

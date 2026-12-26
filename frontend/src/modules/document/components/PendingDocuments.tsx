@@ -1,6 +1,7 @@
 import { IconPlus, IconFileDescription } from '@tabler/icons-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 
+import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import type { PendingDocument } from '../types/types';
 
 import './PendingDocuments.css';
@@ -63,7 +64,10 @@ export function PendingDocuments({ documents, onChange }: PendingDocumentsProps)
     return (
         <section className="pending-documents document-form">
             <div className="admin-card-heading document-heading">
-                <h2>Dokument</h2>
+                <h2>
+                    Dokument
+                    <AdminHelp topic="documents" />
+                </h2>
 
                 <button
                     type="button"

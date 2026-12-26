@@ -1,3 +1,4 @@
+import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import { RecentActivity } from '@/modules/activity/components/RecentActivity';
 import { useAnalyticsStatistics } from '@/modules/analytics/hooks/queries';
 import type { StatisticsPeriod } from '@/modules/analytics/types/types';
@@ -33,7 +34,10 @@ export function OverviewPage() {
                 <div>
                     <span className="admin-eyebrow">ADMIN / ÖVERSIKT</span>
 
-                    <h1>Översikt</h1>
+                    <h1>
+                        Översikt
+                        <AdminHelp topic="overview" />
+                    </h1>
 
                     <p>Här kan du hantera dina fastigheter och se aktivitet och besöksstatistik.</p>
                 </div>
@@ -41,7 +45,10 @@ export function OverviewPage() {
 
             <section className="admin-card admin-statistics" aria-labelledby="statistics-title">
                 <div className="admin-card-heading">
-                    <h2 id="statistics-title">Statistik</h2>
+                    <h2 id="statistics-title">
+                        Statistik
+                        <AdminHelp topic="statistics" />
+                    </h2>
 
                     <div className="admin-tabs" aria-label="Statistikperiod">
                         {periods.map((item) => (

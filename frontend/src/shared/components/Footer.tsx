@@ -7,35 +7,35 @@ import './Footer.css';
 import { Link } from 'react-router-dom';
 
 function Footer() {
-    const { text } = useSiteTexts();
+    const { copy } = useSiteTexts();
 
     return (
         <footer className="site-footer">
             <div className="footer-values">
                 <span>
                     <IconCalculator size={32} stroke={1} aria-hidden="true" />
-                    {text('footerAccounting')}
+                    {copy('footerAccounting')}
                 </span>
 
                 <span>
                     <IconUserHeart size={32} stroke={1} aria-hidden="true" />
-                    {text('footerPersonal')}
+                    {copy('footerPersonal')}
                 </span>
 
                 <span>
                     <IconShieldCheck size={32} stroke={1} aria-hidden="true" />
-                    {text('footerAdvice')}
+                    {copy('footerAdvice')}
                 </span>
 
                 <span>
                     <IconPlant size={32} stroke={1} aria-hidden="true" />
-                    {text('footerProperty')}
+                    {copy('footerProperty')}
                 </span>
             </div>
 
             <div className="footer-info">
                 <div>
-                    <h2>{text('contactTitle')}</h2>
+                    <h2>{copy('contactTitle')}</h2>
 
                     <p>Bokföring · Fastighetsförmedling · Bouppteckning · Generationsskifte</p>
                 </div>

@@ -3,6 +3,7 @@ import type { MapData, MapFilter, PropertyArea } from '../types/types';
 import { useState } from 'react';
 import { IconMapPin } from '@tabler/icons-react';
 
+import { useSiteTexts } from '@/modules/content/hooks/useSiteTexts';
 import { filterMapData } from '../helpers/mapPresentation';
 import { publicMapRuntime } from '../providers/runtime';
 import { PropertyAreaMap } from './PropertyAreaMap';
@@ -16,6 +17,7 @@ export function PropertyMapView({
     areas: PropertyArea[];
     locationLabel?: string;
 }) {
+    const { text } = useSiteTexts();
     const [filter, setFilter] = useState<MapFilter>('all');
 
     const visible = filterMapData(data, filter);
@@ -26,9 +28,9 @@ export function PropertyMapView({
                 <div className="area-toolbar map-filter" role="group" aria-label="Visa i kartan">
                     {(
                         [
-                            ['area', 'Område'],
-                            ['poi', 'POI'],
-                            ['all', 'Allt'],
+                            ['area', text('mapArea')],
+                            ['poi', text('mapPoints')],
+                            ['all', text('mapAll')],
                         ] as const
                     ).map(([value, label]) => (
                         <button

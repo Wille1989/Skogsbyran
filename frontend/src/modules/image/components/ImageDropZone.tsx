@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { IconPlus } from '@tabler/icons-react';
 
+import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import { useImageFiles } from '../hooks/useImageFiles';
 import { useFileDropContainer } from '../hooks/useFileDropContainer';
 import { imageTypes } from '../helpers/validateImages';
@@ -33,7 +34,10 @@ export function ImageDropZone({ imageFiles, onEditExistingImage }: DropZoneProps
         <div className="form-field-image">
             <div className="admin-card-heading">
                 <div>
-                    <h2>Bilder</h2>
+                    <h2>
+                        Bilder
+                        <AdminHelp topic="images" />
+                    </h2>
 
                     <p>
                         Lägg till bilder och dra dem för att ändra ordningen. Välj omslagsbild med

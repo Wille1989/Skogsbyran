@@ -61,6 +61,8 @@
 
     .detail-status {
         position: absolute;
+        max-width: calc(100% - 32px);
+        overflow-wrap: anywhere;
         left: 16px;
         top: 16px;
         z-index: 1;
@@ -184,6 +186,7 @@
     }
 
     .detail-no-image {
+        overflow-wrap: anywhere;
         padding: 140px 24px;
         text-align: center;
         background: var(--sage-100);

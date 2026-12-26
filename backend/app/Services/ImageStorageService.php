@@ -19,19 +19,27 @@ final class ImageStorageService
 
     public function upload(UploadedFile $file, int $propertyId): array
     {
+        $path = sprintf('properties/%d/images/%s', $propertyId, uniqid($propertyId . '_', true));
+
+        return ['variants' => $this->uploadVariants($file, ObjectStorage::IMAGES_DISK, $path)];
+    }
+
+    /** @return array<string, array{storage_key: string, width: int|null, height: int|null, file_size: int|null, mime_type: string}> */
+    public function uploadVariants(UploadedFile $file, string $disk, string $baseName): array
+    {
+        $prefix = config()->string('filesystems.object_storage_prefix');
         $variantFiles = $this->imageVariantService->process($file);
-        $baseName = uniqid($propertyId . '_', true);
         $variants = [];
 
         try {
             foreach ($variantFiles as $variant => $path) {
-                $storageKey = $this->createStorageKey($propertyId, $baseName, $variant);
-                $this->storage->upload(ObjectStorage::IMAGES_DISK, $storageKey, $path);
+                $storageKey = $prefix . $baseName . '_' . $variant . '.webp';
+                $this->storage->upload($disk, $storageKey, $path);
 
                 $variants[$variant] = $this->variantPayload($storageKey, $path);
             }
 
-            return ['variants' => $variants];
+            return $variants;
         } finally {
             $this->deleteTemporaryFiles($variantFiles);
         }
@@ -41,26 +49,6 @@ final class ImageStorageService
     public function delete(array $storageKeys): void
     {
         $this->storage->deleteAfterCommit(ObjectStorage::IMAGES_DISK, $storageKeys);
-    }
-
-    private function createStorageKey(
-        int $propertyId,
-        string $baseName,
-        string $variant
-    ): string {
-        $prefix = config('filesystems.object_storage_prefix');
-
-        if (!is_string($prefix)) {
-            throw new \RuntimeException('Invalid object storage prefix.');
-        }
-
-        return sprintf(
-            '%sproperties/%d/images/%s_%s.webp',
-            $prefix,
-            $propertyId,
-            $baseName,
-            $variant
-        );
     }
 
     /**

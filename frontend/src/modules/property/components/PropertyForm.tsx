@@ -4,6 +4,7 @@ import { type Ref, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { IconArrowLeft, IconDeviceFloppy, IconMapPin } from '@tabler/icons-react';
 
+import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import { DetailsForm } from '@/modules/property/details/components/DetailsForm';
 import type { FormDetails } from '@/modules/property/details/types/types';
 import { ImageDropZone } from '@/modules/image/components/ImageDropZone';
@@ -57,7 +58,10 @@ export function PropertyForm(props: Props) {
 
                 <header className="admin-page-heading">
                     <div>
-                        <h1>{props.title}</h1>
+                        <h1>
+                            {props.title}
+                            <AdminHelp topic={props.initialDetails ? 'edit' : 'create'} />
+                        </h1>
 
                         <p className={props.subtitle ? 'admin-property-title' : undefined}>
                             {props.subtitle || 'Fyll i informationen nedan för att skapa fastigheten.'}
@@ -130,7 +134,10 @@ export function PropertyForm(props: Props) {
                 inert={props.isSaving || (props.progress?.status === 'success' && !!props.saveBlocked)}
             >
                 <section className="admin-card admin-basic">
-                    <h2>Grundinformation</h2>
+                    <h2>
+                        Grundinformation
+                        <AdminHelp topic="details" />
+                    </h2>
 
                     <DetailsForm
                         valuesRef={props.valuesRef}
@@ -155,6 +162,7 @@ export function PropertyForm(props: Props) {
                             <h2>
                                 <IconMapPin size={23} />
                                 Karta och områden
+                                <AdminHelp topic="map" />
                             </h2>
 
                             <p>Markera fastighetens gränser och lägg till eventuella delområden.</p>

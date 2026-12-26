@@ -1,5 +1,6 @@
 import { IconMail, IconMapPin, IconPhone } from '@tabler/icons-react';
 
+import { useSiteTexts } from '@/modules/content/hooks/useSiteTexts';
 import type { ContactPage } from '../api/api';
 
 import { ContactForm } from './ContactForm';
@@ -32,7 +33,15 @@ function ContactDetails() {
     );
 }
 
+const contactHeadings = {
+    startsida: 'homeContact',
+    redovisning: 'accountingContact',
+    fastigheter: 'propertyContact',
+} as const;
+
 export function ContactPanel({ page }: { page: ContactPage }) {
+    const { copy, preview } = useSiteTexts();
+
     return (
         <section
             id="kontakt"
@@ -41,12 +50,12 @@ export function ContactPanel({ page }: { page: ContactPage }) {
             aria-labelledby="inline-contact-title"
         >
             <div className="inline-contact-info">
-                <h2 id="inline-contact-title">Kontakta mig</h2>
+                <h2 id="inline-contact-title">{copy(contactHeadings[page])}</h2>
 
                 <ContactDetails />
             </div>
 
-            <ContactForm formId={`kontakt-${page}`} />
+            <ContactForm inert={!!preview} formId={`kontakt-${page}`} />
         </section>
     );
 }

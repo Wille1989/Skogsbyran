@@ -7,7 +7,6 @@ import { type PropertyListingItem } from '@/modules/property/types/types';
 import {
     formatHectares,
     formatPrice,
-    listingStatusLabels,
     locationLabel,
 } from '../helpers/propertyListing';
 
@@ -15,9 +14,13 @@ import { IconArrowRight, IconMapPin, IconTrees } from '@tabler/icons-react';
 
 import './PropertyCard.css';
 
-type PropertyCardProps = { property: PropertyListingItem };
+type PropertyCardProps = {
+    property: PropertyListingItem;
+    status: string;
+    missingImage: string;
+};
 
-export function PropertyCard({ property }: PropertyCardProps) {
+export function PropertyCard({ property, status, missingImage }: PropertyCardProps) {
     const { search } = useLocation();
     const primaryImage = property.primaryImage;
     const location = locationLabel(property);
@@ -38,7 +41,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
                 aria-label={`Visa ${property.details.title}`}
             >
                 <div className="image-frame">
-                    <span className="status">{listingStatusLabels[property.details.listingStatus]}</span>
+                    <span className="status">{status}</span>
 
                     {primaryImage ? (
                         <img
@@ -55,7 +58,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
                             decoding="async"
                         />
                     ) : (
-                        <span className="image-placeholder">Bild saknas</span>
+                        <span className="image-placeholder">{missingImage}</span>
                     )}
                 </div>
 

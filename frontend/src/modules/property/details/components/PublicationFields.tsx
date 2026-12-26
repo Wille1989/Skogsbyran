@@ -1,5 +1,6 @@
 import { useWatch, type Control, type UseFormSetValue } from 'react-hook-form';
 
+import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import type { FormDetails, ListingStatus } from '../types/types';
 import { listingStatusOptions, scheduleSummary } from '../helpers/publication';
 
@@ -18,7 +19,10 @@ export function PublicationFields({ control, setValue }: Props) {
     return (
         <div className="publication-fields">
             <section className="publication-panel" aria-labelledby="publication-title">
-                <h3 id="publication-title">Synlighet på hemsidan</h3>
+                <h3 id="publication-title">
+                    Synlighet på hemsidan
+                    <AdminHelp topic="visibility" />
+                </h3>
 
                 <label>
                     Publicering
@@ -66,7 +70,10 @@ export function PublicationFields({ control, setValue }: Props) {
             </section>
 
             <section className="publication-panel" aria-labelledby="listing-status-title">
-                <h3 id="listing-status-title">Försäljningsstatus</h3>
+                <h3 id="listing-status-title">
+                    Försäljningsstatus
+                    <AdminHelp topic="status" />
+                </h3>
 
                 <label>
                     Status på fastigheten
