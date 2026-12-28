@@ -70,7 +70,7 @@ export function useImageFiles() {
         });
     }
 
-    function addFiles(files: File[]): void {
+    function addFiles(files: File[], descriptions?: string[]): void {
         const startPosition = images.length;
 
         const newImages: NewImageFile[] = files.map((file, index) => {
@@ -87,6 +87,7 @@ export function useImageFiles() {
 
                 details: {
                     ...DEFAULT_DETAILS,
+                    altText: descriptions?.[index] ?? DEFAULT_DETAILS.altText,
                 },
 
                 adjustments: {

@@ -7,6 +7,7 @@ import { useFileDropContainer } from '../hooks/useFileDropContainer';
 import { imageTypes } from '../helpers/validateImages';
 
 import { ImageItem } from './ImageItem';
+import { MapImages } from './MapImages';
 
 import './ImageDropZone.css';
 
@@ -55,6 +56,8 @@ export function ImageDropZone({ imageFiles, onEditExistingImage }: DropZoneProps
                     Lägg till bilder
                 </button>
             </div>
+
+            <MapImages addFiles={addFiles} />
 
             <input
                 ref={inputRef}

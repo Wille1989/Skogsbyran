@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\DetailsController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\ImageController;
 use App\Http\Controllers\Api\LocationController;
+use App\Http\Controllers\Api\MapImageController;
 use App\Http\Controllers\Api\PropertyController;
 use App\Http\Controllers\Api\SiteTextController;
 use App\Http\Middleware\EnsurePropertyVisible;
@@ -56,6 +57,7 @@ Route::get('/property/{property}', [PropertyController::class, 'show'])
 Route::middleware(['auth:web', 'admin'])->group(function (): void {
     Route::patch('/site-texts', [SiteTextController::class, 'update']);
     Route::get('/admin/properties', [PropertyController::class, 'adminIndex']);
+    Route::post('/admin/map-images', MapImageController::class)->middleware('throttle:6,1');
     Route::get('/activity', [ActivityController::class, 'index']);
 
     Route::post('/property', [PropertyController::class, 'store']);
