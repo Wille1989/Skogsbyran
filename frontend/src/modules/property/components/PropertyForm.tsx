@@ -8,6 +8,7 @@ import { AdminHelp } from '@/modules/admin/components/AdminHelp';
 import { DetailsForm } from '@/modules/property/details/components/DetailsForm';
 import type { FormDetails } from '@/modules/property/details/types/types';
 import { ImageDropZone } from '@/modules/image/components/ImageDropZone';
+import { MapImages } from '@/modules/image/components/MapImages';
 import type { useImageFiles } from '@/modules/image/hooks/useImageFiles';
 import { AddressFields } from '@/modules/location/components/LocationEditor';
 import { interactiveMaps } from '@/modules/location/config/interactiveMaps';
@@ -156,6 +157,16 @@ export function PropertyForm(props: Props) {
                         onSubmit={props.onSubmit}
                         documents={<section className="admin-documents">{props.documents}</section>}
                     />
+                </section>
+
+                <section className="admin-card map-images" aria-labelledby="map-images-title">
+                    <h2>
+                        <IconMapPin size={23} aria-hidden="true" />
+                        <span id="map-images-title">Kartbilder</span>
+                        <AdminHelp topic="mapImages" />
+                    </h2>
+
+                    <MapImages addFiles={props.imageFiles.addFiles} submitLabel={props.submitLabel} />
                 </section>
 
                 <section className="admin-card admin-images">

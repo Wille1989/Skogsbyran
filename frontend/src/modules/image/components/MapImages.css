@@ -1,12 +1,9 @@
-.map-images {
-    padding: 18px;
-    margin: 14px 0 24px;
-    border-radius: 12px;
+.admin-card.map-images {
     background: #f3f7ef;
+    border-color: #b8cdbd;
     color: #173b32;
 }
 
-.map-images h3,
 .map-images form,
 .map-actions {
     display: flex;
@@ -21,12 +18,24 @@
     margin-top: 16px;
 }
 
-.map-images label {
+.map-images > p:not([role]) {
+    color: inherit;
+}
+
+.map-designation {
     display: grid;
-    gap: 8px;
+    gap: 4px;
     flex: 1 1 320px;
     min-width: 0;
+}
+
+.map-designation label {
     font-weight: 600;
+}
+
+.map-designation span {
+    font-size: 1rem;
+    margin-bottom: 4px;
 }
 
 .map-images input {

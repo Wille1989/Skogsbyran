@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { IconMapPin } from '@tabler/icons-react';
 
 import { ApiError } from '@/shared/api/apiFetch';
 import { getMapImages } from '../api/mapImages';
@@ -9,9 +8,12 @@ import type { useImageFiles } from '../hooks/useImageFiles';
 import '@/shared/components/LoadingSpinner.css';
 import './MapImages.css';
 
-type Props = { addFiles: ReturnType<typeof useImageFiles>['addFiles'] };
+type Props = {
+    addFiles: ReturnType<typeof useImageFiles>['addFiles'];
+    submitLabel: string;
+};
 
-export function MapImages({ addFiles }: Props) {
+export function MapImages({ addFiles, submitLabel }: Props) {
     const [designation, setDesignation] = useState('');
     const [maps, setMaps] = useState<LoadedMaps | null>(null);
     const [busy, setBusy] = useState(false);
@@ -43,18 +45,24 @@ export function MapImages({ addFiles }: Props) {
     }
 
     return (
-        <div className="map-images">
-            <h3><IconMapPin size={22} /> Kartbilder från Min karta</h3>
+        <>
+            {!maps && (
+                <p>
+                    Skapa tre kartbilder från Lantmäteriets Min karta. Den första visar
+                    fastighetsgränserna. På de andra två visar en röd nål var fastigheten ligger.
+                </p>
+            )}
 
             {maps ? (
                 <MapReview
                     maps={maps}
                     designation={designation}
+                    submitLabel={submitLabel}
                     onCancel={() => setMaps(null)}
                     onAdd={(files, descriptions) => {
                         addFiles(files, descriptions);
                         setMaps(null);
-                        setMessage('Tre kartbilder tillagda. Spara fastigheten när du är klar.');
+                        setMessage('Tre kartbilder har lagts till sist under Bilder.');
                     }}
                 />
             ) : (
@@ -62,21 +70,23 @@ export function MapImages({ addFiles }: Props) {
                     event.preventDefault();
                     if (!busy) void generate();
                 }}>
-                    <label>
-                        Kommun och fastighetsbeteckning
+                    <div className="map-designation">
+                        <label htmlFor="map-designation">Kommun och fastighetsbeteckning</label>
+                        <span id="map-designation-example">Exempelvis Jönköping Månsarps-Boeryd 1:24</span>
                         <input
+                            id="map-designation"
+                            aria-describedby="map-designation-example"
                             required
                             value={designation}
                             maxLength={90}
                             disabled={busy}
-                            placeholder="Exempelvis Jönköping Månsarps-Boeryd 1:24"
                             onChange={event => {
                                 setDesignation(event.target.value);
                                 setMessage('');
                                 setError('');
                             }}
                         />
-                    </label>
+                    </div>
                     <button
                         className="admin-button is-primary"
                         disabled={busy || !designation.trim()}
@@ -97,7 +107,7 @@ export function MapImages({ addFiles }: Props) {
                 {message && <p>{message}</p>}
             </div>
             {error && <p role="alert">{error}</p>}
-        </div>
+        </>
     );
 }
 
@@ -125,11 +135,12 @@ function MapProgress() {
 type ReviewProps = {
     maps: LoadedMaps;
     designation: string;
+    submitLabel: string;
     onAdd: (files: File[], descriptions: string[]) => void;
     onCancel: () => void;
 };
 
-function MapReview({ maps, designation, onAdd, onCancel }: ReviewProps) {
+function MapReview({ maps, designation, submitLabel, onAdd, onCancel }: ReviewProps) {
     const [pin, setPin] = useState(maps.pin);
     const [error, setError] = useState('');
     const [preview, setPreview] = useState(0);
@@ -206,6 +217,10 @@ function MapReview({ maps, designation, onAdd, onCancel }: ReviewProps) {
             </div>
 
             {error && <p role="alert">{error}</p>}
+
+            <p>
+                Lägg till kartbilderna och välj sedan <strong>{submitLabel}</strong> högst upp på sidan.
+            </p>
 
             <div className="map-actions">
                 <button type="button" className="admin-button is-primary" disabled={saving} onClick={add}>

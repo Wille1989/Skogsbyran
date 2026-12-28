@@ -58,7 +58,7 @@ export const guides = {
         intro: 'Du kan börja med en titel och göra klart resten senare.',
         steps: [
             'Fyll i grundinformationen och låt Publicering stå på Dold medan du arbetar.',
-            'Fyll i adressen och lägg till bilder och dokument. Kartbilder laddar du upp tillsammans med övriga bilder.',
+            'Fyll i adressen och lägg till foton och dokument. Under Kartbilder kan du skapa kartor med fastighetsgränser och läge.',
             'Välj Skapa fastighet högst upp. Öppna den sedan via Redigera i översikten.',
         ],
         tip: 'Vill du publicera direkt? Välj Publicerad innan du skapar fastigheten.',
@@ -69,6 +69,7 @@ export const guides = {
         intro: 'En publicerad annons visar de nya uppgifterna så snart du sparar.',
         steps: [
             'Ändra de uppgifter som behövs. Kontrollera även synlighet och försäljningsstatus.',
+            'Vill du lägga till kartor? Under Kartbilder kan du skapa tre bilder med hjälp av fastighetsbeteckningen.',
             'Välj Spara ändringar högst upp och vänta på bekräftelsen.',
             'Kontrollera i översikten att annonsen har rätt status och synlighet.',
         ],
@@ -132,9 +133,21 @@ export const guides = {
         intro: 'Fyll i de uppgifter du vill visa i annonsen.',
         steps: [
             'Skriv in adress, postnummer, ort och kommun. Lämna fält tomma om uppgifter saknas.',
-            'Lägg eventuella skärmdumpar av kartan under Bilder.',
             'Spara fastigheten för att spara adressen.',
         ],
+    },
+
+    mapImages: {
+        title: 'Skapa kartbilder',
+        intro: 'Här kan du lägga till kartor i både nya och befintliga annonser.',
+        steps: [
+            'Skriv kommun och fastighetsbeteckning, till exempel Jönköping Månsarps-Boeryd 1:24.',
+            'Välj Skapa kartbilder och vänta tills bilderna visas.',
+            'Kontrollera att alla skiften syns under Fastighetsgränser. Klicka i rätt turkost område om du vill flytta nålen.',
+            'Titta på Närområde och Översikt. När nålen sitter rätt väljer du Lägg till tre kartbilder.',
+            'Välj Skapa fastighet eller Spara ändringar högst upp på sidan.',
+        ],
+        tip: 'Kartbilderna hamnar sist under Bilder. Där kan du ändra ordningen eller ta bort en bild.',
     },
 
     images: {
@@ -142,7 +155,7 @@ export const guides = {
         intro: 'Omslagsbilden är den första bilden som besökaren ser i fastighetslistan.',
         steps: [
             'Välj Lägg till bilder eller dra in filerna. Använd JPG, PNG eller WebP.',
-            'Lägg in skärmdumpar av kartan här också. Kontrollera att gränser och ortsnamn går att läsa.',
+            'Kartor som du lagt till under Kartbilder visas sist bland bilderna.',
             'Dra bilderna i önskad ordning. Välj Omslagsbild på den bild du vill visa i listan.',
             'Spara fastigheten. På sparade bilder kan du sedan välja Redigera för att ändra bildtext och färger.',
         ],
