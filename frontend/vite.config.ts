@@ -16,6 +16,33 @@ export default defineConfig(({ isSsrBuild }) => ({
     plugins: [
         react(),
         {
+            name: 'local-map-images',
+            apply: 'serve',
+            configureServer(server) {
+                server.middlewares.use('/api/map-images', async (request, response, next) => {
+                    try {
+                        let input = '';
+                        for await (const chunk of request) {
+                            input += chunk;
+                            if (input.length > 1024) {
+                                response.writeHead(413).end();
+                                return;
+                            }
+                        }
+
+                        const { default: handler } = await server.ssrLoadModule('/api/map-images.js');
+                        await handler({
+                            method: request.method,
+                            headers: request.headers,
+                            body: JSON.parse(input || '{}'),
+                        }, response);
+                    } catch (error) {
+                        next(error);
+                    }
+                });
+            },
+        },
+        {
             name: 'skogsbyran-pwa',
             apply: (_config, environment) => environment.command === 'build' && !environment.isSsrBuild,
 

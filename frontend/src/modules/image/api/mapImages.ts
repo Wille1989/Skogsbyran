@@ -1,5 +1,4 @@
 import { apiFetch } from '@/shared/api/apiFetch';
-import { baseURL } from '@/shared/config/baseURL';
 
 export type MapSheet = {
     src: string;
@@ -8,13 +7,13 @@ export type MapSheet = {
 
 export type MapImages = {
     detail: MapSheet;
-    mask: string;
+    background: string;
     nearby: MapSheet & { factor: number };
     region: MapSheet & { factor: number };
 };
 
 export function getMapImages(designation: string) {
-    return apiFetch<MapImages>(baseURL + '/admin/map-images', {
+    return apiFetch<MapImages>('/api/map-images', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ designation }),

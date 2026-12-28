@@ -10,17 +10,21 @@ export async function loadMapImages(data: MapImages) {
         return { ...sheet, image };
     }
 
-    const mask = new Image();
-    mask.src = data.mask;
-    await mask.decode();
+    const detail = await decode(data.detail);
+    const background = new Image();
+    background.src = data.background;
+    await background.decode();
 
+    // Jämför samma flygbild med och utan den turkosa markeringen.
     const canvas = document.createElement('canvas');
-    const { width, height } = mask;
+    const { width, height } = detail.image;
     canvas.width = width;
     canvas.height = height;
-    const ctx = canvas.getContext('2d')!;
-    ctx.drawImage(mask, 0, 0);
-    const pixels = ctx.getImageData(0, 0, width, height).data;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(background, 0, 0);
+    const plain = ctx.getImageData(0, 0, width, height).data;
+    ctx.drawImage(detail.image, 0, 0);
+    const selected = ctx.getImageData(0, 0, width, height).data;
 
     // Mitt i den största helt markerade kvadraten hamnar vi innanför ett skifte,
     // även om utsnittets mitt ligger i mellanrummet mellan två skiften.
@@ -31,7 +35,11 @@ export async function loadMapImages(data: MapImages) {
     for (let y = 1; y < height; y++) {
         for (let x = 1; x < width; x++) {
             const index = y * width + x;
-            if (!pixels[index * 4 + 3]) continue;
+            const offset = index * 4;
+            const red = selected[offset] - plain[offset];
+            const green = selected[offset + 1] - plain[offset + 1];
+            const blue = selected[offset + 2] - plain[offset + 2];
+            if (red > 3 || green < 9 || blue < 9) continue;
 
             const size = 1 + Math.min(sizes[index - 1], sizes[index - width], sizes[index - width - 1]);
             sizes[index] = size;
@@ -57,7 +65,7 @@ export async function loadMapImages(data: MapImages) {
     return {
         pin,
         accepts,
-        detail: await decode(data.detail),
+        detail,
         nearby: await decode(data.nearby),
         region: await decode(data.region),
     };

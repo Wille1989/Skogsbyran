@@ -29,7 +29,7 @@ export function MapImages({ addFiles }: Props) {
             setMessage('');
         } catch (reason) {
             setMessage('');
-            if (reason instanceof ApiError && reason.status === 422) {
+            if (reason instanceof ApiError && [422, 502, 503].includes(reason.status ?? 0)) {
                 setError(reason.message);
             } else if (reason instanceof ApiError && reason.status === 429) {
                 setError('En karta skapas redan eller för många försök har gjorts. Vänta en minut.');
