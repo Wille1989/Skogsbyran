@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { IconMapPin } from '@tabler/icons-react';
 
 import { ApiError } from '@/shared/api/apiFetch';
@@ -6,6 +6,7 @@ import { getMapImages } from '../api/mapImages';
 import { composeMaps, loadMapImages, type LoadedMaps } from '../helpers/mapImages';
 import type { useImageFiles } from '../hooks/useImageFiles';
 
+import '@/shared/components/LoadingSpinner.css';
 import './MapImages.css';
 
 type Props = { addFiles: ReturnType<typeof useImageFiles>['addFiles'] };
@@ -21,14 +22,12 @@ export function MapImages({ addFiles }: Props) {
         const name = designation.trim().replace(/\s+/g, ' ');
         setDesignation(name);
         setError('');
-        setMessage('Hämtar tre kartbilder från Lantmäteriet. Det kan ta en minut.');
+        setMessage('');
         setBusy(true);
 
         try {
             setMaps(await loadMapImages(await getMapImages(name)));
-            setMessage('');
         } catch (reason) {
-            setMessage('');
             if (reason instanceof ApiError && [422, 502, 503].includes(reason.status ?? 0)) {
                 setError(reason.message);
             } else if (reason instanceof ApiError && reason.status === 429) {
@@ -78,15 +77,48 @@ export function MapImages({ addFiles }: Props) {
                             }}
                         />
                     </label>
-                    <button className="admin-button is-primary" disabled={busy || !designation.trim()}>
-                        {busy ? 'Skapar kartbilder…' : 'Skapa kartbilder'}
+                    <button
+                        className="admin-button is-primary"
+                        disabled={busy || !designation.trim()}
+                        aria-busy={busy}
+                    >
+                        {busy ? <MapProgress /> : 'Skapa kartbilder'}
                     </button>
                 </form>
             )}
 
-            {message && <p role="status">{message}</p>}
+            <div role="status">
+                {busy && (
+                    <p>
+                        Vi hämtar tre kartbilder från Lantmäteriet. Det kan ta upp till två minuter.
+                        Låt sidan vara öppen så visas bilderna här automatiskt.
+                    </p>
+                )}
+                {message && <p>{message}</p>}
+            </div>
             {error && <p role="alert">{error}</p>}
         </div>
+    );
+}
+
+function MapProgress() {
+    const [seconds, setSeconds] = useState(0);
+
+    useEffect(() => {
+        const start = performance.now();
+        const timer = window.setInterval(() => {
+            setSeconds(Math.floor((performance.now() - start) / 1000));
+        }, 1000);
+
+        return () => window.clearInterval(timer);
+    }, []);
+
+    return (
+        <>
+            <span className="spinner" aria-hidden="true" />
+            Skapar bilder…
+            <span className="map-elapsed" aria-hidden="true">{seconds} s</span>
+        </>
     );
 }
 

@@ -46,6 +46,40 @@
     color: #96321c;
 }
 
+.map-images [role="status"] p {
+    margin: 14px 0 0;
+    color: inherit;
+    line-height: 1.5;
+}
+
+.map-images .admin-button[aria-busy="true"] {
+    max-width: 100%;
+    gap: 8px;
+    opacity: 1;
+    cursor: progress;
+}
+
+.map-elapsed {
+    min-width: 4.5ch;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.map-images .spinner {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-color: #ffffff55;
+    border-top-color: currentColor;
+    animation-duration: 0.9s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .map-images .spinner {
+        animation: none;
+    }
+}
+
 .map-images .admin-button[aria-pressed="true"] {
     box-shadow: inset 0 0 0 2px #245b46;
     background: #dcebdc;
